@@ -14,8 +14,8 @@ from 2 to Ace. This fall I built a complete version of it
 ([LindenWang1/guandan](https://github.com/LindenWang1/guandan),
 [play it here](https://lindenwang1.github.io/guandan/)), including four
 computer opponents I wrote by hand. The strongest, **Expert**, plans its whole
-hand, tracks every card played and saves bombs, and it beats the next level down
-in about 71% of hands.
+hand, tracks every card played and saves bombs, and it wins about 70% of hands
+against the next level down (Section 6.4).
 
 Writing those players raised the question this project asks: hand-tuned rules
 only go as far as their author's understanding of the game. Can a program that
@@ -180,7 +180,7 @@ and DanZero, scaled down to a laptop:
 | --- | --- | --- |
 | Inputs | 376 numbers for the position, 141 for the move (card counts as "at least k" bits) | similar card-count encodings |
 | Network | 3 hidden layers (256, 128, 64), 174k weights | DouZero: an LSTM over past moves and 6 layers of 512 |
-| Training | <!-- TRAIN_HANDS --> self-play hands, 5 hours, 3 CPU cores | DanZero: 30 days on 160 CPU cores and a GPU |
+| Training | 951,300 self-play hands in 5 hours on 3 CPU cores (the kept checkpoint: 765,000) | DanZero: 30 days on 160 CPU cores and a GPU |
 
 - **Targets.** Every decision in a hand is labelled with that hand's final
   result for the acting team (+1, +2 or +3 levels if it wins, the negative if
@@ -221,7 +221,111 @@ setting, t1, beats it on these deals. The final evaluation measures t1 again on
 fresh deals, because the best of several settings on the same 100 deals looks
 better than it really is.
 
-<!-- RESULTS -->
+### 6.4 Results
+
+The final evaluation followed the pre-registered plan exactly: every matchup
+played the same 500 fresh duplicate deals (10001 to 10500) at level 2, 1,000
+hands each, with the deal as the unit of analysis. The robustness matchups
+played deals 20001 to 20500 at a random level from 2 to Ace. Every row is in
+[`results/final_table.md`](results/final_table.md) and the per-deal results are
+in [`results/final/`](results/final/).
+
+| Test | Matchup | Level | Hands | First agent wins (95% CI) | Net levels/hand (95% CI) | 98.75% CI | p |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 | Search vs Expert | 2 | 1000 | 54.8% (52.9 to 56.7) | +0.37 (+0.29 to +0.45) | +0.26 to +0.48 | 4.2e-17 |
+| H2a | Self-play vs Hard | 2 | 1000 | 31.0% (28.2 to 33.8) | -1.01 (-1.13 to -0.90) | -1.16 to -0.86 | 5.2e-51 |
+| H2b | Self-play vs Expert | 2 | 1000 | 10.0% (8.2 to 11.8) | -2.20 (-2.28 to -2.11) | -2.31 to -2.09 | 3.7e-200 |
+| H3 | Search vs Self-play | 2 | 1000 | 91.9% (90.2 to 93.6) | +2.39 (+2.31 to +2.47) | +2.29 to +2.49 | 2.3e-229 |
+|  | Hard vs Expert | 2 | 1000 | 30.2% (27.5 to 32.9) | -1.10 (-1.23 to -0.98) |  | 5e-54 |
+|  | Medium vs Expert | 2 | 1000 | 10.9% (8.9 to 12.9) | -2.17 (-2.27 to -2.07) |  | 8.8e-170 |
+|  | Beginner vs Expert | 2 | 1000 | 5.2% (3.8 to 6.6) | -2.59 (-2.65 to -2.52) |  | 1.9e-273 |
+|  | Self-play vs Medium | 2 | 1000 | 56.1% (53.1 to 59.1) | +0.29 (+0.16 to +0.43) |  | 2.2e-05 |
+|  | Self-play vs Beginner | 2 | 1000 | 70.1% (67.5 to 72.7) | +1.18 (+1.06 to +1.30) |  | 2.9e-63 |
+|  | Self-play vs Expert | random | 1000 | 9.9% (8.1 to 11.7) | -2.19 (-2.28 to -2.10) |  | 2e-190 |
+
+![Every agent against Expert](figures/e1_vs_expert.png)
+
+- **H1 supported: search beats Expert,** by 0.37 levels per hand (95% CI
+  +0.29 to +0.45) and 54.8% of hands. The same setting scored +0.29 on the
+  tuning deals, so the gain held up on fresh deals. <!-- SEARCH_HARD -->
+- **H2a not supported: self-play loses to Hard,** by 1.01 levels per hand
+  (−1.13 to −0.90). It does beat Medium (+0.29) and Beginner (+1.18).
+- **H2b supported: self-play does not beat Expert** (−2.20, −2.28 to −2.11).
+- **H3 supported: search beats self-play,** by 2.39 levels per hand, winning
+  91.9% of hands.
+
+All four conclusions are the same with the Bonferroni-corrected 98.75%
+intervals. <!-- SEARCH_RANDOM -->
+
+**What the search costs.** Search took about 5 seconds per hand on one CPU
+core in the final evaluation; the built-in AIs play a whole hand in a few
+hundredths of a second. It searches only once its hand is down to 12 cards,
+and Expert plays every earlier move.
+
+**Strength is not a single ladder.** Self-play beats Medium head to head
+(+0.29), yet does no better than Medium against Expert (−2.20 against −2.17).
+Each agent's result depends on whom it plays, which is why the plan names
+each comparison rather than ranking the agents on one scale.
+
+**The learning curve.** Most of the self-play agent's progress came in its
+first 100,000 hands (against Hard, from −2.83 to −1.28 levels per hand on the
+learning-curve deals); after that it improved slowly and unevenly. The kept
+checkpoint, after 765,000 hands, was the best against Expert by the
+pre-registered rule (−2.11); the last, after 951,300 hands, scored −2.26.
+
+![Learning curve](figures/e2_learning_curve.png)
+
+The training loss fell for the first 100,000 hands and then rose while play
+kept improving. The loss measures how well the network predicts the results
+of its own games, and those games change as it learns, so it is not a measure
+of strength; the learning curve is. One simple explanation does not hold: the
+spread of hand results in the agent's games stayed about the same (a mean
+squared target of 0.59, 0.52 and 0.54 after 50, 100 and 850 iterations).
+
+![Training loss](figures/e3_training_loss.png)
+
+### 6.5 Why Self-Play Falls Short: It Plays Over Its Partner
+
+To see how the agents differ, Expert played all four seats of 100
+learning-curve deals (200001 to 200100), and at each of its 5,050 real choices
+every agent was asked what it would play
+([`results/behavior.json`](results/behavior.json)):
+
+| Agent | Same choice as Expert | Plays over a partner who is winning the trick | Passes when following | Leads a bomb |
+| --- | --- | --- | --- | --- |
+| Expert | 100% | 0% | 57% | 0.1% |
+| Hard | 48% | 0% | 23% | 0.3% |
+| Medium | 42% | 0% | 23% | 0.0% |
+| Beginner | 35% | 0% | 23% | 3.3% |
+| Self-play | 30% | 72% | 21% | 3.3% |
+| Self-play, never over its partner (exploratory) | 43% | 0% | 38% | 3.3% |
+
+None of the game's AIs ever plays over a partner who is winning the trick; the
+self-play agent does so 72% of the time, spending cards its team did not need
+to spend. A likely cause is how Deep Monte Carlo assigns credit: every
+decision in a hand is scored by the hand's final result, so a wasteful play
+over a partner is punished only through the hands it happens to lose. This was
+not tested.
+
+**Exploratory test (not pre-registered).** The same network with one rule
+added, pass whenever the partner is winning the trick, played the final deals
+without any retraining
+([`results/exploratory/`](results/exploratory/)). Paired with the plain
+network on the same deals, the rule gains about 0.2 levels per hand against
+every opponent:
+
+| Opponent | Network with the rule | Gain from the rule (95% CI) |
+| --- | --- | --- |
+| Hard | -0.81 | +0.20 (+0.09 to +0.32) |
+| Medium | +0.50 | +0.21 (+0.09 to +0.33) |
+| Expert | -2.01 | +0.19 (+0.08 to +0.29) |
+
+That closes about a fifth of the gap to Hard but no more, so the partner
+problem is real but not the whole story. The rule is not in the pre-registered
+plan and was designed after seeing how the network played, so it is reported
+as a lead for future work, not as a test.
+
+<!-- RESULTS_END -->
 
 ## 7. Narrowed Research Questions
 
