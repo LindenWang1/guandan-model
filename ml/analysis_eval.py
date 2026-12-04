@@ -153,7 +153,7 @@ def main() -> None:
     order = list(tests) + [("Hard", "Expert", "2"), ("Medium", "Expert", "2"),
                            ("Beginner", "Expert", "2"), ("Self-play", "Medium", "2"),
                            ("Self-play", "Beginner", "2"), ("Search", "Hard", "2"),
-                           ("Search", "Expert", "random"), ("Self-play", "Expert", "random")]
+                           *[(a, b, "random") for a, b, _ in tests]]
     rank = {k: i for i, k in enumerate(order)}
     final["order"] = [rank.get((r.A, r.B, r.level), len(order)) for r in final.itertuples()]
     final = final.sort_values("order").drop(columns="order").reset_index(drop=True)

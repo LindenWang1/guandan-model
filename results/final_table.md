@@ -9,4 +9,8 @@
 |  | Beginner vs Expert | 2 | 1000 | 5.2% (3.8 to 6.6) | -2.59 (-2.65 to -2.52) |  | 1.9e-273 |
 |  | Self-play vs Medium | 2 | 1000 | 56.1% (53.1 to 59.1) | +0.29 (+0.16 to +0.43) |  | 2.2e-05 |
 |  | Self-play vs Beginner | 2 | 1000 | 70.1% (67.5 to 72.7) | +1.18 (+1.06 to +1.30) |  | 2.9e-63 |
+|  | Search vs Hard | 2 | 1000 | 76.7% (74.2 to 79.2) | +1.53 (+1.42 to +1.64) |  | 5.3e-97 |
+|  | Search vs Expert | random | 1000 | 54.6% (52.8 to 56.4) | +0.38 (+0.30 to +0.46) |  | 2.5e-20 |
+|  | Self-play vs Hard | random | 1000 | 35.0% (32.4 to 37.6) | -0.83 (-0.95 to -0.71) |  | 4.5e-36 |
 |  | Self-play vs Expert | random | 1000 | 9.9% (8.1 to 11.7) | -2.19 (-2.28 to -2.10) |  | 2e-190 |
+|  | Search vs Self-play | random | 1000 | 91.9% (90.3 to 93.5) | +2.36 (+2.28 to +2.44) |  | 2.1e-229 |

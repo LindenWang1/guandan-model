@@ -35,7 +35,8 @@ run Beginner Expert 2 10001
 run Self-play Medium 2 10001
 run Self-play Beginner 2 10001
 run Search Hard 2 10001
-# Robustness: random level 2..A (deals 20001-20500)
+# Robustness: the four test matchups at a random level 2..A (deals 20001-20500)
 run Search Expert random 20001
-run Self-play Expert random 20001
 run Self-play Hard random 20001
+run Self-play Expert random 20001
+run Search Self-play random 20001
