@@ -33,7 +33,7 @@ committed before any of these games ([PREREGISTRATION.md](PREREGISTRATION.md)):
 | H3 | Search vs Self-play | +2.39 (+2.31 to +2.47) | Supported |
 
 - **Search beats the game's hand-tuned Expert** by thinking ahead only in the
-  endgame, at about 5 seconds per hand on one CPU core.
+  endgame, at about 2.5 seconds per hand on one CPU core.
 - **Self-play beats Medium but not Hard** after 951,300 hands in 5 hours on
   3 CPU cores. It plays over a partner who is already winning the trick in 72%
   of such positions, which none of the game's AIs ever does.

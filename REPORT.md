@@ -167,8 +167,8 @@ never used in the final test (every setting tried is in Section 6.3):
 - **Spend the computing time where it pays.** Searching every move from the
   first (t2 below) scored better on the tuning deals than searching only once
   the hand is down to 12 cards (t1), +0.45 against +0.29 levels per hand, but
-  took 9 times as long, and on the same deals the gap could be luck. Sampling
-  twice as many deals and examining more moves (t3) took 2.7 times as long and
+  took 11 times as long, and on the same deals the gap could be luck. Sampling
+  twice as many deals and examining more moves (t3) took 2.4 times as long and
   did no better. A likely reason: early in a hand most cards are unseen, so
   sampled deals say little about the real one; near the end they say a lot.
 
@@ -212,15 +212,21 @@ Expert finishing each sampled hand.
 
 | Setting | Search options | Net levels/hand vs Expert (95% CI) | Paired difference from t1 (95% CI) | Time relative to t1 |
 | --- | --- | --- | --- | --- |
-| t0 | rollout=hard, worlds=16, candidates=6, margin=0.15, z=0, maxCards=27 | -0.51 (-0.82 to -0.20) | -0.81 (-1.19 to -0.42) | 1.0x |
+| t0 | rollout=hard, worlds=16, candidates=6, margin=0.15, z=0, maxCards=27 | -0.51 (-0.82 to -0.20) | -0.81 (-1.19 to -0.42) | 1.4x |
 | t1 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=12 | +0.29 (+0.11 to +0.48) | (chosen) | 1.0x |
-| t2 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=27 | +0.45 (+0.21 to +0.68) | +0.15 (-0.13 to +0.43) | 9.0x |
-| t3 | rollout=expert, worlds=32, candidates=6, margin=0.15, z=2, maxCards=12 | +0.25 (+0.06 to +0.44) | -0.04 (-0.22 to +0.13) | 2.7x |
+| t2 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=27 | +0.45 (+0.21 to +0.68) | +0.15 (-0.13 to +0.43) | 11.2x |
+| t3 | rollout=expert, worlds=32, candidates=6, margin=0.15, z=2, maxCards=12 | +0.25 (+0.06 to +0.44) | -0.04 (-0.22 to +0.13) | 2.4x |
+| t4 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=18 | +0.43 (+0.22 to +0.64) | +0.14 (-0.11 to +0.38) | 3.4x |
+| t5 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=12, keepPartner=1 | +0.29 (+0.12 to +0.46) | -0.01 (-0.11 to +0.10) | 0.9x |
 
-100 tuning deals (300001 to 300100), level 2, each played twice with the seats swapped.
+100 tuning deals (300001 to 300100), level 2, each played twice with the seats swapped. Times are from 10 of these deals replayed with one worker on an otherwise idle machine.
 
 The first design, t0, loses to Expert by half a level per hand; the chosen
-setting, t1, beats it on these deals. The final evaluation measures t1 again on
+setting, t1, beats it on these deals. Settings t4 and t5 were added in Phase 2
+(Section 6.6). The times come from 10 of the tuning deals replayed with one
+worker on an otherwise idle machine ([`ml/time_search.sh`](ml/time_search.sh)),
+because the tuning games ran while training shared the machine; t1 takes about
+2.5 seconds per hand there. The final evaluation measures t1 again on
 fresh deals, because the best of several settings on the same 100 deals looks
 better than it really is.
 
@@ -268,9 +274,9 @@ matchups were played again on deals 20001 to 20500: search beats Expert (+0.38)
 and self-play (+2.36), and self-play loses to Hard (−0.83) and to Expert
 (−2.19).
 
-**What the search costs.** Search took about 5 seconds per hand on one CPU
-core in the final evaluation; the built-in AIs play a whole hand in a few
-hundredths of a second. It searches only once its hand is down to 12 cards,
+**What the search costs.** Search takes about 2.5 seconds per hand on one CPU
+core of an idle machine (Section 6.3); the built-in AIs play a whole hand in a
+few hundredths of a second. It searches only once its hand is down to 12 cards,
 and Expert plays every earlier move.
 
 **Strength is not a single ladder.** Self-play beats Medium head to head

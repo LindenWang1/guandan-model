@@ -59,11 +59,16 @@ def tuning_table(folder: Path, base: str = "t1") -> list[str]:
     """Every search setting tried on the tuning deals, in the order tried.
 
     Each setting is also compared with the chosen setting `base` on the same
-    deals (paired over deals), and its run time is given relative to `base`'s.
-    All settings ran with one worker on the same machine.
+    deals (paired over deals). Its time relative to `base` comes from
+    `folder`/timing (ml/time_search.sh: one worker, idle machine), because the
+    tuning games themselves did not all run under the same load. The second
+    look (`folder`/more, PHASE2.md) adds a paired comparison over all tuning
+    deals for each setting it reran.
     """
     runs = {f.stem: json.loads(f.read_text())
             for f in sorted(folder.glob("t*.json"), key=lambda f: int(f.stem[1:]))}
+    timing = {f.stem: json.loads(f.read_text())["summary"]["seconds"]
+              for f in (folder / "timing").glob("t*.json")}
     ref = {r["deal"]: r["score"] for r in runs[base]["rows"]}
     lines = [f"| Setting | Search options | Net levels/hand vs Expert (95% CI) "
              f"| Paired difference from {base} (95% CI) | Time relative to {base} |",
@@ -78,14 +83,39 @@ def tuning_table(folder: Path, base: str = "t1") -> list[str]:
             diff = np.array([r["score"] - ref[r["deal"]] for r in d["rows"]])
             plo, phi = interval(diff, 0.95)
             paired = f"{diff.mean():+.2f} ({plo:+.2f} to {phi:+.2f})"
-        rel = d["summary"]["seconds"] / runs[base]["summary"]["seconds"]
+        rel = (f"{timing[name] / timing[base]:.1f}x"
+               if name in timing and base in timing else "not timed")
         lines.append(f"| {name} | {opts} | {score.mean():+.2f} ({lo:+.2f} to {hi:+.2f}) "
-                     f"| {paired} | {rel:.1f}x |")
+                     f"| {paired} | {rel} |")
     deals = len(runs[base]["rows"])
     first = runs[base]["summary"]["firstDeal"]
     lines.append("")
     lines.append(f"{deals} tuning deals ({first} to {first + deals - 1}), level 2, "
-                 "each played twice with the seats swapped.")
+                 "each played twice with the seats swapped. Times are from 10 of these "
+                 "deals replayed with one worker on an otherwise idle machine.")
+
+    more = {f.stem: json.loads(f.read_text()) for f in sorted((folder / "more").glob("t*.json"))}
+    if base in more and len(more) > 1:
+        extra = {r["deal"]: r["score"] for r in more[base]["rows"]}
+        both = {**ref, **extra}
+        mfirst = more[base]["summary"]["firstDeal"]
+        mlast = mfirst + len(more[base]["rows"]) - 1
+        lines += ["", f"Second look ({len(both)} tuning deals: the {deals} above and "
+                  f"{mfirst} to {mlast}):", "",
+                  f"| Setting | Net levels/hand vs Expert (95% CI) "
+                  f"| Paired difference from {base} (95% CI) |", "| --- | --- | --- |"]
+        for name, d in more.items():
+            rows = {**{r["deal"]: r["score"] for r in runs[name]["rows"]},
+                    **{r["deal"]: r["score"] for r in d["rows"]}}
+            score = np.array(list(rows.values()))
+            lo, hi = interval(score, 0.95)
+            if name == base:
+                paired = "(chosen)"
+            else:
+                diff = np.array([rows[k] - both[k] for k in rows])
+                plo, phi = interval(diff, 0.95)
+                paired = f"{diff.mean():+.2f} ({plo:+.2f} to {phi:+.2f})"
+            lines.append(f"| {name} | {score.mean():+.2f} ({lo:+.2f} to {hi:+.2f}) | {paired} |")
     return lines
 
 
