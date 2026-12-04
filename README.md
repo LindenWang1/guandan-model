@@ -9,9 +9,9 @@ Guandan player against the four AI levels of the
 - **Search** thinks ahead at every move: it samples possible deals of the cards
   it cannot see, plays each candidate move out to the end of the hand, and keeps
   the move that does best on average.
-- **Self-play** teaches itself: a neural network plays millions of hands against
-  copies of itself and learns to predict how each move ends (Deep Monte Carlo,
-  the method behind DouZero and DanZero).
+- **Self-play** teaches itself: a neural network plays hundreds of thousands of
+  hands against copies of itself and learns to predict how each move ends (Deep
+  Monte Carlo, the method behind DouZero and DanZero), on a laptop budget.
 
 It also asks how much of a hand is decided by the deal rather than the play.
 Every game uses the web game's own rules engine, so the agents follow exactly
@@ -32,6 +32,8 @@ was played: [PREREGISTRATION.md](PREREGISTRATION.md).
 | `agents/` | The search agent, the self-play agent, the tournament and the data generators (Node) |
 | `ml/` | Training, analysis and figure scripts (Python) |
 | `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results |
+| `data/` | Game-log dataset: 10,000 Expert-vs-Expert hands and every play |
+| `results/`, `figures/` | Every number and figure in the report |
 
 ## Quick Start
 

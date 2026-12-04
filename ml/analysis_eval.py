@@ -54,6 +54,19 @@ def load_final(folder: Path) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def tuning_table(folder: Path) -> list[str]:
+    """Every search setting tried on the tuning deals, in the order tried."""
+    lines = ["| Setting | Search options | Deals | Net levels/hand vs Expert (95% CI) |",
+             "| --- | --- | --- | --- |"]
+    for f in sorted(folder.glob("t*.json"), key=lambda f: int(f.stem[1:])):
+        d = json.loads(f.read_text())
+        score = np.array([r["score"] for r in d["rows"]])
+        lo, hi = interval(score, 0.95)
+        opts = d["summary"]["a"].split(":", 1)[1].replace(",", ", ")
+        lines.append(f"| {f.stem} | {opts} | {len(score)} | {score.mean():+.2f} ({lo:+.2f} to {hi:+.2f}) |")
+    return lines
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, default=Path("results"))
@@ -63,6 +76,13 @@ def main() -> None:
     figs.mkdir(parents=True, exist_ok=True)
     style()
 
+    if (args.results / "tuning").exists():
+        lines = tuning_table(args.results / "tuning")
+        (args.results / "tuning_table.md").write_text("\n".join(lines) + "\n")
+        print("\n".join(lines))
+
+    if not (args.results / "final").exists():
+        return
     final = load_final(args.results / "final")
     final.to_csv(args.results / "final_summary.csv", index=False)
     (args.results / "final_summary.json").write_text(final.to_json(orient="records", indent=2))
