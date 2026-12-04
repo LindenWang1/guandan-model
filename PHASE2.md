@@ -56,6 +56,15 @@ chosen versions once on fresh deals.
    candidate list includes plays over a winning partner, and idea 5 found
    such plays rarely pay. Setting t5 is t1 with those candidates removed
    (`keepPartner=1`), tried on the search tuning deals.
+9. **Retrain more gently (added after idea 3's checkpoints were scored).**
+   Against Hard, both idea 3 runs fell from −0.85 and −0.92 at the start to
+   −1.25 and −1.20 at iteration 50 and stayed between −0.97 and −1.39, though
+   the Phase 1 network had improved for 850 iterations at the same learning
+   rate.
+   One more run repeats the near-finish run (k = 3, 30% of hands against Hard
+   or Expert, the same seed) with the learning rate cut from 3×10⁻⁴ to
+   5×10⁻⁵, for two hours, to test whether the step size caused the fall. Its
+   checkpoints join the choice below with the near-finish rule.
 
 ## Deals (Seeds)
 
@@ -70,10 +79,12 @@ chosen versions once on fresh deals.
 
 ## How the Final Versions Are Chosen
 
-- **Self-play:** the Phase 1 network with the tuned rule, and every 25th
-  checkpoint of each Phase 2 run with the rule it was trained with, play 200
-  duplicate deals (600201–600400) against Hard. The version with the best net
-  levels per hand against Hard is kept. Ties go to the later checkpoint.
+- **Self-play:** the Phase 1 network with the tuned rule, and the
+  checkpoints of each Phase 2 run at every 50th iteration and the last (the
+  runs save every 10 iterations, so `--every 25` picks multiples of 50), each
+  with the rule it was trained with, play 200 duplicate deals (600201–600400)
+  against Hard. The version with the best net levels per hand against Hard is
+  kept. Ties go to the later checkpoint.
 - **Search:** the Phase 1 rule. A Phase 2 setting (t4 or t5) replaces the
   Phase 1 setting only if its paired advantage over t1 on the tuning deals has
   a 95% interval entirely above 0; if both do, the one with the larger
