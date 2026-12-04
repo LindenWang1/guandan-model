@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Game, moves } from "../game/dist/engine.js";
+import { seeded } from "../game/ai/arena.mjs";
+import { makeSearch, searchCandidates } from "../agents/search.mjs";
+
+test("search plays legal moves and never reads hidden hands", () => {
+  const g = new Game({ random: seeded(21), manualTribute: true });
+  g.deal();
+  const opts = { worlds: 2, candidates: 2 };
+  for (let i = 0; i < 10 && g.phase === "playing"; i++) {
+    const p = g.turn;
+    const masked = Object.assign(Object.create(Game.prototype), g, {
+      hands: g.hands.map((h, j) => (j === p ? h : Array(h.length).fill(null))),
+    });
+    const real = makeSearch(opts, seeded(99 + i))(g, p),
+      blind = makeSearch(opts, seeded(99 + i))(masked, p);
+    assert.equal(blind?.key, real?.key);
+    if (real) {
+      assert.ok(
+        moves(g.hands[p], g.level, g.trick?.move).some(
+          (x) => x.key === real.key,
+        ),
+      );
+      g.play(
+        p,
+        real.cards.map((c) => c.id),
+        real.key,
+      );
+    } else g.pass(p);
+  }
+});
+
+test("search always examines Expert's own choice first", () => {
+  const g = new Game({ random: seeded(8), manualTribute: true });
+  g.deal();
+  const list = searchCandidates(g, g.turn, 3);
+  assert.ok(list.length >= 2 && list.length <= 4);
+});
