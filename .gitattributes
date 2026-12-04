@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# Keep the pinned game files byte-identical on every platform (their hashes are tested).
+game/** -text

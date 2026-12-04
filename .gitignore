@@ -1,0 +1,7 @@
+node_modules/
+runs/
+__pycache__/
+*.bin
+.DS_Store
+# Game logs are committed compressed; the uncompressed move list is rebuilt locally.
+data/*.moves.csv

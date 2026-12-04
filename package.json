@@ -1,0 +1,13 @@
+{
+  "name": "guandan-model",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Search and self-play agents for Guandan, evaluated against the game's hand-tuned AI",
+  "scripts": {
+    "test": "node --test tests/game-copy.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
