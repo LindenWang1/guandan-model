@@ -1,0 +1,219 @@
+# Can a Computer Learn Guandan? Search vs. Self-Play Against a Hand-Tuned AI
+
+*Linden Wang · SAAS Data Foundations Final Project · Fall 2026*
+
+<!-- RESULTS_SUMMARY -->
+
+---
+
+## 1. Interests and Background
+
+Guandan (掼蛋) is a four-player partnership card game played with two decks:
+partners sit opposite each other, race to empty their hands, and climb levels
+from 2 to Ace. This fall I built a complete version of it
+([LindenWang1/guandan](https://github.com/LindenWang1/guandan),
+[play it here](https://lindenwang1.github.io/guandan/)), including four
+computer opponents I wrote by hand. The strongest, **Expert**, plans its whole
+hand, tracks every card played and saves bombs, and it beats the next level down
+in about 71% of hands.
+
+Writing those players raised the question this project asks: hand-tuned rules
+only go as far as their author's understanding of the game. Can a program that
+**thinks ahead** (search) or that **teaches itself** (self-play reinforcement
+learning) do better, and what does that cost in computing time?
+
+## 2. How Data Science and ML Are Used in Card Games
+
+- **Search.** Programs for imperfect-information card games often sample
+  possible deals of the hidden cards and search each one as if the cards were
+  visible ("determinized" or perfect-information Monte Carlo search). This is
+  the core of strong bridge and Skat programs. It needs no training, only a
+  rules engine and computing time at every move.
+- **Self-play reinforcement learning.** DouZero (Zha et al., ICML 2021) learned
+  DouDizhu, a related Chinese climbing game, from scratch with Deep Monte Carlo
+  (DMC): play millions of games against yourself and train a network to predict
+  how each move ends. DanZero (Lu et al., 2022) applied the same method to
+  Guandan and beat rule-based bots, but trained for 30 days on 160 CPUs and a
+  GPU. DanZero+ (Zhao et al., 2023) added policy-gradient fine-tuning on top.
+  OpenGuanDan (Li et al., 2026) is a public Guandan simulator and benchmark with
+  learning-based and rule-based agents.
+
+**Open questions this project can answer.** The published Guandan agents need
+weeks of cluster time, which most players and students do not have. How far do
+these methods get on a laptop in an afternoon? Does search, which needs no
+training, already beat careful hand-written rules? And how much of a Guandan
+hand is decided by the cards you are dealt rather than how you play them?
+
+## 3. Hypotheses
+
+The agent hypotheses were written down and committed before any test game was
+played ([PREREGISTRATION.md](PREREGISTRATION.md)).
+
+| | Hypothesis |
+| --- | --- |
+| H1 | Search beats Expert. |
+| H2a | A self-play agent trained for about 5 hours on 3 CPU cores beats Hard. |
+| H2b | That agent does not yet beat Expert. |
+| H3 | Search beats the self-play agent. |
+| H4 (exploratory) | The dealt cards alone predict which team wins well, but far from perfectly: the shape of the hand (how many plays it needs) and bombs matter most. |
+
+## 4. Data Sources
+
+| Source | What it is | Used for |
+| --- | --- | --- |
+| **Self-generated game logs** (this repo, `agents/loggen.mjs`) | 10,000 complete Expert-vs-Expert hands at random levels: what each team was dealt, every play (309,711 rows), and the result | Deal analyses A1 to A4 |
+| **Self-play training data** (`agents/selfplay.mjs`) | Every decision from the agent's own games: position, move chosen, final result | Training the network |
+| **Tournament results** (`agents/tournament.mjs`) | Per-deal results of every matchup, 1,000 hands each | The agent comparisons |
+| [DouZero](https://github.com/kwai/DouZero) ([paper](https://arxiv.org/abs/2106.06135)) | Open-source DMC code and agents for DouDizhu | Method and network design |
+| [DanZero](https://arxiv.org/abs/2210.17087), [DanZero+](https://arxiv.org/abs/2312.02561) | Guandan reinforcement-learning papers | Method, compute comparison |
+| [OpenGuanDan](https://github.com/GameAI-NJUPT/OpenGuanDan) ([paper](https://arxiv.org/abs/2602.00676)) | Public Guandan simulator with published agents | Possible external benchmark (future work) |
+
+Every game is played by the real game's own rules engine (`game/`, an exact copy
+of the website's v3.5.1 rules, checked by hash), so the data and agents follow
+exactly the rules people play online.
+
+## 5. Preliminary Analyses of the Game Logs
+
+The game-log dataset is 10,000 hands of Expert playing itself (deals
+500001–510000, levels 2 to Ace in equal shares). Each row records what both
+teams were dealt, how the hand went, and the result; a second file records all
+309,711 plays. Code: `ml/analysis_deals.py`; every number below is in
+[`results/deals.json`](results/deals.json).
+
+**A1. How hands end.** The winning team's partner finishes 2nd (worth +3
+levels) in 49.3% of hands, 3rd (+2) in 17.2% and last (+1) in 33.5%, so a won
+hand is worth 2.16 levels on average. A hand lasts a median of 14 tricks and
+72 turns. Because a 1–2 finish is worth three times a 1–4 finish, the right
+measure of strength is **levels won**, not hands won, and that is the primary
+metric for every agent comparison below.
+
+![How hands end](figures/a1_outcomes.png)
+
+**A2. Which combinations are played.** Singles (36%) and full houses (25%) are
+the most common plays, and straights and tubes are much more common as leads
+than as answers. Bombs make up 8.9% of all plays (2.86 per hand) but only 1.0%
+of leads: Expert keeps them to take control late, with a median of 5 cards left
+in the bomber's hand. The team that played more bombs won 68.2% of the hands
+where the two teams differed.
+
+![Combinations played](figures/a2_combinations.png)
+
+**A3. First-lead advantage.** The team that leads the first trick wins 53.2% of
+hands (95% Wilson interval 52.2% to 54.1%, binomial test p = 3×10⁻¹⁰ against
+50%). Leading first is a small but real edge, so every agent comparison is
+played in duplicate: each deal is played twice with the seats swapped, which
+cancels this and every other advantage of the deal.
+
+**A4. How much does the deal decide?** A logistic regression predicts the
+winner from the dealt cards alone, with each feature taken as the difference
+between the teams and scaled to one standard deviation. The strongest signals
+are the number of plays a team's hands need when split into the fewest
+combinations (odds ratio 0.41 per SD: a hand with fewer plays goes out sooner)
+and bombs (2.08 per SD), then jokers (1.39 big, 1.22 small) and leading first
+(1.16). Six-card-and-larger bombs add nothing once bombs are counted
+(p = 0.06). Out of sample (5-fold cross-validation) the model ranks the winner
+correctly with an AUC of 0.70 ± 0.01 and picks the winner in 65% of hands
+(McFadden pseudo-R² 0.10).
+
+So the deal matters (a team whose hands need 7 or 8 fewer plays than the
+opponents' wins 70% to 80% of the time) but leaves most of the outcome to the
+play. That is why the agent
+comparisons need hundreds of duplicate deals: the luck of the deal is large
+compared with the differences between good players.
+
+![Luck of the deal](figures/a4_luck_of_the_deal.png)
+
+## 6. Modeling: Two Ways to Build a Stronger Player
+
+Both agents play through the game's own rules engine and see only what a real
+player sees: their own hand, the cards already played and how many cards each
+seat holds. A test hides the other players' cards and checks that each agent
+still makes exactly the same choices (`tests/`).
+
+### 6.1 Search (no training)
+
+At each real choice, the search agent:
+
+1. lists a few **candidate moves**: Expert's own pick, the moves that leave the
+   hand needing the fewest plays, and passing;
+2. samples **possible deals** of the cards it cannot see, consistent with how
+   many cards each seat holds;
+3. plays every candidate in every sampled deal and lets **Expert finish the
+   hand** for all four seats;
+4. compares each candidate with Expert's pick **on the same sampled deals**, so
+   the luck of each sampled deal cancels out of the comparison.
+
+It leaves Expert's pick only when another candidate is ahead by more than a
+margin *and* by more than z standard errors of the paired difference.
+
+Getting this right took three lessons, all learned on tuning deals that are
+never used in the final test (every setting tried is in Section 6.3):
+
+- **Finish with the player you want to beat.** The first version finished each
+  sampled hand with the faster Hard AI. It lost to Expert by 0.51 levels per
+  hand: a move that works well when Hard plays the rest of the hand is not the
+  move that works best for Expert's team. Search only guarantees an improvement
+  over the policy it rolls out with.
+- **Beware the winner's curse.** With Expert finishing the hands, but switching
+  whenever another move looked 0.15 levels better on 8 sampled deals, it
+  abandoned Expert's pick in 11 of 15 searched decisions in a test hand and
+  lost badly. The best of several noisy averages beats the baseline by luck
+  alone. The z-standard-error gate fixes this.
+- **Spend the computing time where it pays.** <!-- SEARCH_COST -->
+
+### 6.2 Self-Play (Deep Monte Carlo)
+
+The learned agent scores every legal move, including passing, with a neural
+network Q(state, move) that predicts the hand's final result for its team, and
+plays the highest-scoring move. This is the Deep Monte Carlo method of DouZero
+and DanZero, scaled down to a laptop:
+
+| | This project | Published agents |
+| --- | --- | --- |
+| Inputs | 376 numbers for the position, 141 for the move (card counts as "at least k" bits) | similar card-count encodings |
+| Network | 3 hidden layers (256, 128, 64), 174k weights | DouZero: an LSTM over past moves and 6 layers of 512 |
+| Training | <!-- TRAIN_HANDS --> self-play hands, 5 hours, 3 CPU cores | DanZero: 30 days on 160 CPU cores and a GPU |
+
+- **Targets.** Every decision in a hand is labelled with that hand's final
+  result for the acting team (+1, +2 or +3 levels if it wins, the negative if
+  it loses, divided by 3). The network learns by mean squared error.
+- **Actors and learner.** Three actor processes play 300 hands each per
+  iteration with the current network in all four seats, while the learner
+  trains on a replay buffer of the latest 400,000 decisions (400 Adam steps of
+  1,024 samples, learning rate 3×10⁻⁴).
+- **Exploration.** Actors play a random legal move 10% of the time at first,
+  falling to 2% over 150 iterations.
+- **Levels.** Each training hand is played at a random level 2 to Ace, because
+  the level changes which cards are wild and which rank is high.
+- **Speed.** The network runs in JavaScript inside the game's engine (it could
+  run in the browser), and it gives the same scores as PyTorch to within 3×10⁻⁸
+  (`ml/check_parity.py`).
+
+<!-- SECTIONS_6_3_ON -->
+
+## 7. Narrowed Research Questions
+
+1. **On a laptop budget, which buys more playing strength over a hand-tuned
+   Guandan AI: search at play time or self-play training?** Measured as net
+   levels per hand against Expert, and head to head, on 500 duplicate deals.
+2. **How much of a Guandan hand does the deal decide?** Measured by how well the
+   dealt cards alone predict the winner out of sample (AUC), and by which
+   features of the deal carry that signal.
+
+## 8. Deliverables
+
+- **Code and data:** this repository,
+  [LindenWang1/guandan-model](https://github.com/LindenWang1/guandan-model).
+  Every result is reproducible from a seed with the commands in the
+  [README](README.md), and the tests run on every push.
+- **Report:** this document, with the evaluation plan committed before the
+  final games ([PREREGISTRATION.md](PREREGISTRATION.md)) and every number
+  traceable to a file in [`results/`](results/).
+- **Presentation:** a short talk built on Figures E1, E2 and A4: the question,
+  the two methods, the head-to-head results, and what the deal analysis says
+  about luck.
+- **Trained model:** [`models/selfplay.json`](models/) (about 0.9 MB), which
+  runs in the same JavaScript engine as the website and could become a playable
+  opponent there.
+
+<!-- LIMITATIONS -->
