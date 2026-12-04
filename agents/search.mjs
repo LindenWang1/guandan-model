@@ -18,6 +18,8 @@
 // keeps trading Expert's good moves for lucky-looking ones.
 // It can also search only late in the hand (`maxCards`), when the rollouts are
 // short and the sampled deals are closer to the truth.
+// With `keepPartner` it never takes over from a partner who is winning the
+// trick, the rule every built-in level follows (PHASE2.md, idea 8).
 
 import { Game, chooseAI, moves } from "../game/dist/engine.js";
 import { chooseExpert, unseenCards, _test } from "../game/dist/expert-ai.js";
@@ -32,6 +34,7 @@ export const DEFAULT_SEARCH = Object.freeze({
   margin: 0.15, // levels per hand another move must gain over Expert's pick
   z: 2, // ...and by this many standard errors of the paired difference
   maxCards: 12, // search only when the searcher holds this many cards or fewer
+  keepPartner: 0, // 1: never take over from a partner who is winning the trick
 });
 
 // A playable copy of the game with the given hands and no logging.
@@ -134,7 +137,11 @@ export function makeSearch(options = {}, random = Math.random) {
   const policy = (g, p) => {
     stats.decisions++;
     if (g.hands[p].length > cfg.maxCards) return chooseExpert(g, p);
-    const list = searchCandidates(g, p, cfg.candidates);
+    let list = searchCandidates(g, p, cfg.candidates);
+    // Expert's pick is first; with a winning partner it is a pass unless a
+    // play empties the hand, so keepPartner leaves only that pick.
+    if (cfg.keepPartner && g.trick && g.trick.player % 2 === p % 2)
+      list = list.slice(0, 1);
     if (list.length === 1) return list[0];
     stats.searched++;
     const unseen = unseenCards(g, p);

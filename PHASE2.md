@@ -52,6 +52,10 @@ chosen versions once on fresh deals.
    few to trust). Expert with only this change plays Expert on 2,000 new
    duplicate deals (610001–612000, level 2); the two agents differ only at
    those positions, so the deal-paired interval measures the change alone.
+8. **Search that never takes over from its partner.** The search agent's
+   candidate list includes plays over a winning partner, and idea 5 found
+   such plays rarely pay. Setting t5 is t1 with those candidates removed
+   (`keepPartner=1`), tried on the search tuning deals.
 
 ## Deals (Seeds)
 
@@ -70,9 +74,10 @@ chosen versions once on fresh deals.
   checkpoint of each Phase 2 run with the rule it was trained with, play 200
   duplicate deals (600201–600400) against Hard. The version with the best net
   levels per hand against Hard is kept. Ties go to the later checkpoint.
-- **Search:** the Phase 1 rule. The costlier setting replaces the Phase 1
-  setting only if its paired advantage on the tuning deals has a 95% interval
-  entirely above 0.
+- **Search:** the Phase 1 rule. A Phase 2 setting (t4 or t5) replaces the
+  Phase 1 setting only if its paired advantage over t1 on the tuning deals has
+  a 95% interval entirely above 0; if both do, the one with the larger
+  advantage is kept.
 
 ## Confirmation
 

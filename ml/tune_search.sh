@@ -29,3 +29,7 @@ run t0 rollout=hard,worlds=16,candidates=6,margin=0.15,z=0,maxCards=27
 run t1 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12
 run t2 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=27
 run t3 rollout=expert,worlds=32,candidates=6,margin=0.15,z=2,maxCards=12
+# t4 (Phase 2, PHASE2.md idea 4): search from 18 cards, between t1 and t2.
+run t4 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=18
+# t5 (Phase 2, PHASE2.md idea 8): t1, but never take over from a winning partner.
+run t5 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,keepPartner=1
