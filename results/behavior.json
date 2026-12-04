@@ -1,0 +1,44 @@
+{
+  "expert": {
+    "positions": 5050,
+    "agree": 1,
+    "beatPartner": 0,
+    "pass": 0.5703491401771756,
+    "bombLead": 0.0008250825082508251
+  },
+  "hard": {
+    "positions": 5050,
+    "agree": 0.48277227722772276,
+    "beatPartner": 0,
+    "pass": 0.23449713392391872,
+    "bombLead": 0.0033003300330033004
+  },
+  "normal": {
+    "positions": 5050,
+    "agree": 0.4174257425742574,
+    "beatPartner": 0,
+    "pass": 0.23449713392391872,
+    "bombLead": 0
+  },
+  "easy": {
+    "positions": 5050,
+    "agree": 0.35346534653465345,
+    "beatPartner": 0,
+    "pass": 0.23449713392391872,
+    "bombLead": 0.033003300330033
+  },
+  "neural:models/selfplay.json": {
+    "positions": 5050,
+    "agree": 0.30217821782178217,
+    "beatPartner": 0.7244444444444444,
+    "pass": 0.20661803022407504,
+    "bombLead": 0.033003300330033
+  },
+  "neural-pass:models/selfplay.json": {
+    "positions": 5050,
+    "agree": 0.4312871287128713,
+    "beatPartner": 0,
+    "pass": 0.3764981761334028,
+    "bombLead": 0.033003300330033
+  }
+}

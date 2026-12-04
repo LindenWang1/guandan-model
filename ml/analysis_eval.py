@@ -23,6 +23,7 @@ from scipy import stats  # noqa: E402
 
 from plot_style import AGENT_COLORS, BLUE, GREY, ORANGE, GREEN, style  # noqa: E402
 
+ROOT = Path(__file__).resolve().parent.parent
 OPP_NAMES = {"normal": "Medium", "hard": "Hard", "expert": "Expert", "easy": "Beginner"}
 
 
@@ -102,6 +103,46 @@ def main() -> None:
         (args.results / "tuning_table.md").write_text("\n".join(lines) + "\n")
         print("\n".join(lines))
 
+    # E2: learning curve.
+    lc_path = args.results / "learning_curve.csv"
+    if lc_path.exists():
+        lc = pd.read_csv(lc_path)
+        fig, ax = plt.subplots(figsize=(7.5, 3.8))
+        colors = {"normal": GREEN, "hard": ORANGE, "expert": "black", "easy": GREY}
+        for opp, g in lc.groupby("opponent"):
+            g = g.sort_values("hands_trained")
+            x = g.hands_trained / 1e6
+            ax.plot(x, g.net_levels, "-o", ms=3, color=colors.get(opp, BLUE),
+                    label=f"vs {OPP_NAMES.get(opp, opp)}")
+            ax.fill_between(x, g.net_lo, g.net_hi, color=colors.get(opp, BLUE), alpha=0.15)
+        ax.axhline(0, color=GREY, lw=1, ls="--")
+        model = ROOT / "models" / "selfplay.json"
+        if model.exists():
+            chosen = json.loads(model.read_text())["meta"]["hands"] / 1e6
+            ax.axvline(chosen, color=GREY, lw=1, ls=":")
+            ax.annotate("chosen checkpoint", (chosen, ax.get_ylim()[1]), xytext=(3, -12),
+                        textcoords="offset points", fontsize=8, color=GREY)
+        ax.set_xlabel("self-play hands trained (millions)")
+        ax.set_ylabel("net levels per hand")
+        ax.set_title("Self-play learning curve (400 hands per point, 95% CI)")
+        ax.legend(frameon=False)
+        fig.tight_layout()
+        fig.savefig(figs / "e2_learning_curve.png", dpi=150)
+        plt.close(fig)
+
+    # E3: training loss.
+    tl_path = args.results / "train_log.csv"
+    if tl_path.exists():
+        tl = pd.read_csv(tl_path).dropna(subset=["loss"])
+        fig, ax = plt.subplots(figsize=(7.5, 3.2))
+        ax.plot(tl.hands / 1e6, tl.loss.rolling(20, min_periods=1).mean(), color=BLUE)
+        ax.set_xlabel("self-play hands trained (millions)")
+        ax.set_ylabel("mean squared error")
+        ax.set_title("Training loss (predicting each hand's result, 20-iteration average)")
+        fig.tight_layout()
+        fig.savefig(figs / "e3_training_loss.png", dpi=150)
+        plt.close(fig)
+
     if not (args.results / "final").exists():
         return
     final = load_final(args.results / "final")
@@ -138,40 +179,6 @@ def main() -> None:
         ax[1].set_title("95% confidence intervals")
         fig.tight_layout()
         fig.savefig(figs / "e1_vs_expert.png", dpi=150)
-        plt.close(fig)
-
-    # E2: learning curve.
-    lc_path = args.results / "learning_curve.csv"
-    if lc_path.exists():
-        lc = pd.read_csv(lc_path)
-        fig, ax = plt.subplots(figsize=(7.5, 3.8))
-        colors = {"normal": GREEN, "hard": ORANGE, "expert": "black", "easy": GREY}
-        for opp, g in lc.groupby("opponent"):
-            g = g.sort_values("hands_trained")
-            x = g.hands_trained / 1e6
-            ax.plot(x, g.net_levels, "-o", ms=3, color=colors.get(opp, BLUE),
-                    label=f"vs {OPP_NAMES.get(opp, opp)}")
-            ax.fill_between(x, g.net_lo, g.net_hi, color=colors.get(opp, BLUE), alpha=0.15)
-        ax.axhline(0, color=GREY, lw=1, ls="--")
-        ax.set_xlabel("self-play hands trained (millions)")
-        ax.set_ylabel("net levels per hand")
-        ax.set_title("Self-play learning curve (400 hands per point, 95% CI)")
-        ax.legend(frameon=False)
-        fig.tight_layout()
-        fig.savefig(figs / "e2_learning_curve.png", dpi=150)
-        plt.close(fig)
-
-    # E3: training loss.
-    tl_path = args.results / "train_log.csv"
-    if tl_path.exists():
-        tl = pd.read_csv(tl_path).dropna(subset=["loss"])
-        fig, ax = plt.subplots(figsize=(7.5, 3.2))
-        ax.plot(tl.hands / 1e6, tl.loss.rolling(20, min_periods=1).mean(), color=BLUE)
-        ax.set_xlabel("self-play hands trained (millions)")
-        ax.set_ylabel("mean squared error")
-        ax.set_title("Training loss (predicting each hand's result, 20-iteration average)")
-        fig.tight_layout()
-        fig.savefig(figs / "e3_training_loss.png", dpi=150)
         plt.close(fig)
 
 
