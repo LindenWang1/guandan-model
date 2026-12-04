@@ -8,11 +8,16 @@
 //      matching their public card counts (it never looks at their real cards);
 //   3. plays each candidate in every sampled deal and finishes the hand with a
 //      fast built-in AI for all four seats (the "rollout");
-//   4. keeps the candidate with the best average result for its team (levels
-//      won minus levels lost). Every candidate sees the same sampled deals, so
-//      the comparison is paired and less noisy.
-// It switches away from Expert's pick only when another move wins by more than
-// a margin, so that sampling noise alone cannot talk it into a worse move.
+//   4. compares each candidate with Expert's pick on the same sampled deals
+//      (a paired comparison, so the luck of each sampled deal cancels out).
+// It leaves Expert's pick only for the candidate with the best average result
+// for its team (levels won minus levels lost), and only when that candidate is
+// ahead by more than `margin` levels per hand AND by more than `z` standard
+// errors of the paired difference. Without that gate the best of several noisy
+// estimates beats Expert's pick by chance (the winner's curse), and the agent
+// keeps trading Expert's good moves for lucky-looking ones.
+// It can also search only late in the hand (`maxCards`), when the rollouts are
+// short and the sampled deals are closer to the truth.
 
 import { Game, chooseAI, moves } from "../game/dist/engine.js";
 import { chooseExpert, unseenCards, _test } from "../game/dist/expert-ai.js";
@@ -23,8 +28,10 @@ const { planScore } = _test;
 export const DEFAULT_SEARCH = Object.freeze({
   worlds: 16, // sampled deals per decision
   candidates: 6, // moves examined besides Expert's pick and passing
-  rollout: "hard", // AI level that finishes each simulated hand
+  rollout: "expert", // AI level that finishes each simulated hand
   margin: 0.15, // levels per hand another move must gain over Expert's pick
+  z: 2, // ...and by this many standard errors of the paired difference
+  maxCards: 27, // search only when the searcher holds this many cards or fewer
 });
 
 // A playable copy of the game with the given hands and no logging.
@@ -126,12 +133,14 @@ export function makeSearch(options = {}, random = Math.random) {
   const stats = { decisions: 0, searched: 0, switched: 0 };
   const policy = (g, p) => {
     stats.decisions++;
+    if (g.hands[p].length > cfg.maxCards) return chooseExpert(g, p);
     const list = searchCandidates(g, p, cfg.candidates);
     if (list.length === 1) return list[0];
     stats.searched++;
     const unseen = unseenCards(g, p);
     const team = p % 2;
-    const totals = new Array(list.length).fill(0);
+    // results[i][w]: levels for our team when candidate i is played in world w.
+    const results = list.map(() => new Float64Array(cfg.worlds));
     for (let w = 0; w < cfg.worlds; w++) {
       const hands = sampleHands(g, p, unseen, random);
       const rolloutSeed = Math.floor(random() * 2 ** 31);
@@ -148,13 +157,34 @@ export function makeSearch(options = {}, random = Math.random) {
           s.phase === "playing"
             ? playOut(s, cfg.rollout, seeded(rolloutSeed))
             : s.result;
-        totals[i] += (r.winner === team ? 1 : -1) * r.delta;
+        results[i][w] = (r.winner === team ? 1 : -1) * r.delta;
       });
     }
-    let best = 0;
-    for (let i = 1; i < list.length; i++)
-      if (totals[i] > totals[best]) best = i;
-    if (best !== 0 && (totals[best] - totals[0]) / cfg.worlds <= cfg.margin)
+    const gain = (i) => {
+      let sum = 0,
+        sq = 0;
+      for (let w = 0; w < cfg.worlds; w++) {
+        const d = results[i][w] - results[0][w];
+        sum += d;
+        sq += d * d;
+      }
+      const mean = sum / cfg.worlds,
+        sd = Math.sqrt(
+          Math.max(0, sq - cfg.worlds * mean * mean) /
+            Math.max(1, cfg.worlds - 1),
+        );
+      return { mean, se: sd / Math.sqrt(cfg.worlds) };
+    };
+    let best = 0,
+      bestGain = { mean: 0, se: 0 };
+    for (let i = 1; i < list.length; i++) {
+      const gi = gain(i);
+      if (gi.mean > bestGain.mean) [best, bestGain] = [i, gi];
+    }
+    if (
+      best !== 0 &&
+      (bestGain.mean <= cfg.margin || bestGain.mean <= cfg.z * bestGain.se)
+    )
       best = 0;
     if (best !== 0) stats.switched++;
     return list[best];
