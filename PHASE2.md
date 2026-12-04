@@ -19,12 +19,17 @@ chosen versions once on fresh deals.
    partner is winning the trick, the network passes unless it expects taking
    over to gain more than a threshold (in levels per hand). The threshold is
    tuned, and "always pass" is one of the options.
-2. **Train the way it plays.** Continue training the Phase 1 network with
-   that rule in the self-play games, so its value estimates come from games
-   where partners cooperate: one run with self-play only, and one where 30% of
-   the hands are against Hard or Expert. Three hours each, two actor processes
-   each, side by side.
-3. **Search deeper where it is affordable.** Search from 18 cards instead of
+2. **Take over only near the finish.** When the partner is winning the trick,
+   consider only plays that leave the hand able to finish in k more plays or
+   fewer, and let the network choose between those and passing. k is tuned.
+3. **Train the way it plays.** Continue training the Phase 1 network with
+   such a rule in the self-play games, so its value estimates come from games
+   where partners cooperate, with 30% of the hands against Hard or Expert. One
+   run always lets the partner keep the trick; one uses the near-finish rule
+   with the tuned k. Three hours each, two actor processes each, side by side.
+   (A first run with self-play only and always passing was stopped after ten
+   iterations to make room for the near-finish run.)
+4. **Search deeper where it is affordable.** Search from 18 cards instead of
    12, between the two Phase 1 settings.
 
 ## Deals (Seeds)
@@ -38,10 +43,10 @@ chosen versions once on fresh deals.
 
 ## How the Final Versions Are Chosen
 
-- **Self-play:** every 25th checkpoint of each Phase 2 run, with the rule it
-  was trained with, plays 200 duplicate deals (600201–600400) against Hard. The
-  version with the best net levels per hand against Hard is kept. Ties go to
-  the later checkpoint.
+- **Self-play:** the Phase 1 network with the tuned rule, and every 25th
+  checkpoint of each Phase 2 run with the rule it was trained with, play 200
+  duplicate deals (600201–600400) against Hard. The version with the best net
+  levels per hand against Hard is kept. Ties go to the later checkpoint.
 - **Search:** the Phase 1 rule. The costlier setting replaces the Phase 1
   setting only if its paired advantage on the tuning deals has a 95% interval
   entirely above 0.

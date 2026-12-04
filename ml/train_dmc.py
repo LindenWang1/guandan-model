@@ -52,6 +52,8 @@ def start_actors(weights: Path, it: int, args, out_dir: Path):
             "--seed", str(seed), "--epsilon", f"{eps:.4f}", "--out", str(out),
             "--mix", str(args.mix), "--opponents", args.opponents,
         ]
+        if args.takeover_plays is not None:
+            cmd += ["--takeover-plays", str(args.takeover_plays)]
         if args.takeover is not None:
             cmd += ["--takeover", "Infinity" if args.takeover == float("inf") else str(args.takeover)]
         procs.append((subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True), out))
@@ -82,6 +84,9 @@ def main() -> None:
     ap.add_argument("--takeover", type=float, default=None,
                     help="actors let the partner keep a winning trick unless taking over is "
                          "expected to gain more than this many levels (inf: always)")
+    ap.add_argument("--takeover-plays", type=int, default=None,
+                    help="actors take a winning trick from the partner only with a play that "
+                         "leaves this many plays or fewer to finish")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
