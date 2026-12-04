@@ -391,10 +391,19 @@ Intervals resample whole deals.
   five cards or fewer (−0.72): it stops a partner who is about to go out.
 
 So the players' rule is right almost everywhere: let a winning partner keep
-the trick. The exception is narrow: take over when it ends your hand, and do
-not spend a bomb on your own partner. The game's Expert already plays exactly
-this way (it goes out whenever one play empties its hand, and otherwise passes
-to a winning partner), which is part of why it is hard to beat.
+the trick, and take over only when it ends your hand. The game's Expert
+already plays this way: it goes out whenever one play empties its hand, and
+otherwise passes to a winning partner.
+
+The measurement suggested one refinement. In the 27 positions where the play
+that ended the hand was a bomb, passing did better by 0.18 levels. That rested
+on only 19 deals, so it was tested directly: Expert that never goes out with a
+bomb over a winning partner played Expert on 2,000 new duplicate deals
+(610001 to 612000). The two differed in only 47 deals, and the change made no
+detectable difference (−0.003 levels per hand, −0.010 to +0.003;
+[`results/phase2/expert-nobombout_vs_expert.json`](results/phase2/expert-nobombout_vs_expert.json)).
+If anything it was slightly worse in the deals it changed, so going out
+whenever you can stays the rule.
 
 <!-- PHASE2_TRAINING -->
 
