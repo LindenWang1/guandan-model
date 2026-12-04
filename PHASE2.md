@@ -45,6 +45,13 @@ chosen versions once on fresh deals.
    rule, but a bomb may be used over the partner only if it empties the hand. k is tuned on the same
    deals as idea 2, and the variant joins the selection only if it beats the
    tuned near-finish rule there.
+7. **Do not go out over a winning partner with a bomb.** Idea 5 found one
+   place where the game's Expert may go wrong: it always goes out when one
+   play empties its hand, and in the 27 positions where that play was a bomb
+   over a winning partner, passing did better by 0.18 levels (19 deals, too
+   few to trust). Expert with only this change plays Expert on 2,000 new
+   duplicate deals (610001–612000, level 2); the two agents differ only at
+   those positions, so the deal-paired interval measures the change alone.
 
 ## Deals (Seeds)
 
@@ -54,6 +61,7 @@ chosen versions once on fresh deals.
 | Choosing among Phase 2 checkpoints and variants | 600201–600400 |
 | Search tuning (as in Phase 1) | 300001–300100 |
 | When taking over pays (idea 5) | 700001–700200 |
+| Expert without going out with a bomb over a partner (idea 7) | 610001–612000 |
 | **Phase 2 confirmation, level 2** | **30001–30500** |
 
 ## How the Final Versions Are Chosen

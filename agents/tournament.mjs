@@ -16,7 +16,9 @@
 //         neural-finish:<k>:<weights.json> (it passes when its partner is
 //           winning the trick unless a play leaves k or fewer plays to finish),
 //         neural-finishnb:<k>:<weights.json> (the same, but it never takes
-//           over with a bomb unless the bomb empties its hand)
+//           over with a bomb unless the bomb empties its hand),
+//         expert-nobombout (Expert, but it never goes out with a bomb over a
+//           partner who is winning the trick; it passes instead)
 //
 // Each deal is played twice, once with A in seats 0/2 and once in seats 1/3,
 // so both teams get the same cards (the same method as game/ai/arena.mjs, which this
@@ -36,7 +38,7 @@ import {
 import { Game, chooseAI } from "../game/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeSearch } from "./search.mjs";
-import { loadNet, neuralPolicy } from "./neural.mjs";
+import { loadNet, neuralPolicy, isBomb } from "./neural.mjs";
 
 const BUILT_IN = ["easy", "normal", "hard", "expert"];
 const netCache = new Map();
@@ -45,6 +47,18 @@ const netCache = new Map();
 // deals are split across workers.
 export function makeAgent(spec, seed) {
   if (BUILT_IN.includes(spec)) return spec;
+  if (spec === "expert-nobombout") {
+    // Phase 2 idea 7: Expert passes to a winning partner except to go out, and
+    // this version does not go out over its partner with a bomb either.
+    const policy = (g, p) => {
+      const m = chooseAI(g, p, "expert");
+      return m && g.trick && g.trick.player % 2 === p % 2 && isBomb(m)
+        ? null
+        : m;
+    };
+    policy.label = spec;
+    return policy;
+  }
   const [kind, rest = ""] = spec.split(/:(.*)/s);
   if (kind === "search") {
     const opts = {};

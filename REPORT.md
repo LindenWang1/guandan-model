@@ -336,6 +336,68 @@ problem is real but not the whole story. The rule is not in the pre-registered
 plan and was designed after seeing how the network played, so it is reported
 as a lead for future work, not as a test.
 
+### 6.6 Phase 2: When Should You Take Over From Your Partner?
+
+Guandan players learn to let a partner who is winning the trick keep it, but
+also that it sometimes pays to take over and play your own cards first.
+Phase 2 tried to find that exception. It was planned and committed after
+Phase 1 and before any of its games ([PHASE2.md](PHASE2.md)), used only deals
+that Phase 1 never touched, and is exploratory throughout.
+
+**Two simple rules on the network.** The first rule lets the network decide:
+take over only when its own estimate says taking over gains more than a
+threshold. The second takes over only near the finish: when the partner is
+winning the trick, the network may choose only among passing and the plays
+that leave its hand able to finish in k more plays or fewer (counted by
+Expert's hand planner). Both were tuned on 200 deals (600001 to 600200),
+paired with "always pass" on the same deals
+([`results/phase2/takeover/`](results/phase2/takeover/)):
+
+| Rule | vs Hard: gain over always passing (95% CI) | vs Expert |
+| --- | --- | --- |
+| Network decides, threshold 0 levels | −0.11 (−0.30 to +0.07) | −0.27 (−0.44 to −0.10) |
+| Network decides, threshold 0.5 levels | +0.04 (−0.12 to +0.20) | −0.19 (−0.35 to −0.03) |
+| Near the finish, k = 2 | +0.07 (−0.01 to +0.15) | +0.08 (+0.03 to +0.13) |
+| Near the finish, k = 3 | +0.05 (−0.05 to +0.14) | +0.16 (+0.06 to +0.26) |
+| Near the finish, k = 4 | +0.02 (−0.09 to +0.14) | +0.14 (+0.02 to +0.26) |
+
+Every threshold from 0 to 1 level did worse against Expert than always
+passing, so the network's own estimate of when taking over pays cannot be
+trusted. The near-finish rule did better, and k = 3 was best summed over
+both opponents. A variant that never takes over with a bomb unless the bomb
+ends the hand made no difference at k = 3: it changed the result of only 3
+or 4 of the 200 deals, because the network rarely chooses a bomb there.
+
+**Measuring the exception without the network.** To check the rule with a
+method that does not depend on the network, Expert played all four seats of
+200 new deals (700001 to 700200). At each of 1,720 positions where the partner
+was winning the trick and the player could beat it, passing and one take-over
+play fixed in advance (the play that leaves the fewest plays to finish) were
+each played out in the same 32 sampled deals of the unseen cards, with Expert
+finishing every seat ([`agents/takeover.mjs`](agents/takeover.mjs),
+[`results/phase2/takeover_summary.json`](results/phase2/takeover_summary.json)).
+Intervals resample whole deals.
+
+![When taking over pays](figures/p1_takeover.png)
+
+- Taking over costs 0.37 levels per hand on average (−0.40 to −0.34), and
+  beats passing in only a quarter of positions.
+- The play that finishes fastest is a bomb in 65% of positions, and taking
+  over with a bomb costs about half a level.
+- Without a bomb, taking over to go out at once gains 0.43 levels (+0.12 to
+  +0.73); one to five plays from the finish it breaks even; six or more plays
+  away it costs 0.24.
+- Far from the finish, taking over costs most when the partner is down to
+  five cards or fewer (−0.72): it stops a partner who is about to go out.
+
+So the players' rule is right almost everywhere: let a winning partner keep
+the trick. The exception is narrow: take over when it ends your hand, and do
+not spend a bomb on your own partner. The game's Expert already plays exactly
+this way (it goes out whenever one play empties its hand, and otherwise passes
+to a winning partner), which is part of why it is hard to beat.
+
+<!-- PHASE2_TRAINING -->
+
 <!-- RESULTS_END -->
 
 ## 7. Narrowed Research Questions
