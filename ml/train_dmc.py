@@ -52,6 +52,8 @@ def start_actors(weights: Path, it: int, args, out_dir: Path):
             "--seed", str(seed), "--epsilon", f"{eps:.4f}", "--out", str(out),
             "--mix", str(args.mix), "--opponents", args.opponents,
         ]
+        if args.takeover is not None:
+            cmd += ["--takeover", "Infinity" if args.takeover == float("inf") else str(args.takeover)]
         procs.append((subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True), out))
     return procs, eps
 
@@ -76,6 +78,10 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--init", type=Path, help="start from these weights (JSON) instead of random")
+    ap.add_argument("--takeover", type=float, default=None,
+                    help="actors let the partner keep a winning trick unless taking over is "
+                         "expected to gain more than this many levels (inf: always)")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -92,7 +98,7 @@ def main() -> None:
         it0, hands_done, samples_done, elapsed0 = (
             state["iteration"], state["hands"], state["samples"], state["seconds"])
     else:
-        model = QNet()
+        model = import_json(args.init) if args.init else QNet()
         it0, hands_done, samples_done, elapsed0 = 0, 0, 0, 0.0
         (run / "config.json").write_text(json.dumps(vars(args), default=str, indent=2))
         with open(log_path, "w", newline="") as f:

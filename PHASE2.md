@@ -1,0 +1,60 @@
+# Phase 2: Improving the Agents After the Pre-Registered Evaluation
+
+Written before any Phase 2 confirmation game was played. Phase 1
+([PREREGISTRATION.md](PREREGISTRATION.md)) is finished and its results stay as
+reported. Phase 2 is exploratory: it tries to fix what Phase 1 found, chooses
+among the attempts on deals that Phase 1 never used, and then measures the
+chosen versions once on fresh deals.
+
+## What Phase 1 Found
+
+- Search beats Expert (+0.37 levels per hand).
+- Self-play beats Medium but loses to Hard (−1.01). It plays over a partner
+  who is already winning the trick in 72% of such positions; none of the
+  built-in AIs ever does.
+
+## Ideas Tried
+
+1. **Let the partner keep control, with a learned exception.** When the
+   partner is winning the trick, the network passes unless it expects taking
+   over to gain more than a threshold (in levels per hand). The threshold is
+   tuned, and "always pass" is one of the options.
+2. **Train the way it plays.** Continue training the Phase 1 network with
+   that rule in the self-play games, so its value estimates come from games
+   where partners cooperate: one run with self-play only, and one where 30% of
+   the hands are against Hard or Expert. Three hours each, two actor processes
+   each, side by side.
+3. **Search deeper where it is affordable.** Search from 18 cards instead of
+   12, between the two Phase 1 settings.
+
+## Deals (Seeds)
+
+| Use | Deals |
+| --- | --- |
+| Take-over threshold tuning | 600001–600200 |
+| Choosing among Phase 2 checkpoints and variants | 600201–600400 |
+| Search tuning (as in Phase 1) | 300001–300100 |
+| **Phase 2 confirmation, level 2** | **30001–30500** |
+
+## How the Final Versions Are Chosen
+
+- **Self-play:** every 25th checkpoint of each Phase 2 run, with the rule it
+  was trained with, plays 200 duplicate deals (600201–600400) against Hard. The
+  version with the best net levels per hand against Hard is kept. Ties go to
+  the later checkpoint.
+- **Search:** the Phase 1 rule. The costlier setting replaces the Phase 1
+  setting only if its paired advantage on the tuning deals has a 95% interval
+  entirely above 0.
+
+## Confirmation
+
+On deals 30001–30500 (level 2, duplicate, 1,000 hands each), with the same
+metric and intervals as Phase 1:
+
+- the chosen Phase 2 self-play version against Hard, Medium and Expert;
+- the Phase 1 self-play network against Hard on the same deals, so the gain is
+  measured pair by pair;
+- the chosen search setting against Expert.
+
+These are reported as exploratory: Phase 2 was designed after seeing the
+Phase 1 results.

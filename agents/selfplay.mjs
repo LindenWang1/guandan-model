@@ -2,6 +2,7 @@
 //
 //   node agents/selfplay.mjs --weights net.json --hands 500 --seed 10000000 \
 //        --epsilon 0.05 --out batch.bin [--opponents hard,expert --mix 0.2]
+//        [--takeover Infinity]
 //
 // Plays whole hands with the current network in every seat (with epsilon-random
 // exploration) and writes one training sample per real decision:
@@ -13,7 +14,9 @@
 //
 // The level rank is random (2..A) so the agent learns every level. With --mix,
 // that share of hands puts a built-in AI on the second team (its moves are not
-// recorded).
+// recorded). With --takeover, the network lets its partner keep a winning trick
+// unless taking over is expected to gain more than that many levels (see
+// neuralPolicy); a forced pass is not a choice, so it is not recorded.
 
 import { writeFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -60,12 +63,13 @@ if (
     seed0 = Number(a.seed || 1e7),
     epsilon = Number(a.epsilon ?? 0.05),
     mix = Number(a.mix || 0),
-    opponents = (a.opponents || "hard,expert").split(",");
+    opponents = (a.opponents || "hard,expert").split(","),
+    takeover = a.takeover === undefined ? undefined : Number(a.takeover);
   const net = loadNet(JSON.parse(readFileSync(a.weights, "utf8")));
   const rand = seeded(seed0 ^ 0x5bd1e995);
   const record = [];
   const rows = [];
-  const self = neuralPolicy(net, { epsilon, random: rand, record });
+  const self = neuralPolicy(net, { epsilon, random: rand, record, takeover });
   let wins = 0,
     samples = 0;
   const chunks = [];

@@ -114,8 +114,11 @@ export function candidates(g, p) {
 // A policy (game, seat) => move | null for game/ai/arena.mjs and agents/tournament.mjs.
 // epsilon: chance of a random move (exploration during training).
 // record: if given, each real choice is pushed as { p, s, a } for training.
-// partnerPass: pass whenever the partner is winning the trick, the rule every
-//   built-in level follows (a diagnostic variant; training never uses it).
+// takeover: when the partner is winning the trick, pass unless the network
+//   expects the best play to gain more than this many levels per hand over
+//   passing. Infinity always lets the partner keep the trick (the rule every
+//   built-in level follows); undefined leaves the choice to the network alone.
+// partnerPass: the same as takeover = Infinity.
 export function neuralPolicy(
   net,
   {
@@ -123,18 +126,18 @@ export function neuralPolicy(
     random = Math.random,
     record = null,
     partnerPass = false,
+    takeover = partnerPass ? Infinity : undefined,
   } = {},
 ) {
   const s = new Float32Array(STATE_DIM);
   const policy = (g, p) => {
     let cands = candidates(g, p);
-    if (
-      partnerPass &&
+    const partnerWinning =
+      takeover !== undefined &&
       g.trick &&
       g.trick.player % 2 === p % 2 &&
-      cands.length > 1
-    )
-      cands = [null];
+      cands.length > 1;
+    if (partnerWinning && takeover === Infinity) cands = [null];
     if (cands.length <= 1) return cands[0] ?? null;
     encodeState(g, p, s);
     const acts = cands.map((m) => encodeAction(g, p, m));
@@ -145,6 +148,11 @@ export function neuralPolicy(
       const q = qValues(net, s, acts);
       pick = 0;
       for (let i = 1; i < q.length; i++) if (q[i] > q[pick]) pick = i;
+      if (partnerWinning && cands[pick] !== null) {
+        // Q is in units of levels / 3 (the training target is delta / 3).
+        const pass = cands.indexOf(null);
+        if (q[pick] - q[pass] <= takeover / 3) pick = pass;
+      }
     }
     if (record) record.push({ p, s: Float32Array.from(s), a: acts[pick] });
     return cands[pick];
