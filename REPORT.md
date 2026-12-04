@@ -387,8 +387,9 @@ Intervals resample whole deals.
 - Without a bomb, taking over to go out at once gains 0.43 levels (+0.12 to
   +0.73); one to five plays from the finish it breaks even; six or more plays
   away it costs 0.24.
-- Far from the finish, taking over costs most when the partner is down to
-  five cards or fewer (−0.72): it stops a partner who is about to go out.
+- Four or more plays from the finish, taking over costs most when the
+  partner is down to five cards or fewer (−0.72, −0.94 to −0.52): it stops a
+  partner who is about to go out.
 
 So the players' rule is right almost everywhere: let a winning partner keep
 the trick, and take over only when it ends your hand. The game's Expert
