@@ -44,8 +44,10 @@ train() { # train <run> <args...>
 train runs/selfplay-v2b --hours 3 --takeover inf           # always pass to the partner
 train runs/selfplay-v2c --hours 3 --takeover-plays 3       # near-finish rule, k = 3
 train runs/selfplay-v2d --hours 2 --takeover-plays 3 --lr 5e-5 # idea 9: gentler
+train runs/selfplay-v2e --hours 2 --takeover inf --lr 5e-5     # idea 10: always pass, gentler
 
-# The choice: every 50th checkpoint and the last, 600201-600400 against Hard.
+# The choice: every 50th checkpoint and the last, 600201-600400 against Hard
+# (idea 10's run is scored the same way but does not join the choice).
 choose() { # choose <run> <agent kind> <name in results/phase2/choice>
   local csv=results/phase2/choice/$3.csv
   [[ -f $csv ]] && { echo "have $csv"; return; }
@@ -56,6 +58,7 @@ choose() { # choose <run> <agent kind> <name in results/phase2/choice>
 choose runs/selfplay-v2b neural-pass v2b_always-pass
 choose runs/selfplay-v2c neural-finish:3 v2c_finish-3
 choose runs/selfplay-v2d neural-finish:3 v2d_finish-3_gentle
+choose runs/selfplay-v2e neural-pass v2e_always-pass_gentle # explanatory, not in the choice
 python3 ml/analysis_phase2.py --results results --out .
 # The best version against Hard was iteration 100 of runs/selfplay-v2d:
 #   cp runs/selfplay-v2d/checkpoints/iter_00100.json models/selfplay-phase2.json

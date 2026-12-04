@@ -66,6 +66,15 @@ chosen versions once on fresh deals.
    5×10⁻⁵, for two hours, to test whether the step size caused the fall. Its
    checkpoints join the choice below with the near-finish rule.
 
+10. **Separate the rule from the learning rate (added after the
+    confirmation, explanatory only).** Idea 9 changed only the learning rate,
+    so its gain may come from gentler training rather than from the rule.
+    The always-pass run is repeated at 5×10⁻⁵ for two hours, otherwise as in
+    idea 3, and its checkpoints are scored on the choice deals against Hard
+    with the always-pass rule, as the other runs were. Its scores are
+    compared with idea 9's curve. It does not join the choice and is not
+    confirmed, because the confirmation deals have been used.
+
 ## Deals (Seeds)
 
 | Use | Deals |
