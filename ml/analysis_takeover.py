@@ -94,8 +94,8 @@ def main() -> None:
     labels = ["0\n(goes out)" if k == "0" else k for k in out["by_plays_after"]]
     ax.set_xticks(np.arange(len(labels)), labels)
     ax.axhline(0, color=GREY, lw=1, ls="--")
-    ax.set_xlabel("Plays the hand still needs to finish after taking over")
-    ax.set_ylabel("Gain over passing\n(levels per hand)")
+    ax.set_xlabel("plays the hand still needs to finish after taking over")
+    ax.set_ylabel("gain over passing\n(levels per hand)")
     ax.set_title("Taking over from a winning partner rarely pays")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()

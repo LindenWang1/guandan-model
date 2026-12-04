@@ -1,0 +1,83 @@
+{
+  "matchups": [
+    {
+      "A": "Self-play-2",
+      "B": "Expert",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.178,
+      "win_lo": 0.1559,
+      "win_hi": 0.2001,
+      "net": -1.748,
+      "net_lo": -1.8515,
+      "net_hi": -1.6445,
+      "seconds": 16.024
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Hard",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.458,
+      "win_lo": 0.4293,
+      "win_hi": 0.4867,
+      "net": -0.194,
+      "net_lo": -0.3165,
+      "net_hi": -0.0715,
+      "seconds": 5.916
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Medium",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.686,
+      "win_lo": 0.6576,
+      "win_hi": 0.7144,
+      "net": 0.963,
+      "net_lo": 0.8366,
+      "net_hi": 1.0894,
+      "seconds": 6.144
+    },
+    {
+      "A": "Self-play",
+      "B": "Hard",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.362,
+      "win_lo": 0.3331,
+      "win_hi": 0.3909,
+      "net": -0.794,
+      "net_lo": -0.9189,
+      "net_hi": -0.6691,
+      "seconds": 5.955
+    },
+    {
+      "A": "Search",
+      "B": "Expert",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.552,
+      "win_lo": 0.5335,
+      "win_hi": 0.5705,
+      "net": 0.376,
+      "net_lo": 0.2985,
+      "net_hi": 0.4535,
+      "seconds": 1164.263
+    }
+  ],
+  "gain_over_phase1_vs_hard": {
+    "A": "Self-play-2_vs_Hard_level-2",
+    "B": "Self-play_vs_Hard_level-2",
+    "deals": 500,
+    "gain": 0.6,
+    "lo": 0.433,
+    "hi": 0.767,
+    "deals_that_differ": 440
+  }
+}

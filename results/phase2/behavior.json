@@ -1,0 +1,23 @@
+{
+  "expert": {
+    "positions": 5050,
+    "agree": 1,
+    "beatPartner": 0,
+    "pass": 0.5703491401771756,
+    "bombLead": 0.0008250825082508251
+  },
+  "neural-finish:3:models/selfplay.json": {
+    "positions": 5050,
+    "agree": 0.38653465346534654,
+    "beatPartner": 0.2511111111111111,
+    "pass": 0.31761334028139654,
+    "bombLead": 0.033003300330033
+  },
+  "neural-finish:3:models/selfplay-phase2.json": {
+    "positions": 5050,
+    "agree": 0.3786138613861386,
+    "beatPartner": 0.2966666666666667,
+    "pass": 0.2688900468994268,
+    "bombLead": 0.05033003300330033
+  }
+}

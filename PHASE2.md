@@ -109,3 +109,10 @@ metric and intervals as Phase 1:
 
 These are reported as exploratory: Phase 2 was designed after seeing the
 Phase 1 results.
+
+## Results
+
+In [REPORT.md](REPORT.md) Section 6.6, with the confirmation in
+[`results/phase2/confirm_table.md`](results/phase2/confirm_table.md). Every
+run is reproduced by [`ml/run_phase2.sh`](ml/run_phase2.sh) and
+[`ml/run_phase2_confirm.sh`](ml/run_phase2_confirm.sh).

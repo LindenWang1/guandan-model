@@ -40,6 +40,20 @@ committed before any of these games ([PREREGISTRATION.md](PREREGISTRATION.md)):
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
+**Phase 2: when should you take over from your partner?** A follow-up,
+planned after Phase 1 and exploratory ([PHASE2.md](PHASE2.md)), on 500 more
+fresh deals:
+
+- **Taking over pays almost only when it ends your hand.** Played out with
+  Expert in 1,720 positions, taking over from a winning partner costs 0.37
+  levels per hand on average, but going out at once without a bomb gains 0.43.
+- **The self-play network, retrained with a near-finish rule at a smaller
+  learning rate, gains 0.60 levels per hand against Hard** (+0.43 to +0.77,
+  paired by deal), but still loses to Hard (−0.19, −0.32 to −0.07). At the
+  original learning rate, retraining only made it worse.
+- **Search holds up:** +0.38 against Expert (+0.30 to +0.45). Searching from
+  18 cards instead of 12 was not shown to help over 400 tuning deals.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
@@ -85,10 +99,18 @@ python ml/eval_checkpoints.py --run runs/selfplay-v1 --every 50
 # Final evaluation, then every table and figure in the report
 bash ml/run_final_eval.sh
 python ml/analysis_eval.py --results results --out .
+
+# Phase 2: take-over rules, rollouts, retraining and the choice (about 12 hours),
+# search timing on an idle machine, then the confirmation on fresh deals
+bash ml/run_phase2.sh
+bash ml/time_search.sh
+bash ml/run_phase2_confirm.sh
+python ml/analysis_phase2.py --results results --out .
 ```
 
 Training speed depends on the machine, so a new run stops at a different
-iteration; the trained network used in the report is `models/selfplay.json`.
+iteration; the trained networks used in the report are `models/selfplay.json`
+(Phase 1) and `models/selfplay-phase2.json` (Phase 2).
 
 ## License
 

@@ -2,7 +2,22 @@
 
 *Linden Wang · SAAS Data Foundations Final Project · Fall 2026*
 
-<!-- RESULTS_SUMMARY -->
+**In short.** Two ways of building a stronger Guandan player were compared
+against the four AI levels of the Guandan web game, with the evaluation plan
+committed before the final games:
+
+- **Search beats the game's hand-tuned Expert** by 0.37 levels per hand
+  (+0.29 to +0.45), thinking ahead only once its hand is down to 12 cards, at
+  about 2.5 seconds per hand on one CPU core.
+- **Self-play, trained for 5 hours on a laptop, beats Medium but loses to
+  Hard** (−1.01, −1.13 to −0.90). It plays over a partner who is already
+  winning the trick in 72% of such positions; none of the game's AIs does.
+- **Phase 2 (exploratory) found when taking over pays:** almost only when it
+  ends your hand. Retraining the network with a near-finish rule at a smaller
+  learning rate gained 0.60 levels per hand against Hard (+0.43 to +0.77) on
+  fresh deals, but it still loses to Hard (−0.19, −0.32 to −0.07).
+- **The deal decides a lot but not most:** the dealt cards alone pick the
+  winner 65% of the time (AUC 0.70).
 
 ---
 
@@ -340,7 +355,7 @@ every opponent:
 That closes about a fifth of the gap to Hard but no more, so the partner
 problem is real but not the whole story. The rule is not in the pre-registered
 plan and was designed after seeing how the network played, so it is reported
-as a lead for future work, not as a test.
+as a lead, not as a test; Phase 2 (Section 6.6) follows it up.
 
 ### 6.6 Phase 2: When Should You Take Over From Your Partner?
 
@@ -412,9 +427,76 @@ detectable difference (−0.003 levels per hand, −0.010 to +0.003;
 If anything it was slightly worse in the deals it changed, so going out
 whenever you can stays the rule.
 
-<!-- PHASE2_TRAINING -->
+**Training the way it plays.** A rule on top of the network leaves its value
+estimates unchanged, and those were learned in games where partners took over
+all the time. So the Phase 1 network was trained further with each rule in
+its self-play games, with 30% of the hands against Hard or Expert. Every
+50th checkpoint and the last of each run played the 200 choice deals (600201
+to 600400) against Hard with the rule it was trained with
+([`results/phase2/choice/`](results/phase2/choice/)).
 
-<!-- RESULTS_END -->
+![Retraining the self-play network](figures/p2_retraining.png)
+
+- At the Phase 1 learning rate (3×10⁻⁴), both runs got worse at once and
+  never recovered: the near-finish run fell from −0.85 to between −1.10 and
+  −1.37, the always-pass run from −0.92 to between −0.97 and −1.39.
+- With the learning rate cut to 5×10⁻⁵ (idea 9, added to the plan before it
+  ran), the near-finish run improved at once: every later checkpoint scored
+  between −0.51 and −0.08, against −0.85 at the start.
+- A likely reason, not tested: cooperative games change which moves win
+  tricks, so the targets shift, and large steps overwrite what the network
+  learned before it can adjust. The run without a take-over rule was not
+  repeated at the smaller learning rate, so how much of the gain comes from
+  the rule and how much from gentler training is not known.
+
+The pre-registered choice kept the best of these 32 versions against Hard:
+iteration 100 of the gentle run, −0.08 levels per hand on the choice deals
+(−0.28 to +0.11), saved as [`models/selfplay-phase2.json`](models/). It still
+takes over from a winning partner in 30% of positions where it could, but
+only with plays that leave it three plays or fewer from the finish
+([`results/phase2/behavior.json`](results/phase2/behavior.json)).
+
+**Deeper search, or search that never takes over.** Searching from 18 cards
+instead of 12 (t4) led t1 by +0.14 on the 100 tuning deals, too close to
+call, and removing take-over plays from the search (t5) changed nothing
+(−0.01). t1 and t4 therefore played 300 more tuning deals, as PHASE2.md
+required before they ran ([`results/tuning_table.md`](results/tuning_table.md)):
+
+| Setting | Net levels/hand vs Expert, 400 tuning deals (95% CI) | Paired difference from t1 (95% CI) | Time relative to t1 |
+| --- | --- | --- | --- |
+| t1 (12 cards) | +0.32 (+0.23 to +0.41) | (chosen) | 1.0x |
+| t4 (18 cards) | +0.43 (+0.33 to +0.53) | +0.11 (−0.01 to +0.23) | 3.4x |
+
+The interval includes 0, so t1 stays: searching from 18 cards may help a
+little, but at 3.4 times the cost it was not shown to.
+
+**Confirmation on fresh deals.** The chosen versions then played 500 new
+duplicate deals (30001 to 30500) at level 2, once, as PHASE2.md specified
+([`results/phase2/confirm_table.md`](results/phase2/confirm_table.md)):
+
+| Matchup | Hands | First agent wins (95% CI) | Net levels/hand (95% CI) |
+| --- | --- | --- | --- |
+| Self-play, Phase 2 vs Hard | 1000 | 45.8% (42.9 to 48.7) | −0.19 (−0.32 to −0.07) |
+| Self-play, Phase 1 vs Hard | 1000 | 36.2% (33.3 to 39.1) | −0.79 (−0.92 to −0.67) |
+| Self-play, Phase 2 vs Medium | 1000 | 68.6% (65.8 to 71.4) | +0.96 (+0.84 to +1.09) |
+| Self-play, Phase 2 vs Expert | 1000 | 17.8% (15.6 to 20.0) | −1.75 (−1.85 to −1.64) |
+| Search (t1) vs Expert | 1000 | 55.2% (53.3 to 57.1) | +0.38 (+0.30 to +0.45) |
+
+- **Self-play improved a lot, but still loses to Hard.** Paired deal by deal,
+  the Phase 2 version gains 0.60 levels per hand over the Phase 1 network
+  against Hard (+0.43 to +0.77). It closes three quarters of the gap to Hard
+  on these deals, but its interval stays below 0.
+- **The choice was optimistic, as expected.** The kept checkpoint scored
+  −0.08 on the 200 choice deals and −0.19 on fresh ones: the best of 32 noisy
+  scores looks better than it is, which is why the confirmation used new deals.
+- **It also does better against Medium and Expert** than the Phase 1 network
+  did in the final evaluation (+0.96 against +0.29, and −1.75 against −2.20),
+  though those comparisons are across different deals.
+- **Search holds up:** +0.38 against Expert on these deals, as in Phase 1
+  (+0.37).
+
+Phase 2 was designed after seeing the Phase 1 results, so these results are
+exploratory; they do not replace the pre-registered tests in Section 6.4.
 
 ## 7. Narrowed Research Questions
 
@@ -434,19 +516,22 @@ whenever you can stays the rule.
 - **Report:** this document, with the evaluation plan committed before the
   final games ([PREREGISTRATION.md](PREREGISTRATION.md)) and every number
   traceable to a file in [`results/`](results/).
-- **Presentation:** a short talk built on Figures E1, E2 and A4: the question,
-  the two methods, the head-to-head results, and what the deal analysis says
-  about luck.
-- **Trained model:** [`models/selfplay.json`](models/) (about 0.9 MB), which
-  runs in the same JavaScript engine as the website and could become a playable
-  opponent there.
+- **Presentation:** a short talk built on Figures E1, E2 and A4 and the two
+  Phase 2 figures: the question, the two methods, the head-to-head results,
+  when to take over from a partner, and what the deal analysis says about
+  luck.
+- **Trained models:** [`models/selfplay.json`](models/) (Phase 1) and
+  [`models/selfplay-phase2.json`](models/) (Phase 2, played with the
+  near-finish rule), about 0.9 MB each. Both run in the same JavaScript engine
+  as the website and could become playable opponents there.
 
 ## Limitations
 
 - **Small training budget.** The self-play agent trained for 5 hours on 3 CPU
   cores (15 core-hours), against roughly 115,000 core-hours plus a GPU for
-  DanZero. Its results say what Deep Monte Carlo achieves on a laptop, not what
-  the method can reach.
+  DanZero, and the Phase 2 version adds only 60,000 more hands. Its results
+  say what Deep Monte Carlo achieves on a laptop, not what the method can
+  reach.
 - **One family of opponents.** Every opponent is one of the game's own AIs, and
   the search agent uses Expert inside its simulations. Beating Expert shows an
   improvement over Expert, not strength against people or against other
@@ -458,9 +543,16 @@ whenever you can stays the rule.
 - **Single hands, not matches.** Each hand is the first hand of a fresh match
   at a fixed level, so there is no tribute and no match strategy. Net levels
   per hand is a proxy for match wins, not a measurement of them.
-- **Few tuning deals.** Search settings were compared on 100 tuning deals, so
-  the choice between close settings is noisy. The final evaluation on fresh
-  deals is what measures the chosen setting without that selection bias.
+- **Few tuning and choice deals.** Search settings were compared on 100
+  tuning deals (400 for the second look at t4), and Phase 2 chose among 32
+  self-play versions on 200 deals, so close choices are noisy and the kept
+  version looks better on those deals than it is (−0.08 there, −0.19 on fresh
+  deals). The evaluations on fresh deals measure the chosen versions without
+  that selection bias.
+- **Phase 2 cannot say why retraining helped.** Only the near-finish run was
+  repeated at the smaller learning rate, so the gain cannot be split between
+  the take-over rule and gentler training, and Phase 2 as a whole was
+  designed after seeing the Phase 1 results.
 - **The deal analysis describes Expert's play.** The game logs are Expert
   playing itself, so A1 to A4 describe how Expert plays, and the deal's share
   of the outcome could differ between stronger or weaker players.
