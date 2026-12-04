@@ -1,0 +1,182 @@
+// Tournament: duplicate matches between any two agents, with per-deal results
+// for confidence intervals.
+//
+//   node agents/tournament.mjs <agentA> <agentB> --deals 400 [--first 1]
+//        [--levels 2|random] [--workers 4] [--out results.jsonl]
+//
+// Agents: easy | normal | hard | expert (the game's built-in levels),
+//         search[:worlds=16,candidates=6,rollout=hard,margin=0.15],
+//         neural:<weights.json>
+//
+// Each deal is played twice, once with A in seats 0/2 and once in seats 1/3,
+// so both teams get the same cards (the same method as game/ai/arena.mjs, which this
+// reproduces exactly for built-in levels at level 2). A deal's score is A's
+// average net levels over its two hands, so deals are independent units and a
+// t-interval over deals gives a fair 95% confidence interval.
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { availableParallelism } from "node:os";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { Game, chooseAI } from "../game/dist/engine.js";
+import { seeded } from "../game/ai/arena.mjs";
+import { makeSearch } from "./search.mjs";
+import { loadNet, neuralPolicy } from "./neural.mjs";
+
+const BUILT_IN = ["easy", "normal", "hard", "expert"];
+const netCache = new Map();
+
+// A fresh policy per hand, seeded by the deal, so results never depend on how
+// deals are split across workers.
+export function makeAgent(spec, seed) {
+  if (BUILT_IN.includes(spec)) return spec;
+  const [kind, rest = ""] = spec.split(/:(.*)/s);
+  if (kind === "search") {
+    const opts = {};
+    for (const kv of rest.split(",").filter(Boolean)) {
+      const [k, v] = kv.split("=");
+      opts[k] = Number.isNaN(Number(v)) ? v : Number(v);
+    }
+    return makeSearch(opts, seeded(seed ^ 0x2545f491));
+  }
+  if (kind === "neural") {
+    if (!netCache.has(rest))
+      netCache.set(rest, loadNet(JSON.parse(readFileSync(rest, "utf8"))));
+    return neuralPolicy(netCache.get(rest));
+  }
+  throw Error(`Unknown agent: ${spec}`);
+}
+
+export const levelFor = (deal, levels) =>
+  levels === "random" ? 2 + (Math.imul(deal, 2654435761) >>> 0) % 13 : Number(levels);
+
+export function playDeal(deal, a, b, levels = "2") {
+  const level = levelFor(deal, levels);
+  const hands = [];
+  for (const swap of [false, true]) {
+    const agents = swap
+      ? [makeAgent(b, deal), makeAgent(a, deal)]
+      : [makeAgent(a, deal), makeAgent(b, deal)];
+    // Same streams as game/ai/arena.mjs, so built-in matchups reproduce it exactly.
+    const aiRandom = seeded(deal ^ 0x9e3779b9);
+    const g = new Game({ random: seeded(deal), manualTribute: true });
+    g.levels = [level, level];
+    g.deal();
+    let steps = 0;
+    while (g.phase === "playing" && steps++ < 3000) {
+      const p = g.turn,
+        ai = agents[p % 2],
+        m = typeof ai === "function" ? ai(g, p) : chooseAI(g, p, ai, aiRandom);
+      if (m)
+        g.play(
+          p,
+          m.cards.map((c) => c.id),
+          m.key,
+        );
+      else g.pass(p);
+    }
+    if (!["round-over", "game-over"].includes(g.phase))
+      throw Error(`Hand did not finish: deal ${deal}`);
+    const aTeam = swap ? 1 : 0,
+      r = g.result;
+    hands.push({
+      aWon: r.winner === aTeam,
+      net: (r.winner === aTeam ? 1 : -1) * r.delta,
+      partnerPlace: r.partnerPlace,
+    });
+  }
+  return {
+    deal,
+    level,
+    hands,
+    score: (hands[0].net + hands[1].net) / 2,
+    wins: hands.filter((h) => h.aWon).length,
+  };
+}
+
+// Student t critical value for a two-sided 95% interval.
+function t95(df) {
+  if (df >= 1000) return 1.962;
+  const table = [
+    [1, 12.706], [2, 4.303], [5, 2.571], [10, 2.228], [20, 2.086], [30, 2.042],
+    [60, 2.0], [120, 1.98], [1000, 1.962],
+  ];
+  for (let i = 1; i < table.length; i++)
+    if (df <= table[i][0]) return table[i][1];
+  return 1.962;
+}
+
+export function summarize(rows, a, b) {
+  const n = rows.length;
+  const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+  const sd = (xs, m) =>
+    Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1));
+  const scores = rows.map((r) => r.score),
+    winRates = rows.map((r) => r.wins / 2);
+  const m = mean(scores),
+    w = mean(winRates),
+    t = t95(n - 1);
+  const ms = sd(scores, m) / Math.sqrt(n),
+    ws = sd(winRates, w) / Math.sqrt(n);
+  return {
+    a,
+    b,
+    deals: n,
+    hands: 2 * n,
+    winRate: w,
+    winRateCI: [w - t * ws, w + t * ws],
+    netLevelsPerHand: m,
+    netLevelsCI: [m - t * ms, m + t * ms],
+  };
+}
+
+if (!isMainThread) {
+  const { deals, a, b, levels } = workerData;
+  for (const d of deals) parentPort.postMessage(playDeal(d, a, b, levels));
+} else if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const pos = [],
+    opt = {};
+  const v = process.argv.slice(2);
+  for (let i = 0; i < v.length; i++)
+    if (v[i].startsWith("--")) opt[v[i].slice(2)] = v[++i];
+    else pos.push(v[i]);
+  const [a = "expert", b = "hard"] = pos;
+  const n = Number(opt.deals || 200),
+    first = Number(opt.first || 1),
+    levels = opt.levels || "2",
+    workers = Math.min(Number(opt.workers || availableParallelism()), n);
+  const t0 = Date.now();
+  const all = Array.from({ length: n }, (_, i) => first + i);
+  const rows = [];
+  await Promise.all(
+    Array.from({ length: workers }, (_, k) => {
+      const w = new Worker(new URL(import.meta.url), {
+        workerData: { deals: all.filter((_, i) => i % workers === k), a, b, levels },
+      });
+      w.on("message", (r) => rows.push(r));
+      return new Promise((res, rej) => {
+        w.on("error", rej);
+        w.on("exit", res);
+      });
+    }),
+  );
+  rows.sort((x, y) => x.deal - y.deal);
+  const s = summarize(rows, a, b);
+  s.levels = levels;
+  s.firstDeal = first;
+  s.seconds = (Date.now() - t0) / 1000;
+  if (opt.out)
+    writeFileSync(
+      opt.out,
+      JSON.stringify({ summary: s, rows }) + "\n",
+    );
+  const pct = (x) => (100 * x).toFixed(1);
+  console.log(
+    `${a} vs ${b}: ${s.hands} hands (${n} deals, level ${levels}), ${a} wins ${pct(s.winRate)}% ` +
+      `[${pct(s.winRateCI[0])}, ${pct(s.winRateCI[1])}], net levels/hand ${s.netLevelsPerHand.toFixed(3)} ` +
+      `[${s.netLevelsCI[0].toFixed(3)}, ${s.netLevelsCI[1].toFixed(3)}] (${s.seconds.toFixed(0)} s)`,
+  );
+}

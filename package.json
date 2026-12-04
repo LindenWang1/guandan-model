@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Search and self-play agents for Guandan, evaluated against the game's hand-tuned AI",
   "scripts": {
-    "test": "node --test tests/game-copy.test.mjs tests/neural.test.mjs tests/search.test.mjs"
+    "test": "node --test tests/game-copy.test.mjs tests/neural.test.mjs tests/search.test.mjs tests/tournament.test.mjs",
+    "tournament": "node agents/tournament.mjs"
   },
   "engines": {
     "node": ">=22"

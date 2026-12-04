@@ -1,0 +1,24 @@
+# Runs on every push and pull request: the agents' tests in Node, then the
+# check that Node and PyTorch compute the same move scores.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r ml/requirements.txt
+      - run: python ml/check_parity.py
+      - run: node agents/tournament.mjs search expert --deals 4 --workers 2   # quick search smoke test
