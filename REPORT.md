@@ -159,7 +159,13 @@ never used in the final test (every setting tried is in Section 6.3):
   abandoned Expert's pick in 11 of 15 searched decisions in a test hand and
   lost badly. The best of several noisy averages beats the baseline by luck
   alone. The z-standard-error gate fixes this.
-- **Spend the computing time where it pays.** <!-- SEARCH_COST -->
+- **Spend the computing time where it pays.** Searching every move from the
+  first (t2 below) scored better on the tuning deals than searching only once
+  the hand is down to 12 cards (t1), +0.45 against +0.29 levels per hand, but
+  took 9 times as long, and on the same deals the gap could be luck. Sampling
+  twice as many deals and examining more moves (t3) took 2.7 times as long and
+  did no better. A likely reason: early in a hand most cards are unseen, so
+  sampled deals say little about the real one; near the end they say a lot.
 
 ### 6.2 Self-Play (Deep Monte Carlo)
 
@@ -189,7 +195,31 @@ and DanZero, scaled down to a laptop:
   run in the browser), and it gives the same scores as PyTorch to within 3×10⁻⁸
   (`ml/check_parity.py`).
 
-<!-- SECTIONS_6_3_ON -->
+### 6.3 Choosing the Search Setting
+
+Every search setting tried is listed below, scored against Expert on 100 tuning
+deals that are never used in the final test. The rule for choosing, written
+down after t0 and t1 and before the results of t2 and t3: take the best
+setting, unless a cheaper one does as well within the noise, meaning the
+costlier setting's advantage on the same deals has a 95% interval that
+includes 0. That rule keeps **t1**, which searches the endgame only, with
+Expert finishing each sampled hand.
+
+| Setting | Search options | Net levels/hand vs Expert (95% CI) | Paired difference from t1 (95% CI) | Time relative to t1 |
+| --- | --- | --- | --- | --- |
+| t0 | rollout=hard, worlds=16, candidates=6, margin=0.15, z=0, maxCards=27 | -0.51 (-0.82 to -0.20) | -0.81 (-1.19 to -0.42) | 1.0x |
+| t1 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=12 | +0.29 (+0.11 to +0.48) | (chosen) | 1.0x |
+| t2 | rollout=expert, worlds=16, candidates=4, margin=0.15, z=2, maxCards=27 | +0.45 (+0.21 to +0.68) | +0.15 (-0.13 to +0.43) | 9.0x |
+| t3 | rollout=expert, worlds=32, candidates=6, margin=0.15, z=2, maxCards=12 | +0.25 (+0.06 to +0.44) | -0.04 (-0.22 to +0.13) | 2.7x |
+
+100 tuning deals (300001 to 300100), level 2, each played twice with the seats swapped.
+
+The first design, t0, loses to Expert by half a level per hand; the chosen
+setting, t1, beats it on these deals. The final evaluation measures t1 again on
+fresh deals, because the best of several settings on the same 100 deals looks
+better than it really is.
+
+<!-- RESULTS -->
 
 ## 7. Narrowed Research Questions
 
@@ -216,4 +246,26 @@ and DanZero, scaled down to a laptop:
   runs in the same JavaScript engine as the website and could become a playable
   opponent there.
 
-<!-- LIMITATIONS -->
+## Limitations
+
+- **Small training budget.** The self-play agent trained for 5 hours on 3 CPU
+  cores (15 core-hours), against roughly 115,000 core-hours plus a GPU for
+  DanZero. Its results say what Deep Monte Carlo achieves on a laptop, not what
+  the method can reach.
+- **One family of opponents.** Every opponent is one of the game's own AIs, and
+  the search agent uses Expert inside its simulations. Beating Expert shows an
+  improvement over Expert, not strength against people or against other
+  programs. No human games were played.
+- **Search assumes nothing about hidden cards.** Each sampled deal is drawn
+  uniformly from the unseen cards; the agent does not infer what an opponent
+  holds from how they have played. Determinized search also assumes it would
+  know every hand when choosing later moves, a known weakness of the method.
+- **Single hands, not matches.** Each hand is the first hand of a fresh match
+  at a fixed level, so there is no tribute and no match strategy. Net levels
+  per hand is a proxy for match wins, not a measurement of them.
+- **Few tuning deals.** Search settings were compared on 100 tuning deals, so
+  the choice between close settings is noisy. The final evaluation on fresh
+  deals is what measures the chosen setting without that selection bias.
+- **The deal analysis describes Expert's play.** The game logs are Expert
+  playing itself, so A1 to A4 describe how Expert plays, and the deal's share
+  of the outcome could differ between stronger or weaker players.
