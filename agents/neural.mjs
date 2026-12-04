@@ -114,13 +114,27 @@ export function candidates(g, p) {
 // A policy (game, seat) => move | null for game/ai/arena.mjs and agents/tournament.mjs.
 // epsilon: chance of a random move (exploration during training).
 // record: if given, each real choice is pushed as { p, s, a } for training.
+// partnerPass: pass whenever the partner is winning the trick, the rule every
+//   built-in level follows (a diagnostic variant; training never uses it).
 export function neuralPolicy(
   net,
-  { epsilon = 0, random = Math.random, record = null } = {},
+  {
+    epsilon = 0,
+    random = Math.random,
+    record = null,
+    partnerPass = false,
+  } = {},
 ) {
   const s = new Float32Array(STATE_DIM);
   const policy = (g, p) => {
-    const cands = candidates(g, p);
+    let cands = candidates(g, p);
+    if (
+      partnerPass &&
+      g.trick &&
+      g.trick.player % 2 === p % 2 &&
+      cands.length > 1
+    )
+      cands = [null];
     if (cands.length <= 1) return cands[0] ?? null;
     encodeState(g, p, s);
     const acts = cands.map((m) => encodeAction(g, p, m));

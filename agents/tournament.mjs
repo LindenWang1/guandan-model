@@ -2,11 +2,14 @@
 // for confidence intervals.
 //
 //   node agents/tournament.mjs <agentA> <agentB> --deals 400 [--first 1]
-//        [--levels 2|random] [--workers 4] [--out results.jsonl]
+//        [--levels 2|random] [--workers 4] [--out results.json]
 //
 // Agents: easy | normal | hard | expert (the game's built-in levels),
-//         search[:worlds=16,candidates=6,rollout=hard,margin=0.15],
-//         neural:<weights.json>
+//         search[:worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,...]
+//           (any option of DEFAULT_SEARCH in search.mjs),
+//         neural:<weights.json>,
+//         neural-pass:<weights.json> (the same network, but it always passes
+//           when its partner is winning the trick, like the built-in levels)
 //
 // Each deal is played twice, once with A in seats 0/2 and once in seats 1/3,
 // so both teams get the same cards (the same method as game/ai/arena.mjs, which this
@@ -44,10 +47,12 @@ export function makeAgent(spec, seed) {
     }
     return makeSearch(opts, seeded(seed ^ 0x2545f491));
   }
-  if (kind === "neural") {
+  if (kind === "neural" || kind === "neural-pass") {
     if (!netCache.has(rest))
       netCache.set(rest, loadNet(JSON.parse(readFileSync(rest, "utf8"))));
-    return neuralPolicy(netCache.get(rest));
+    return neuralPolicy(netCache.get(rest), {
+      partnerPass: kind === "neural-pass",
+    });
   }
   throw Error(`Unknown agent: ${spec}`);
 }
