@@ -63,7 +63,7 @@ chosen versions once on fresh deals.
 | --- | --- |
 | Take-over threshold tuning | 600001–600200 |
 | Choosing among Phase 2 checkpoints and variants | 600201–600400 |
-| Search tuning (as in Phase 1) | 300001–300100 |
+| Search tuning (as in Phase 1, extended for t1 and t4) | 300001–300400 |
 | When taking over pays (idea 5) | 700001–700200 |
 | Expert without going out with a bomb over a partner (idea 7) | 610001–612000 |
 | **Phase 2 confirmation, level 2** | **30001–30500** |
@@ -78,6 +78,13 @@ chosen versions once on fresh deals.
   Phase 1 setting only if its paired advantage over t1 on the tuning deals has
   a 95% interval entirely above 0; if both do, the one with the larger
   advantage is kept.
+- **Search, second look (added after t4 and t5 ran).** On the 100 tuning
+  deals, t5 matched t1 (−0.01) and t4 led by +0.14 (−0.11 to +0.38), too
+  close to call. t1 and t4 therefore play 300 more tuning deals
+  (300101–300400), and t4 replaces t1 only if its paired advantage over all
+  400 tuning deals has a 95% interval entirely above 0. The relative cost of
+  every setting is measured separately, one worker on an otherwise idle
+  machine, because t4 and t5 ran while training shared the machine.
 
 ## Confirmation
 

@@ -228,6 +228,7 @@ if (!isMainThread) {
   s.levels = levels;
   s.firstDeal = first;
   s.seconds = (Date.now() - t0) / 1000;
+  s.workers = workers;
   if (opt.out)
     writeFileSync(opt.out, JSON.stringify({ summary: s, rows }) + "\n");
   const pct = (x) => (100 * x).toFixed(1);

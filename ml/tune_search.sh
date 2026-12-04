@@ -33,3 +33,14 @@ run t3 rollout=expert,worlds=32,candidates=6,margin=0.15,z=2,maxCards=12
 run t4 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=18
 # t5 (Phase 2, PHASE2.md idea 8): t1, but never take over from a winning partner.
 run t5 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,keepPartner=1
+
+# Second look (PHASE2.md): t1 and t4 on 300 more tuning deals, 300101-300400.
+mkdir -p "$OUT/more"
+more() { # more <name> <search options>
+  local f="$OUT/more/$1.json"
+  [[ -f $f ]] && { echo "have $f"; return; }
+  node agents/tournament.mjs "search:$2" expert --deals 300 --first 300101 \
+    --levels 2 --workers "$WORKERS" --out "$f"
+}
+more t1 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12
+more t4 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=18
