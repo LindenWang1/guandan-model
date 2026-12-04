@@ -146,15 +146,29 @@ def main() -> None:
     if not (args.results / "final").exists():
         return
     final = load_final(args.results / "final")
+    # Pre-registered tests first (with their 98.75% Bonferroni intervals), then
+    # the ladder, then the secondary matchups, as in ml/run_final_eval.sh.
+    tests = {("Search", "Expert", "2"): "H1", ("Self-play", "Hard", "2"): "H2a",
+             ("Self-play", "Expert", "2"): "H2b", ("Search", "Self-play", "2"): "H3"}
+    order = list(tests) + [("Hard", "Expert", "2"), ("Medium", "Expert", "2"),
+                           ("Beginner", "Expert", "2"), ("Self-play", "Medium", "2"),
+                           ("Self-play", "Beginner", "2"), ("Search", "Hard", "2"),
+                           ("Search", "Expert", "random"), ("Self-play", "Expert", "random")]
+    rank = {k: i for i, k in enumerate(order)}
+    final["order"] = [rank.get((r.A, r.B, r.level), len(order)) for r in final.itertuples()]
+    final = final.sort_values("order").drop(columns="order").reset_index(drop=True)
+    lines = ["| Test | Matchup | Level | Hands | First agent wins (95% CI) "
+             "| Net levels/hand (95% CI) | 98.75% CI | p |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for r in final.itertuples():
+        test = tests.get((r.A, r.B, r.level), "")
+        bonf = f"{r.net_bonf_lo:+.2f} to {r.net_bonf_hi:+.2f}" if test else ""
+        lines.append(
+            f"| {test} | {r.A} vs {r.B} | {r.level} | {r.hands} | {100*r.win_rate:.1f}% "
+            f"({100*r.win_lo:.1f} to {100*r.win_hi:.1f}) | {r.net:+.2f} ({r.net_lo:+.2f} to {r.net_hi:+.2f}) "
+            f"| {bonf} | {r.p_value:.2g} |")
     final.to_csv(args.results / "final_summary.csv", index=False)
     (args.results / "final_summary.json").write_text(final.to_json(orient="records", indent=2))
-    lines = ["| Matchup | Level | Hands | First agent wins (95% CI) | Net levels/hand (95% CI) | p |",
-             "| --- | --- | --- | --- | --- | --- |"]
-    for r in final.itertuples():
-        lines.append(
-            f"| {r.A} vs {r.B} | {r.level} | {r.hands} | {100*r.win_rate:.1f}% "
-            f"({100*r.win_lo:.1f} to {100*r.win_hi:.1f}) | {r.net:+.2f} ({r.net_lo:+.2f} to {r.net_hi:+.2f}) "
-            f"| {r.p_value:.2g} |")
     (args.results / "final_table.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
@@ -175,8 +189,10 @@ def main() -> None:
             ax[k].axvline(x, color=GREY, lw=1)
             ax[k].set_yticks(y, ladder.A)
             ax[k].set_xlabel(lab)
-        ax[0].set_title("Against the hand-tuned Expert (1,000 hands each)")
-        ax[1].set_title("95% confidence intervals")
+        ax[0].set_title("Net levels per hand")
+        ax[1].set_title("Share of hands won")
+        fig.suptitle("Every agent against the hand-tuned Expert "
+                     "(500 duplicate deals, 1,000 hands each, 95% CI)", fontweight="bold")
         fig.tight_layout()
         fig.savefig(figs / "e1_vs_expert.png", dpi=150)
         plt.close(fig)
