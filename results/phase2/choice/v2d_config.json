@@ -1,0 +1,23 @@
+{
+  "run": "runs/selfplay-v2d",
+  "hours": 2.0,
+  "max_iters": 100000,
+  "actors": 2,
+  "hands": 300,
+  "buffer": 400000,
+  "steps": 400,
+  "batch": 1024,
+  "lr": 5e-05,
+  "eps_start": 0.05,
+  "eps_end": 0.02,
+  "eps_decay_iters": 100,
+  "mix": 0.3,
+  "opponents": "hard,expert",
+  "checkpoint_every": 10,
+  "threads": 1,
+  "seed": 0,
+  "resume": false,
+  "init": "models/selfplay.json",
+  "takeover": null,
+  "takeover_plays": 3
+}
