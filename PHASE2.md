@@ -31,6 +31,15 @@ chosen versions once on fresh deals.
    iterations to make room for the near-finish run.)
 4. **Search deeper where it is affordable.** Search from 18 cards instead of
    12, between the two Phase 1 settings.
+5. **Measure when taking over pays, without the network.** Expert plays all
+   four seats of 200 new deals. At every position where the partner is
+   winning the trick and the player could beat it, passing and one take-over
+   play fixed in advance (the one that leaves the fewest plays to finish) are
+   each played out in the same 32 sampled deals of the unseen cards, with
+   Expert finishing every seat ([`agents/takeover.mjs`](agents/takeover.mjs)).
+   The average gain is reported by how many plays the hand still needs after
+   taking over, with intervals that resample whole deals. This checks the
+   near-finish rule with a method that does not depend on the network.
 
 ## Deals (Seeds)
 
@@ -39,6 +48,7 @@ chosen versions once on fresh deals.
 | Take-over threshold tuning | 600001–600200 |
 | Choosing among Phase 2 checkpoints and variants | 600201–600400 |
 | Search tuning (as in Phase 1) | 300001–300100 |
+| When taking over pays (idea 5) | 700001–700200 |
 | **Phase 2 confirmation, level 2** | **30001–30500** |
 
 ## How the Final Versions Are Chosen

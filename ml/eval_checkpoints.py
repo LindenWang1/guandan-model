@@ -5,6 +5,12 @@
 Uses deals 200001.. (never used for training or for the final evaluation) and
 writes <run>/learning_curve.csv: iteration, hands trained, opponent, win rate,
 net levels per hand and their 95% confidence intervals.
+
+Phase 2 scores each checkpoint with the take-over rule it was trained with, on
+its own deals and into its own file (PHASE2.md):
+
+    python ml/eval_checkpoints.py --run runs/selfplay-v2c --agent neural-finish:3 \
+        --first 600201 --every 25 --opponents hard --out-name phase2_choice.csv
 """
 
 from __future__ import annotations
@@ -36,13 +42,16 @@ def main() -> None:
     ap.add_argument("--every", type=int, default=50, help="evaluate every n-th iteration")
     ap.add_argument("--opponents", default="normal,hard,expert")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--agent", default="neural",
+                    help="agent kind for the network: neural, neural-pass or neural-finish:<k>")
+    ap.add_argument("--out-name", default="learning_curve.csv")
     args = ap.parse_args()
 
     ckpts = sorted((args.run / "checkpoints").glob("iter_*.json"))
     iters = {int(re.findall(r"\d+", p.stem)[0]): p for p in ckpts}
     last = max(iters)
     chosen = [i for i in sorted(iters) if i % args.every == 0 or i == last]
-    out_csv = args.run / "learning_curve.csv"
+    out_csv = args.run / args.out_name
     done = set()
     if out_csv.exists():
         with open(out_csv) as f:
@@ -51,14 +60,14 @@ def main() -> None:
         with open(out_csv, "w", newline="") as f:
             csv.writer(f).writerow(["iteration", "hands_trained", "opponent", "deals", "win_rate",
                                     "win_lo", "win_hi", "net_levels", "net_lo", "net_hi"])
-    tmp = args.run / "eval_tmp"
+    tmp = args.run / ("eval_tmp" if args.out_name == "learning_curve.csv" else f"eval_tmp_{Path(args.out_name).stem}")
     tmp.mkdir(exist_ok=True)
     for it in chosen:
         meta = json.loads(iters[it].read_text())["meta"]
         for opp in args.opponents.split(","):
             if (it, opp) in done:
                 continue
-            s = run_match(f"neural:{iters[it]}", opp, args.deals, args.first, args.workers,
+            s = run_match(f"{args.agent}:{iters[it]}", opp, args.deals, args.first, args.workers,
                           tmp / f"{it}_{opp}.json")
             with open(out_csv, "a", newline="") as f:
                 csv.writer(f).writerow([it, meta.get("hands", 0), opp, s["deals"],

@@ -125,8 +125,8 @@ export function candidates(g, p) {
 //   chooses between passing and those plays.
 // partnerPass: the same as takeover = Infinity.
 // The fewest plays that empty the hand left after playing m.
-const PLAYS_ONLY = { play: 1, bombKeep: 0, control: 0, spareWild: 0 };
-function playsLeft(g, p, m) {
+export const PLAYS_ONLY = { play: 1, bombKeep: 0, control: 0, spareWild: 0 };
+export function playsLeft(g, p, m) {
   const used = new Set(m.cards.map((c) => c.id));
   return _test.planScore(
     g.hands[p].filter((c) => !used.has(c.id)),

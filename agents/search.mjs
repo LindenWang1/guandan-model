@@ -35,7 +35,7 @@ export const DEFAULT_SEARCH = Object.freeze({
 });
 
 // A playable copy of the game with the given hands and no logging.
-function simulation(g, hands) {
+export function simulation(g, hands) {
   const s = Object.create(Game.prototype);
   Object.assign(s, g);
   s.hands = hands.map((h) => h.slice());
@@ -51,7 +51,7 @@ function simulation(g, hands) {
 }
 
 // One possible deal of the unseen cards, consistent with the public counts.
-function sampleHands(g, p, unseen, random) {
+export function sampleHands(g, p, unseen, random) {
   const pool = unseen.slice();
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -66,7 +66,7 @@ function sampleHands(g, p, unseen, random) {
   });
 }
 
-function playOut(s, rollout, random) {
+export function playOut(s, rollout, random) {
   let steps = 0;
   while (s.phase === "playing" && steps++ < 3000) {
     const q = s.turn;
