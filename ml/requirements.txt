@@ -1,0 +1,8 @@
+# Python side: training (PyTorch) and analysis. Node 22+ runs the game and agents.
+numpy>=2.0
+pandas>=2.2
+torch>=2.3
+matplotlib>=3.8
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
