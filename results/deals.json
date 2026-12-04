@@ -15,7 +15,8 @@
     "mean": 30.9711
   },
   "A1_tricks": {
-    "mean": 13.7466
+    "mean": 13.7466,
+    "median": 14.0
   },
   "A2_type_share_all_plays": {
     "Single": 0.36,
@@ -41,6 +42,8 @@
     "Straight flush": 0.0,
     "Four-joker bomb": 0.0
   },
+  "A2_bomb_share_all_plays": 0.09224083096822522,
+  "A2_bomb_share_leads": 0.009835159239375555,
   "A2_bombs_per_hand": 2.8568,
   "A2_bomb_cards_left_median": 5.0,
   "A2_win_rate_when_team_played_more_bombs": 0.6815829953852608,

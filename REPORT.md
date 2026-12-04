@@ -83,17 +83,18 @@ teams were dealt, how the hand went, and the result; a second file records all
 **A1. How hands end.** The winning team's partner finishes 2nd (worth +3
 levels) in 49.3% of hands, 3rd (+2) in 17.2% and last (+1) in 33.5%, so a won
 hand is worth 2.16 levels on average. A hand lasts a median of 14 tricks and
-72 turns. Because a 1–2 finish is worth three times a 1–4 finish, the right
+72 turns (a turn is a play or a pass). Because a 1–2 finish is worth three times a 1–4 finish, the right
 measure of strength is **levels won**, not hands won, and that is the primary
 metric for every agent comparison below.
 
 ![How hands end](figures/a1_outcomes.png)
 
 **A2. Which combinations are played.** Singles (36%) and full houses (25%) are
-the most common plays, and straights and tubes are much more common as leads
-than as answers. Bombs make up 8.9% of all plays (2.86 per hand) but only 1.0%
-of leads: Expert keeps them to take control late, with a median of 5 cards left
-in the bomber's hand. The team that played more bombs won 68.2% of the hands
+the most common plays. Straights and tubes make up a larger share of leads
+(16% and 9%) than of all plays (12% and 6%). Bombs of every kind (four or more
+of a kind, straight flushes and the four jokers) make up 9.2% of all plays,
+2.86 per hand, but only 1.0% of leads: Expert keeps them to take control late,
+with a median of 5 cards left in the bomber's hand. The team that played more bombs won 68.2% of the hands
 where the two teams differed.
 
 ![Combinations played](figures/a2_combinations.png)
@@ -107,19 +108,20 @@ cancels this and every other advantage of the deal.
 **A4. How much does the deal decide?** A logistic regression predicts the
 winner from the dealt cards alone, with each feature taken as the difference
 between the teams and scaled to one standard deviation. The strongest signals
-are the number of plays a team's hands need when split into the fewest
-combinations (odds ratio 0.41 per SD: a hand with fewer plays goes out sooner)
+are the number of plays a team's two hands need when Expert's hand planner
+splits them into as few combinations as it can (odds ratio 0.41 per SD: a hand
+with fewer plays goes out sooner)
 and bombs (2.08 per SD), then jokers (1.39 big, 1.22 small) and leading first
-(1.16). Six-card-and-larger bombs add nothing once bombs are counted
-(p = 0.06). Out of sample (5-fold cross-validation) the model ranks the winner
+(1.16). Once bombs are counted, bombs of six or more cards add no detectable
+signal (p = 0.06). Out of sample (5-fold cross-validation) the model ranks the winner
 correctly with an AUC of 0.70 ± 0.01 and picks the winner in 65% of hands
 (McFadden pseudo-R² 0.10).
 
-So the deal matters (a team whose hands need 7 or 8 fewer plays than the
-opponents' wins 70% to 80% of the time) but leaves most of the outcome to the
-play. That is why the agent
-comparisons need hundreds of duplicate deals: the luck of the deal is large
-compared with the differences between good players.
+So the deal matters (a team whose two hands need 7 or more fewer plays than
+the opponents' wins 70% to 80% of the time) but leaves most of the outcome to
+the play. That is why the agent comparisons need hundreds of duplicate deals:
+the luck of the deal is large compared with the differences between good
+players.
 
 ![Luck of the deal](figures/a4_luck_of_the_deal.png)
 

@@ -64,7 +64,7 @@ def main() -> None:
     res["A1_mean_levels_per_hand"] = float(df["delta"].mean())
     res["A1_turns"] = {"mean": float(df["turns"].mean()), "median": float(df["turns"].median())}
     res["A1_plays"] = {"mean": float(df["playsMade"].mean())}
-    res["A1_tricks"] = {"mean": float(df["tricks"].mean())}
+    res["A1_tricks"] = {"mean": float(df["tricks"].mean()), "median": float(df["tricks"].median())}
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
     lo_hi = [wilson(int(v), n) for v in shares.values]
     ax[0].bar(shares.index, shares.values / n, color=BLUE,
@@ -87,7 +87,9 @@ def main() -> None:
     share_lead = mv[mv["lead"] == 1]["type"].value_counts(normalize=True).reindex(order).fillna(0)
     res["A2_type_share_all_plays"] = share_all.round(4).to_dict()
     res["A2_type_share_leads"] = share_lead.round(4).to_dict()
-    bombs = mv[mv["bomb"] > 0]
+    bombs = mv[mv["bomb"] > 0]  # every kind: 4-10 cards, straight flush, four jokers
+    res["A2_bomb_share_all_plays"] = float((mv["bomb"] > 0).mean())
+    res["A2_bomb_share_leads"] = float((mv[mv["lead"] == 1]["bomb"] > 0).mean())
     res["A2_bombs_per_hand"] = float(len(bombs) / n)
     res["A2_bomb_cards_left_median"] = float(bombs["cardsLeft"].median())
     # Does the team that plays more bombs win more often?
