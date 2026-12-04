@@ -12,7 +12,9 @@
 //           when its partner is winning the trick, like the built-in levels),
 //         neural-coop:<levels>:<weights.json> (it passes when its partner is
 //           winning the trick unless taking over is expected to gain more
-//           than <levels> per hand)
+//           than <levels> per hand),
+//         neural-finish:<k>:<weights.json> (it passes when its partner is
+//           winning the trick unless a play leaves k or fewer plays to finish)
 //
 // Each deal is played twice, once with A in seats 0/2 and once in seats 1/3,
 // so both teams get the same cards (the same method as game/ai/arena.mjs, which this
@@ -50,20 +52,24 @@ export function makeAgent(spec, seed) {
     }
     return makeSearch(opts, seeded(seed ^ 0x2545f491));
   }
-  if (kind === "neural" || kind === "neural-pass" || kind === "neural-coop") {
+  if (kind.startsWith("neural")) {
     // neural-coop:<levels>:<path> lets the partner keep a trick unless taking
     // over is expected to gain more than <levels> (see neuralPolicy).
+    // neural-finish:<k>:<path> takes over only with a play that leaves k or
+    // fewer plays to finish.
     let path = rest,
-      takeover;
+      takeover,
+      takeoverPlays;
     if (kind === "neural-pass") takeover = Infinity;
-    if (kind === "neural-coop") {
+    else if (kind === "neural-coop" || kind === "neural-finish") {
       const [t, p] = rest.split(/:(.*)/s);
-      takeover = Number(t);
+      if (kind === "neural-coop") takeover = Number(t);
+      else takeoverPlays = Number(t);
       path = p;
-    }
+    } else if (kind !== "neural") throw Error(`Unknown agent: ${spec}`);
     if (!netCache.has(path))
       netCache.set(path, loadNet(JSON.parse(readFileSync(path, "utf8"))));
-    return neuralPolicy(netCache.get(path), { takeover });
+    return neuralPolicy(netCache.get(path), { takeover, takeoverPlays });
   }
   throw Error(`Unknown agent: ${spec}`);
 }

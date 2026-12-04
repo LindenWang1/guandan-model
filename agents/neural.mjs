@@ -7,6 +7,7 @@
 // only runs them, so the agent works in Node and in the browser alike.
 
 import { moves } from "../game/dist/engine.js";
+import { _test } from "../game/dist/expert-ai.js";
 import {
   ACTION_DIM,
   STATE_DIM,
@@ -118,7 +119,22 @@ export function candidates(g, p) {
 //   expects the best play to gain more than this many levels per hand over
 //   passing. Infinity always lets the partner keep the trick (the rule every
 //   built-in level follows); undefined leaves the choice to the network alone.
+// takeoverPlays: when the partner is winning the trick, only consider taking
+//   over with a play that leaves the hand able to finish in this many more
+//   plays (counted by Expert's hand planner); otherwise pass. The network
+//   chooses between passing and those plays.
 // partnerPass: the same as takeover = Infinity.
+// The fewest plays that empty the hand left after playing m.
+const PLAYS_ONLY = { play: 1, bombKeep: 0, control: 0, spareWild: 0 };
+function playsLeft(g, p, m) {
+  const used = new Set(m.cards.map((c) => c.id));
+  return _test.planScore(
+    g.hands[p].filter((c) => !used.has(c.id)),
+    g.level,
+    PLAYS_ONLY,
+  );
+}
+
 export function neuralPolicy(
   net,
   {
@@ -127,6 +143,7 @@ export function neuralPolicy(
     record = null,
     partnerPass = false,
     takeover = partnerPass ? Infinity : undefined,
+    takeoverPlays,
   } = {},
 ) {
   const s = new Float32Array(STATE_DIM);
@@ -137,6 +154,15 @@ export function neuralPolicy(
       g.trick &&
       g.trick.player % 2 === p % 2 &&
       cands.length > 1;
+    if (
+      takeoverPlays !== undefined &&
+      g.trick &&
+      g.trick.player % 2 === p % 2 &&
+      cands.length > 1
+    )
+      cands = cands.filter(
+        (m) => m === null || playsLeft(g, p, m) <= takeoverPlays,
+      );
     if (partnerWinning && takeover === Infinity) cands = [null];
     if (cands.length <= 1) return cands[0] ?? null;
     encodeState(g, p, s);
