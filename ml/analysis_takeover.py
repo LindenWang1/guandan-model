@@ -82,8 +82,8 @@ def main() -> None:
     (res / "takeover_summary.json").write_text(json.dumps(out, indent=2) + "\n")
 
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    for key, color, label, dx in [("by_plays_after", ORANGE, "Every take-over", -0.12),
-                                  ("by_plays_after_no_bomb", BLUE, "Without a bomb", 0.12)]:
+    for key, color, label, dx in [("by_plays_after", ORANGE, "All positions", -0.12),
+                                  ("by_plays_after_no_bomb", BLUE, "Take-over play is not a bomb", 0.12)]:
         rows = out[key]
         ks = list(rows)
         x = np.arange(len(ks)) + dx
@@ -91,12 +91,12 @@ def main() -> None:
         err = np.array([[rows[k]["gain"] - rows[k]["lo"] for k in ks],
                         [rows[k]["hi"] - rows[k]["gain"] for k in ks]])
         ax.errorbar(x, y, yerr=err, fmt="o", color=color, capsize=3, lw=1, label=label)
-    labels = list(out["by_plays_after"])
+    labels = ["0\n(goes out)" if k == "0" else k for k in out["by_plays_after"]]
     ax.set_xticks(np.arange(len(labels)), labels)
     ax.axhline(0, color=GREY, lw=1, ls="--")
     ax.set_xlabel("Plays the hand still needs to finish after taking over")
     ax.set_ylabel("Gain over passing\n(levels per hand)")
-    ax.set_title("Taking over from a winning partner pays only near the finish")
+    ax.set_title("Taking over from a winning partner rarely pays")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     figs = args.out / "figures"

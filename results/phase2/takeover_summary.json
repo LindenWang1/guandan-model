@@ -1,0 +1,197 @@
+{
+  "deals": 200,
+  "positions_measured": 1798,
+  "positions_partner_out_left_out": 78,
+  "all": {
+    "positions": 1720,
+    "deals": 200,
+    "gain": -0.368,
+    "lo": -0.398,
+    "hi": -0.337,
+    "share_positive": 0.247
+  },
+  "by_plays_after": {
+    "0": {
+      "positions": 47,
+      "deals": 38,
+      "gain": 0.076,
+      "lo": -0.087,
+      "hi": 0.274,
+      "share_positive": 0.298
+    },
+    "1": {
+      "positions": 165,
+      "deals": 81,
+      "gain": -0.198,
+      "lo": -0.299,
+      "hi": -0.092,
+      "share_positive": 0.236
+    },
+    "2": {
+      "positions": 196,
+      "deals": 97,
+      "gain": -0.294,
+      "lo": -0.397,
+      "hi": -0.201,
+      "share_positive": 0.265
+    },
+    "3": {
+      "positions": 231,
+      "deals": 105,
+      "gain": -0.316,
+      "lo": -0.398,
+      "hi": -0.235,
+      "share_positive": 0.273
+    },
+    "4": {
+      "positions": 269,
+      "deals": 123,
+      "gain": -0.408,
+      "lo": -0.497,
+      "hi": -0.322,
+      "share_positive": 0.257
+    },
+    "5": {
+      "positions": 239,
+      "deals": 114,
+      "gain": -0.42,
+      "lo": -0.5,
+      "hi": -0.341,
+      "share_positive": 0.259
+    },
+    "6+": {
+      "positions": 573,
+      "deals": 192,
+      "gain": -0.458,
+      "lo": -0.517,
+      "hi": -0.401,
+      "share_positive": 0.22
+    }
+  },
+  "by_plays_after_no_bomb": {
+    "0": {
+      "positions": 20,
+      "deals": 19,
+      "gain": 0.425,
+      "lo": 0.117,
+      "hi": 0.732,
+      "share_positive": 0.6
+    },
+    "1": {
+      "positions": 60,
+      "deals": 43,
+      "gain": 0.079,
+      "lo": -0.115,
+      "hi": 0.287,
+      "share_positive": 0.45
+    },
+    "2": {
+      "positions": 73,
+      "deals": 56,
+      "gain": 0.004,
+      "lo": -0.145,
+      "hi": 0.148,
+      "share_positive": 0.493
+    },
+    "3": {
+      "positions": 77,
+      "deals": 49,
+      "gain": 0.002,
+      "lo": -0.116,
+      "hi": 0.117,
+      "share_positive": 0.468
+    },
+    "4": {
+      "positions": 91,
+      "deals": 68,
+      "gain": -0.079,
+      "lo": -0.198,
+      "hi": 0.035,
+      "share_positive": 0.462
+    },
+    "5": {
+      "positions": 83,
+      "deals": 61,
+      "gain": -0.008,
+      "lo": -0.1,
+      "hi": 0.077,
+      "share_positive": 0.47
+    },
+    "6+": {
+      "positions": 193,
+      "deals": 115,
+      "gain": -0.242,
+      "lo": -0.309,
+      "hi": -0.172,
+      "share_positive": 0.306
+    }
+  },
+  "near_finish_by_partner_cards": {
+    "1-5": {
+      "positions": 125,
+      "deals": 99,
+      "gain": -0.2,
+      "lo": -0.362,
+      "hi": -0.044,
+      "share_positive": 0.28
+    },
+    "6-10": {
+      "positions": 197,
+      "deals": 118,
+      "gain": -0.288,
+      "lo": -0.368,
+      "hi": -0.2,
+      "share_positive": 0.259
+    },
+    "11+": {
+      "positions": 317,
+      "deals": 133,
+      "gain": -0.246,
+      "lo": -0.311,
+      "hi": -0.178,
+      "share_positive": 0.259
+    }
+  },
+  "far_by_partner_cards": {
+    "1-5": {
+      "positions": 66,
+      "deals": 49,
+      "gain": -0.724,
+      "lo": -0.938,
+      "hi": -0.516,
+      "share_positive": 0.136
+    },
+    "6-10": {
+      "positions": 162,
+      "deals": 120,
+      "gain": -0.511,
+      "lo": -0.611,
+      "hi": -0.418,
+      "share_positive": 0.198
+    },
+    "11+": {
+      "positions": 853,
+      "deals": 200,
+      "gain": -0.401,
+      "lo": -0.445,
+      "hi": -0.359,
+      "share_positive": 0.253
+    }
+  },
+  "near_finish": {
+    "positions": 639,
+    "deals": 179,
+    "gain": -0.25,
+    "lo": -0.304,
+    "hi": -0.196,
+    "share_positive": 0.263
+  },
+  "far_from_finish": {
+    "positions": 1081,
+    "deals": 200,
+    "gain": -0.437,
+    "lo": -0.476,
+    "hi": -0.4,
+    "share_positive": 0.238
+  }
+}
