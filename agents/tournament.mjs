@@ -17,7 +17,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { availableParallelism } from "node:os";
-import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import {
+  Worker,
+  isMainThread,
+  parentPort,
+  workerData,
+} from "node:worker_threads";
 import { Game, chooseAI } from "../game/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeSearch } from "./search.mjs";
@@ -48,7 +53,9 @@ export function makeAgent(spec, seed) {
 }
 
 export const levelFor = (deal, levels) =>
-  levels === "random" ? 2 + (Math.imul(deal, 2654435761) >>> 0) % 13 : Number(levels);
+  levels === "random"
+    ? 2 + ((Math.imul(deal, 2654435761) >>> 0) % 13)
+    : Number(levels);
 
 export function playDeal(deal, a, b, levels = "2") {
   const level = levelFor(deal, levels);
@@ -98,8 +105,15 @@ export function playDeal(deal, a, b, levels = "2") {
 function t95(df) {
   if (df >= 1000) return 1.962;
   const table = [
-    [1, 12.706], [2, 4.303], [5, 2.571], [10, 2.228], [20, 2.086], [30, 2.042],
-    [60, 2.0], [120, 1.98], [1000, 1.962],
+    [1, 12.706],
+    [2, 4.303],
+    [5, 2.571],
+    [10, 2.228],
+    [20, 2.086],
+    [30, 2.042],
+    [60, 2.0],
+    [120, 1.98],
+    [1000, 1.962],
   ];
   for (let i = 1; i < table.length; i++)
     if (df <= table[i][0]) return table[i][1];
@@ -154,7 +168,12 @@ if (!isMainThread) {
   await Promise.all(
     Array.from({ length: workers }, (_, k) => {
       const w = new Worker(new URL(import.meta.url), {
-        workerData: { deals: all.filter((_, i) => i % workers === k), a, b, levels },
+        workerData: {
+          deals: all.filter((_, i) => i % workers === k),
+          a,
+          b,
+          levels,
+        },
       });
       w.on("message", (r) => rows.push(r));
       return new Promise((res, rej) => {
@@ -169,10 +188,7 @@ if (!isMainThread) {
   s.firstDeal = first;
   s.seconds = (Date.now() - t0) / 1000;
   if (opt.out)
-    writeFileSync(
-      opt.out,
-      JSON.stringify({ summary: s, rows }) + "\n",
-    );
+    writeFileSync(opt.out, JSON.stringify({ summary: s, rows }) + "\n");
   const pct = (x) => (100 * x).toFixed(1);
   console.log(
     `${a} vs ${b}: ${s.hands} hands (${n} deals, level ${levels}), ${a} wins ${pct(s.winRate)}% ` +

@@ -51,7 +51,10 @@ function args() {
   return a;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   const a = args();
   const hands = Number(a.hands || 100),
     seed0 = Number(a.seed || 1e7),
@@ -80,8 +83,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const buf = Buffer.alloc(record.length * bytes);
     record.forEach((x, k) => {
       const o = k * bytes;
-      for (let j = 0; j < STATE_DIM; j++)
-        buf[o + j] = Math.round(x.s[j] * 255);
+      for (let j = 0; j < STATE_DIM; j++) buf[o + j] = Math.round(x.s[j] * 255);
       for (let j = 0; j < ACTION_DIM; j++)
         buf[o + STATE_DIM + j] = Math.round(x.a[j] * 255);
       const ret = (x.p % 2 === r.winner ? 1 : -1) * (r.delta / 3);

@@ -100,7 +100,13 @@ export function searchCandidates(g, p, width = DEFAULT_SEARCH.candidates) {
   const ranked = options
     .map((m) => {
       const u = used(m);
-      return { m, s: planScore(hand.filter((c) => !u.has(c.id)), g.level) };
+      return {
+        m,
+        s: planScore(
+          hand.filter((c) => !u.has(c.id)),
+          g.level,
+        ),
+      };
     })
     .sort((a, b) => a.s - b.s)
     .map((x) => x.m);

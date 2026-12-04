@@ -8,7 +8,12 @@ import {
   encodeAction,
   encodeState,
 } from "../agents/features.mjs";
-import { candidates, loadNet, neuralPolicy, qValues } from "../agents/neural.mjs";
+import {
+  candidates,
+  loadNet,
+  neuralPolicy,
+  qValues,
+} from "../agents/neural.mjs";
 
 // A small random network in the JSON format ml/train_dmc.py writes.
 function randomNet(seed = 1, hidden = [16, 8]) {

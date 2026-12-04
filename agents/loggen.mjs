@@ -21,7 +21,7 @@ const PLAYS_ONLY = { play: 1, bombKeep: 0, control: 0, spareWild: 0 };
 function handFeatures(hand, level) {
   const n = new Array(17).fill(0);
   let wilds = 0;
-  for (const c of hand) (wild(c, level) ? wilds++ : n[c.r]++);
+  for (const c of hand) wild(c, level) ? wilds++ : n[c.r]++;
   let bombs = 0,
     bigBombs = 0;
   for (let r = 2; r <= 14; r++)
@@ -52,7 +52,16 @@ const hands = Number(opt.hands || 1000),
 
 const rows = [],
   moveRows = [];
-const FEATURES = ["bombs", "bigBombs", "bigJokers", "smallJokers", "wilds", "levelCards", "aces", "playsNeeded"];
+const FEATURES = [
+  "bombs",
+  "bigBombs",
+  "bigJokers",
+  "smallJokers",
+  "wilds",
+  "levelCards",
+  "aces",
+  "playsNeeded",
+];
 const t0 = Date.now();
 for (let d = first; d < first + hands; d++) {
   const level = levelFor(d, "random");
@@ -71,7 +80,9 @@ for (let d = first; d < first + hands; d++) {
     const p = g.turn,
       before = g.trick;
     const m =
-      typeof policy === "function" ? policy(g, p) : chooseAI(g, p, policy, aiRandom);
+      typeof policy === "function"
+        ? policy(g, p)
+        : chooseAI(g, p, policy, aiRandom);
     if (m) {
       g.play(
         p,
@@ -81,7 +92,16 @@ for (let d = first; d < first + hands; d++) {
       if (m.bomb) bombsPlayed[p % 2]++;
       plays++;
       if (!before) tricks++;
-      moveRows.push([d, moveNo, p, before ? 0 : 1, TYPES[typeIndex(m.type)], m.cards.length, m.bomb, g.hands[p].length]);
+      moveRows.push([
+        d,
+        moveNo,
+        p,
+        before ? 0 : 1,
+        TYPES[typeIndex(m.type)],
+        m.cards.length,
+        m.bomb,
+        g.hands[p].length,
+      ]);
     } else g.pass(p);
     moveNo++;
   }
@@ -101,15 +121,29 @@ for (let d = first; d < first + hands; d++) {
     firstOut: r.order[0],
   };
   for (const f of FEATURES)
-    for (const t of [0, 1]) row[`${f}${t}`] = seatFeat[t][f] + seatFeat[t + 2][f];
+    for (const t of [0, 1])
+      row[`${f}${t}`] = seatFeat[t][f] + seatFeat[t + 2][f];
   for (const t of [0, 1])
-    row[`maxPlaysNeeded${t}`] = Math.max(seatFeat[t].playsNeeded, seatFeat[t + 2].playsNeeded);
+    row[`maxPlaysNeeded${t}`] = Math.max(
+      seatFeat[t].playsNeeded,
+      seatFeat[t + 2].playsNeeded,
+    );
   rows.push(row);
 }
 const cols = Object.keys(rows[0]);
-writeFileSync(out, [cols.join(","), ...rows.map((r) => cols.map((c) => r[c]).join(","))].join("\n") + "\n");
+writeFileSync(
+  out,
+  [cols.join(","), ...rows.map((r) => cols.map((c) => r[c]).join(","))].join(
+    "\n",
+  ) + "\n",
+);
 writeFileSync(
   out.replace(/\.csv$/, "") + ".moves.csv",
-  ["deal,move,seat,lead,type,cards,bomb,cardsLeft", ...moveRows.map((r) => r.join(","))].join("\n") + "\n",
+  [
+    "deal,move,seat,lead,type,cards,bomb,cardsLeft",
+    ...moveRows.map((r) => r.join(",")),
+  ].join("\n") + "\n",
 );
-console.log(`${hands} hands by ${agent} in ${((Date.now() - t0) / 1000).toFixed(0)} s -> ${out}`);
+console.log(
+  `${hands} hands by ${agent} in ${((Date.now() - t0) / 1000).toFixed(0)} s -> ${out}`,
+);
