@@ -40,6 +40,11 @@ chosen versions once on fresh deals.
    The average gain is reported by how many plays the hand still needs after
    taking over, with intervals that resample whole deals. This checks the
    near-finish rule with a method that does not depend on the network.
+6. **Never take over with a bomb.** Added after the first 100 deals of idea 5
+   showed that taking over with a bomb usually costs the team. The near-finish
+   rule, but a bomb may be used over the partner only if it empties the hand. k is tuned on the same
+   deals as idea 2, and the variant joins the selection only if it beats the
+   tuned near-finish rule there.
 
 ## Deals (Seeds)
 

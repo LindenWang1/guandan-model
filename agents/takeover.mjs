@@ -21,11 +21,10 @@ import { writeFileSync } from "node:fs";
 import { Game, chooseAI, moves } from "../game/dist/engine.js";
 import { unseenCards, _test } from "../game/dist/expert-ai.js";
 import { seeded } from "../game/ai/arena.mjs";
-import { playsLeft, PLAYS_ONLY } from "./neural.mjs";
+import { playsLeft, PLAYS_ONLY, isBomb } from "./neural.mjs";
 import { simulation, sampleHands, playOut } from "./search.mjs";
 
 const { planScore } = _test;
-const isBomb = (m) => /bomb|Straight flush/i.test(m.type ?? m.key ?? "");
 
 function play(s, p, m) {
   if (m)

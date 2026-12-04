@@ -123,8 +123,11 @@ export function candidates(g, p) {
 //   over with a play that leaves the hand able to finish in this many more
 //   plays (counted by Expert's hand planner); otherwise pass. The network
 //   chooses between passing and those plays.
+// takeoverNoBomb: with takeoverPlays, never take over with a bomb unless it
+//   empties the hand.
 // partnerPass: the same as takeover = Infinity.
 // The fewest plays that empty the hand left after playing m.
+export const isBomb = (m) => /bomb|Straight flush/i.test(m.type ?? m.key ?? "");
 export const PLAYS_ONLY = { play: 1, bombKeep: 0, control: 0, spareWild: 0 };
 export function playsLeft(g, p, m) {
   const used = new Set(m.cards.map((c) => c.id));
@@ -144,6 +147,7 @@ export function neuralPolicy(
     partnerPass = false,
     takeover = partnerPass ? Infinity : undefined,
     takeoverPlays,
+    takeoverNoBomb = false,
   } = {},
 ) {
   const s = new Float32Array(STATE_DIM);
@@ -161,7 +165,14 @@ export function neuralPolicy(
       cands.length > 1
     )
       cands = cands.filter(
-        (m) => m === null || playsLeft(g, p, m) <= takeoverPlays,
+        (m) =>
+          m === null ||
+          (playsLeft(g, p, m) <= takeoverPlays &&
+            !(
+              takeoverNoBomb &&
+              isBomb(m) &&
+              m.cards.length < g.hands[p].length
+            )),
       );
     if (partnerWinning && takeover === Infinity) cands = [null];
     if (cands.length <= 1) return cands[0] ?? null;

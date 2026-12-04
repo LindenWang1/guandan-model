@@ -14,7 +14,9 @@
 //           winning the trick unless taking over is expected to gain more
 //           than <levels> per hand),
 //         neural-finish:<k>:<weights.json> (it passes when its partner is
-//           winning the trick unless a play leaves k or fewer plays to finish)
+//           winning the trick unless a play leaves k or fewer plays to finish),
+//         neural-finishnb:<k>:<weights.json> (the same, but it never takes
+//           over with a bomb unless the bomb empties its hand)
 //
 // Each deal is played twice, once with A in seats 0/2 and once in seats 1/3,
 // so both teams get the same cards (the same method as game/ai/arena.mjs, which this
@@ -56,12 +58,14 @@ export function makeAgent(spec, seed) {
     // neural-coop:<levels>:<path> lets the partner keep a trick unless taking
     // over is expected to gain more than <levels> (see neuralPolicy).
     // neural-finish:<k>:<path> takes over only with a play that leaves k or
-    // fewer plays to finish.
+    // fewer plays to finish; neural-finishnb:<k>:<path> also never takes over
+    // with a bomb unless the bomb empties its hand.
     let path = rest,
       takeover,
       takeoverPlays;
+    const takeoverNoBomb = kind === "neural-finishnb";
     if (kind === "neural-pass") takeover = Infinity;
-    else if (kind === "neural-coop" || kind === "neural-finish") {
+    else if (["neural-coop", "neural-finish", "neural-finishnb"].includes(kind)) {
       const [t, p] = rest.split(/:(.*)/s);
       if (kind === "neural-coop") takeover = Number(t);
       else takeoverPlays = Number(t);
@@ -69,7 +73,11 @@ export function makeAgent(spec, seed) {
     } else if (kind !== "neural") throw Error(`Unknown agent: ${spec}`);
     if (!netCache.has(path))
       netCache.set(path, loadNet(JSON.parse(readFileSync(path, "utf8"))));
-    return neuralPolicy(netCache.get(path), { takeover, takeoverPlays });
+    return neuralPolicy(netCache.get(path), {
+      takeover,
+      takeoverPlays,
+      takeoverNoBomb,
+    });
   }
   throw Error(`Unknown agent: ${spec}`);
 }
