@@ -101,23 +101,20 @@ export function playDeal(deal, a, b, levels = "2") {
   };
 }
 
-// Student t critical value for a two-sided 95% interval.
-function t95(df) {
-  if (df >= 1000) return 1.962;
-  const table = [
-    [1, 12.706],
-    [2, 4.303],
-    [5, 2.571],
-    [10, 2.228],
-    [20, 2.086],
-    [30, 2.042],
-    [60, 2.0],
-    [120, 1.98],
-    [1000, 1.962],
-  ];
-  for (let i = 1; i < table.length; i++)
-    if (df <= table[i][0]) return table[i][1];
-  return 1.962;
+// Student t critical value for a two-sided 95% interval: exact for 1-4
+// degrees of freedom, a Cornish-Fisher expansion (error < 0.001) above that.
+export function t95(df) {
+  const exact = [Infinity, 12.7062, 4.3027, 3.1824, 2.7764];
+  if (df < exact.length) return exact[Math.max(0, df)];
+  const z = 1.959964;
+  return (
+    z +
+    (z ** 3 + z) / (4 * df) +
+    (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2) +
+    (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3) +
+    (79 * z ** 9 + 776 * z ** 7 + 1482 * z ** 5 - 1920 * z ** 3 - 945 * z) /
+      (92160 * df ** 4)
+  );
 }
 
 export function summarize(rows, a, b) {
