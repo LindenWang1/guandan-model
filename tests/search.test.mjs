@@ -7,7 +7,8 @@ import { makeSearch, searchCandidates } from "../agents/search.mjs";
 test("search plays legal moves and never reads hidden hands", () => {
   const g = new Game({ random: seeded(21), manualTribute: true });
   g.deal();
-  const opts = { worlds: 2, candidates: 2 };
+  // maxCards: 27 so the search runs from the first move, not only in the endgame.
+  const opts = { worlds: 2, candidates: 2, maxCards: 27 };
   for (let i = 0; i < 10 && g.phase === "playing"; i++) {
     const p = g.turn;
     const masked = Object.assign(Object.create(Game.prototype), g, {

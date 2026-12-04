@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SEARCH="search"                      # settings chosen on tuning deals (see REPORT.md)
+SEARCH="search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12" # tuning setting t1 (REPORT.md, Section 6.3)
 NET="neural:models/selfplay.json" # checkpoint chosen on learning-curve deals
 OUT=results/final
 DEALS=500

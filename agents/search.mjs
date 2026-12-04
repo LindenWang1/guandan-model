@@ -27,11 +27,11 @@ const { planScore } = _test;
 
 export const DEFAULT_SEARCH = Object.freeze({
   worlds: 16, // sampled deals per decision
-  candidates: 6, // moves examined besides Expert's pick and passing
+  candidates: 4, // moves examined besides Expert's pick and passing
   rollout: "expert", // AI level that finishes each simulated hand
   margin: 0.15, // levels per hand another move must gain over Expert's pick
   z: 2, // ...and by this many standard errors of the paired difference
-  maxCards: 27, // search only when the searcher holds this many cards or fewer
+  maxCards: 12, // search only when the searcher holds this many cards or fewer
 });
 
 // A playable copy of the game with the given hands and no logging.

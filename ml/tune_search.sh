@@ -19,11 +19,13 @@ run() { # run <name> <search options>
     --levels 2 --workers "$WORKERS" --out "$f"
 }
 
-# t0: the first design. Hard finishes each simulated hand, and any move that
-# beats Expert's pick by 0.15 levels on 16 sampled deals is taken.
-run t0 rollout=hard,worlds=16,candidates=6,margin=0.15,z=0
-# Expert finishes each simulated hand, and a switch must also clear z standard
-# errors of the paired difference.
+# t0: the first design. It searches every move, Hard finishes each simulated
+# hand, and any move that beats Expert's pick by 0.15 levels on 16 sampled
+# deals is taken.
+run t0 rollout=hard,worlds=16,candidates=6,margin=0.15,z=0,maxCards=27
+# t1 to t3: Expert finishes each simulated hand, and a switch must also clear
+# z standard errors of the paired difference. maxCards=12 searches only once
+# the searcher holds 12 cards or fewer; maxCards=27 searches every move.
 run t1 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12
 run t2 rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=27
 run t3 rollout=expert,worlds=32,candidates=6,margin=0.15,z=2,maxCards=12

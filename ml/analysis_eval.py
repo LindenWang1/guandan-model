@@ -54,16 +54,37 @@ def load_final(folder: Path) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def tuning_table(folder: Path) -> list[str]:
-    """Every search setting tried on the tuning deals, in the order tried."""
-    lines = ["| Setting | Search options | Deals | Net levels/hand vs Expert (95% CI) |",
-             "| --- | --- | --- | --- |"]
-    for f in sorted(folder.glob("t*.json"), key=lambda f: int(f.stem[1:])):
-        d = json.loads(f.read_text())
+def tuning_table(folder: Path, base: str = "t1") -> list[str]:
+    """Every search setting tried on the tuning deals, in the order tried.
+
+    Each setting is also compared with the chosen setting `base` on the same
+    deals (paired over deals), and its run time is given relative to `base`'s.
+    All settings ran with one worker on the same machine.
+    """
+    runs = {f.stem: json.loads(f.read_text())
+            for f in sorted(folder.glob("t*.json"), key=lambda f: int(f.stem[1:]))}
+    ref = {r["deal"]: r["score"] for r in runs[base]["rows"]}
+    lines = [f"| Setting | Search options | Net levels/hand vs Expert (95% CI) "
+             f"| Paired difference from {base} (95% CI) | Time relative to {base} |",
+             "| --- | --- | --- | --- | --- |"]
+    for name, d in runs.items():
         score = np.array([r["score"] for r in d["rows"]])
         lo, hi = interval(score, 0.95)
         opts = d["summary"]["a"].split(":", 1)[1].replace(",", ", ")
-        lines.append(f"| {f.stem} | {opts} | {len(score)} | {score.mean():+.2f} ({lo:+.2f} to {hi:+.2f}) |")
+        if name == base:
+            paired = "(chosen)"
+        else:
+            diff = np.array([r["score"] - ref[r["deal"]] for r in d["rows"]])
+            plo, phi = interval(diff, 0.95)
+            paired = f"{diff.mean():+.2f} ({plo:+.2f} to {phi:+.2f})"
+        rel = d["summary"]["seconds"] / runs[base]["summary"]["seconds"]
+        lines.append(f"| {name} | {opts} | {score.mean():+.2f} ({lo:+.2f} to {hi:+.2f}) "
+                     f"| {paired} | {rel:.1f}x |")
+    deals = len(runs[base]["rows"])
+    first = runs[base]["summary"]["firstDeal"]
+    lines.append("")
+    lines.append(f"{deals} tuning deals ({first} to {first + deals - 1}), level 2, "
+                 "each played twice with the seats swapped.")
     return lines
 
 
