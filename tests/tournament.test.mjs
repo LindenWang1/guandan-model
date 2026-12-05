@@ -26,3 +26,22 @@ test("95% t critical values match statistical tables", () => {
   for (const [df, t] of Object.entries(table))
     assert.ok(Math.abs(t95(Number(df)) - t) < 1e-3, `df ${df}`);
 });
+
+test("logging a network's predictions does not change its moves", () => {
+  const net = "neural-pass:models/selfplay-phase3.json";
+  for (const deal of [1, 2, 3]) {
+    const plain = playDeal(deal, net, "hard");
+    const traced = playDeal(deal, net, "hard", "2", true);
+    assert.deepEqual(
+      traced.hands.map(({ predictions, ...h }) => h),
+      plain.hands,
+    );
+    for (const h of traced.hands) {
+      assert.ok(h.predictions.length > 0);
+      for (const t of h.predictions) {
+        assert.ok(t.cards >= 1 && t.cards <= 27);
+        assert.ok(Number.isFinite(t.predicted));
+      }
+    }
+  }
+});

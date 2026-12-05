@@ -3,6 +3,7 @@
 //
 //   node agents/tournament.mjs <agentA> <agentB> --deals 400 [--first 1]
 //        [--levels 2|random] [--workers 4] [--out results.json]
+//        [--trace predictions.csv]
 //
 // Agents: easy | normal | hard | expert (the game's built-in levels),
 //         search[:worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,...]
@@ -45,7 +46,8 @@ const netCache = new Map();
 
 // A fresh policy per hand, seeded by the deal, so results never depend on how
 // deals are split across workers.
-export function makeAgent(spec, seed) {
+// trace: an array that a neural agent fills with its predictions (neuralPolicy).
+export function makeAgent(spec, seed, trace = null) {
   if (BUILT_IN.includes(spec)) return spec;
   if (spec === "expert-nobombout") {
     // Phase 2 idea 7: Expert passes to a winning partner except to go out, and
@@ -91,6 +93,7 @@ export function makeAgent(spec, seed) {
       takeover,
       takeoverPlays,
       takeoverNoBomb,
+      trace,
     });
   }
   throw Error(`Unknown agent: ${spec}`);
@@ -101,13 +104,15 @@ export const levelFor = (deal, levels) =>
     ? 2 + ((Math.imul(deal, 2654435761) >>> 0) % 13)
     : Number(levels);
 
-export function playDeal(deal, a, b, levels = "2") {
+// With trace, each hand also lists A's predictions (a neural A only).
+export function playDeal(deal, a, b, levels = "2", trace = false) {
   const level = levelFor(deal, levels);
   const hands = [];
   for (const swap of [false, true]) {
+    const predictions = trace ? [] : null;
     const agents = swap
-      ? [makeAgent(b, deal), makeAgent(a, deal)]
-      : [makeAgent(a, deal), makeAgent(b, deal)];
+      ? [makeAgent(b, deal), makeAgent(a, deal, predictions)]
+      : [makeAgent(a, deal, predictions), makeAgent(b, deal)];
     // Same streams as game/ai/arena.mjs, so built-in matchups reproduce it exactly.
     const aiRandom = seeded(deal ^ 0x9e3779b9);
     const g = new Game({ random: seeded(deal), manualTribute: true });
@@ -134,6 +139,7 @@ export function playDeal(deal, a, b, levels = "2") {
       aWon: r.winner === aTeam,
       net: (r.winner === aTeam ? 1 : -1) * r.delta,
       partnerPlace: r.partnerPlace,
+      ...(trace ? { predictions } : {}),
     });
   }
   return {
@@ -186,8 +192,8 @@ export function summarize(rows, a, b) {
 }
 
 if (!isMainThread) {
-  const { deals, a, b, levels } = workerData;
-  for (const d of deals) parentPort.postMessage(playDeal(d, a, b, levels));
+  const { deals, a, b, levels, trace } = workerData;
+  for (const d of deals) parentPort.postMessage(playDeal(d, a, b, levels, trace));
 } else if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
@@ -214,6 +220,7 @@ if (!isMainThread) {
           a,
           b,
           levels,
+          trace: Boolean(opt.trace),
         },
       });
       w.on("message", (r) => rows.push(r));
@@ -224,6 +231,18 @@ if (!isMainThread) {
     }),
   );
   rows.sort((x, y) => x.deal - y.deal);
+  if (opt.trace) {
+    // One line per prediction: the deal, which hand of it, the cards A held,
+    // the network's predicted result and how the hand ended for A's team.
+    const lines = ["deal,hand,cards,predicted,actual"];
+    for (const r of rows)
+      r.hands.forEach((h, i) => {
+        for (const t of h.predictions)
+          lines.push(`${r.deal},${i},${t.cards},${t.predicted.toFixed(4)},${h.net}`);
+        delete h.predictions;
+      });
+    writeFileSync(opt.trace, lines.join("\n") + "\n");
+  }
   const s = summarize(rows, a, b);
   s.levels = levels;
   s.firstDeal = first;

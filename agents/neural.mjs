@@ -126,6 +126,9 @@ export function candidates(g, p) {
 // takeoverNoBomb: with takeoverPlays, never take over with a bomb unless it
 //   empties the hand.
 // partnerPass: the same as takeover = Infinity.
+// trace: if given, each choice the network makes (not a random move) is pushed
+//   as { cards, predicted }: the cards in hand before the move and the
+//   network's predicted result of the chosen move, in levels per hand.
 // The fewest plays that empty the hand left after playing m.
 export const isBomb = (m) => /bomb|Straight flush/i.test(m.type ?? m.key ?? "");
 export const PLAYS_ONLY = { play: 1, bombKeep: 0, control: 0, spareWild: 0 };
@@ -148,6 +151,7 @@ export function neuralPolicy(
     takeover = partnerPass ? Infinity : undefined,
     takeoverPlays,
     takeoverNoBomb = false,
+    trace = null,
   } = {},
 ) {
   const s = new Float32Array(STATE_DIM);
@@ -190,6 +194,7 @@ export function neuralPolicy(
         const pass = cands.indexOf(null);
         if (q[pick] - q[pass] <= takeover / 3) pick = pass;
       }
+      if (trace) trace.push({ cards: g.hands[p].length, predicted: 3 * q[pick] });
     }
     if (record) record.push({ p, s: Float32Array.from(s), a: acts[pick] });
     return cands[pick];
