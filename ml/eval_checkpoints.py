@@ -10,7 +10,7 @@ Phase 2 scores each checkpoint with the take-over rule it was trained with, on
 its own deals and into its own file (PHASE2.md):
 
     python ml/eval_checkpoints.py --run runs/selfplay-v2c --agent neural-finish:3 \
-        --first 600201 --every 25 --opponents hard --out-name phase2_choice.csv
+        --first 600201 --every 50 --opponents hard --out-name phase2_choice.csv
 """
 
 from __future__ import annotations

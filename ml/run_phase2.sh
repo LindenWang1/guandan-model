@@ -51,7 +51,7 @@ train runs/selfplay-v2e --hours 2 --takeover inf --lr 5e-5     # idea 10: always
 choose() { # choose <run> <agent kind> <name in results/phase2/choice>
   local csv=results/phase2/choice/$3.csv
   [[ -f $csv ]] && { echo "have $csv"; return; }
-  python3 ml/eval_checkpoints.py --run "$1" --every 25 --deals 200 --first 600201 \
+  python3 ml/eval_checkpoints.py --run "$1" --every 50 --deals 200 --first 600201 \
     --opponents hard --agent "$2" --out-name phase2_choice.csv
   cp "$1/phase2_choice.csv" "$csv"
 }
