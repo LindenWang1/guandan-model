@@ -1,0 +1,33 @@
+{
+  "deals": 2000,
+  "first_deal": 620001,
+  "candidates": {
+    "A1": {
+      "mean": -0.0622,
+      "lo": -0.1252,
+      "hi": 0.0007,
+      "gain_over_phase3": {
+        "mean": 0.1092,
+        "lo": 0.0283,
+        "hi": 0.1902
+      }
+    },
+    "A2": {
+      "mean": -0.0995,
+      "lo": -0.1602,
+      "hi": -0.0388,
+      "gain_over_phase3": {
+        "mean": 0.072,
+        "lo": -0.011,
+        "hi": 0.155
+      }
+    },
+    "Phase3": {
+      "mean": -0.1715,
+      "lo": -0.2346,
+      "hi": -0.1084,
+      "gain_over_phase3": null
+    }
+  },
+  "kept": "A1"
+}
