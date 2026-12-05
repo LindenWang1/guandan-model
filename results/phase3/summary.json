@@ -120,5 +120,151 @@
       "lo": -0.317,
       "hi": -0.1255
     }
-  ]
+  ],
+  "confirm": [
+    {
+      "A": "Self-play-3",
+      "B": "Hard",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.504,
+      "win_lo": 0.4769,
+      "win_hi": 0.5311,
+      "net": -0.015,
+      "net_lo": -0.1369,
+      "net_hi": 0.1069,
+      "seconds": 7.776
+    },
+    {
+      "A": "Self-play-3",
+      "B": "Medium",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.701,
+      "win_lo": 0.6749,
+      "win_hi": 0.7271,
+      "net": 1.105,
+      "net_lo": 0.9839,
+      "net_hi": 1.2261,
+      "seconds": 7.736
+    },
+    {
+      "A": "Self-play-3",
+      "B": "Expert",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.213,
+      "win_lo": 0.1895,
+      "win_hi": 0.2365,
+      "net": -1.532,
+      "net_lo": -1.6452,
+      "net_hi": -1.4188,
+      "seconds": 20.678
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Hard",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.48,
+      "win_lo": 0.4511,
+      "win_hi": 0.5089,
+      "net": -0.167,
+      "net_lo": -0.2914,
+      "net_hi": -0.0426,
+      "seconds": 7.569
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Medium",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.696,
+      "win_lo": 0.6694,
+      "win_hi": 0.7226,
+      "net": 0.996,
+      "net_lo": 0.8739,
+      "net_hi": 1.1181,
+      "seconds": 7.682
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Expert",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.194,
+      "win_lo": 0.1707,
+      "win_hi": 0.2173,
+      "net": -1.652,
+      "net_lo": -1.7586,
+      "net_hi": -1.5454,
+      "seconds": 19.902
+    },
+    {
+      "A": "Self-play",
+      "B": "Hard",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.319,
+      "win_lo": 0.2916,
+      "win_hi": 0.3464,
+      "net": -0.961,
+      "net_lo": -1.0781,
+      "net_hi": -0.8439,
+      "seconds": 7.586
+    },
+    {
+      "A": "Search",
+      "B": "Self-play-3",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.813,
+      "win_lo": 0.7896,
+      "win_hi": 0.8364,
+      "net": 1.782,
+      "net_lo": 1.6715,
+      "net_hi": 1.8925,
+      "seconds": 692.564
+    }
+  ],
+  "paired_gains": {
+    "phase3_over_phase2_vs_Hard": {
+      "deals": 500,
+      "gain": 0.152,
+      "lo": -0.006,
+      "hi": 0.31
+    },
+    "phase3_over_phase2_vs_Medium": {
+      "deals": 500,
+      "gain": 0.109,
+      "lo": -0.053,
+      "hi": 0.271
+    },
+    "phase3_over_phase2_vs_Expert": {
+      "deals": 500,
+      "gain": 0.12,
+      "lo": -0.02,
+      "hi": 0.26
+    },
+    "phase3_over_phase1_vs_Hard": {
+      "deals": 500,
+      "gain": 0.946,
+      "lo": 0.78,
+      "hi": 1.112
+    },
+    "phase2_over_phase1_vs_Hard": {
+      "deals": 500,
+      "gain": 0.794,
+      "lo": 0.63,
+      "hi": 0.958
+    }
+  }
 }
