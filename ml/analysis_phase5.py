@@ -4,8 +4,8 @@
     python ml/analysis_phase5.py merge --out .           # join the play-style parts
     python ml/analysis_phase5.py report --out .          # tables, summary and figures
 
-`collect` gathers the per-deal checkpoint scores of v5a and v5b (from
-ml/eval_checkpoints.py) into results/phase5/seed_deals.csv. `merge` joins the
+`collect` gathers the per-deal checkpoint scores of the new-seed runs v5a to
+v5d (from ml/eval_checkpoints.py) into results/phase5/seed_deals.csv. `merge` joins the
 play-style counts that agents/behavior.mjs wrote in parts
 (results/phase5/behavior_part*.json) into results/phase5/behavior.json. `report` reads
 those, the seed-0 runs v3a and v3b (results/phase3/checkpoint_deals.csv), the
@@ -38,8 +38,9 @@ from analysis_eval import interval  # noqa: E402
 from plot_style import BLUE, GREY, ORANGE, style  # noqa: E402
 
 RES = Path("results") / "phase5"
-# run: (learning rate, seed)
-SEED_RUNS = {"v3a": (5e-5, 0), "v3b": (3e-4, 0), "v5a": (5e-5, 1), "v5b": (3e-4, 1)}
+# seed: (run at 5e-5, run at 3e-4); seed 0 is Phase 3's pair
+SEED_PAIRS = {0: ("v3a", "v3b"), 1: ("v5a", "v5b"), 2: ("v5c", "v5d")}
+LR_SMALL, LR_LARGE = 5e-5, 3e-4
 FIRST_ITER, LAST_ITER, STEP = 50, 400, 50
 
 T1 = "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12"
@@ -85,10 +86,10 @@ def fmt_pp(e: dict) -> str:
     return f"{100 * e['mean']:+.1f} ({100 * e['lo']:+.1f} to {100 * e['hi']:+.1f}) points"
 
 
-# ---- the second seed ---------------------------------------------------------
+# ---- more training seeds ----------------------------------------------------
 def collect(runs: Path, root: Path) -> None:
     rows = []
-    for run in ["v5a", "v5b"]:
+    for run in [r for s, pair in SEED_PAIRS.items() if s > 0 for r in pair]:
         for f in sorted((runs / f"selfplay-{run}" / "eval_tmp_phase2_choice").glob("*_hard.json")):
             it = int(re.match(r"(\d+)_hard", f.stem).group(1))
             rows += [{"run": run, "iteration": it, "deal": r["deal"], "score": r["score"]}
@@ -107,56 +108,59 @@ def seed_data(root: Path) -> pd.DataFrame:
 
 def seed(root: Path) -> tuple[dict, pd.DataFrame]:
     df = seed_data(root)
-    last = min(LAST_ITER, *(df[df.run == r].iteration.max() for r in SEED_RUNS))
+    present = set(df.run)
+    seeds = [s for s, pair in SEED_PAIRS.items() if set(pair) <= present]
+    runs = [r for s in seeds for r in SEED_PAIRS[s]]
+    last = min(LAST_ITER, *(df[df.run == r].iteration.max() for r in runs))
     its = list(range(FIRST_ITER, last - last % STEP + 1, STEP))
     per = {}
-    for run in SEED_RUNS:
+    for run in runs:
         g = df[(df.run == run) & df.iteration.isin(its)]
         assert set(g.iteration) == set(its), (run, sorted(set(g.iteration)))
         per[run] = g.groupby("deal").score.mean()
-    a0, b0, a1, b1 = per["v3a"], per["v3b"], per["v5a"], per["v5b"]
-    out = {"iterations": its, "deals": int(len(a0)),
-           "runs": {r: {"learning_rate": lr, "seed": s, **summ(per[r])}
-                    for r, (lr, s) in SEED_RUNS.items()},
-           "learning_rate_effect_seed_0": summ(a0 - b0),
-           "learning_rate_effect_seed_1": summ(a1 - b1),
-           "learning_rate_effect_both_seeds": summ((a0 + a1) / 2 - (b0 + b1) / 2),
-           "seed_change_at_5e-5": summ(a1 - a0),
-           "seed_change_at_3e-4": summ(b1 - b0),
-           "seed_change_in_effect": summ((a1 - b1) - (a0 - b0)),
-           "replicates": bool(summ(a1 - b1)["lo"] > 0)}
-    return out, df
+    small = sum(per[SEED_PAIRS[s][0]] for s in seeds) / len(seeds)
+    large = sum(per[SEED_PAIRS[s][1]] for s in seeds) / len(seeds)
+    by_seed = {s: summ(per[SEED_PAIRS[s][0]] - per[SEED_PAIRS[s][1]]) for s in seeds}
+    means = np.array([e["mean"] for e in by_seed.values()])
+    out = {"iterations": its, "deals": int(len(small)), "seeds": seeds,
+           "runs": {r: {"learning_rate": LR_SMALL if r == SEED_PAIRS[s][0] else LR_LARGE, "seed": s,
+                        **summ(per[r])} for s in seeds for r in SEED_PAIRS[s]},
+           "learning_rate_effect_by_seed": by_seed,
+           "learning_rate_effect_all_seeds": summ(small - large),
+           "effect_sd_across_seeds": round(float(means.std(ddof=1)), 4) if len(seeds) > 1 else None,
+           "replicates": {s: bool(by_seed[s]["lo"] > 0) for s in seeds if s > 0}}
+    return out, df[df.run.isin(runs)]
 
 
 def seed_figure(st: dict, df: pd.DataFrame, figs: Path) -> None:
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.5, 4.6), gridspec_kw={"width_ratios": [1.6, 1]})
-    colors = {5e-5: ORANGE, 3e-4: BLUE}
-    for run, (lr, s) in SEED_RUNS.items():
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(10.5, 5.4), gridspec_kw={"width_ratios": [1.6, 1]})
+    colors = {LR_SMALL: ORANGE, LR_LARGE: BLUE}
+    dashes = {0: "-", 1: "--", 2: ":"}
+    for run, r in st["runs"].items():
         g = df[df.run == run].groupby("iteration").score.mean()
-        g = g[g.index <= 600]
-        ax.plot(g.index, g.values, marker="o", ms=3, color=colors[lr], ls="-" if s == 0 else "--",
-                label=f"learning rate {lr:.0e}, seed {s}".replace("e-0", "e-"))
+        lr = f"{r['learning_rate']:.0e}".replace("e-0", "e-")
+        ax.plot(g.index, g.values, marker="o", ms=3, color=colors[r["learning_rate"]],
+                ls=dashes[r["seed"]], label=f"learning rate {lr}, seed {r['seed']}")
     its = st["iterations"]
     ax.axvspan(its[0], its[-1], color=GREY, alpha=0.08, label="iterations averaged")
     ax.axhline(0, color=GREY, lw=1, ls=":")
     ax.set_xlabel("iterations of further training from the Phase 1 network (self-play only)")
     ax.set_ylabel("net levels per hand vs Hard")
     ax.set_title("Each run's checkpoints on the 200 choice deals")
-    ax.legend(frameon=False, fontsize=8, loc="lower left")
-    keys = [("learning_rate_effect_seed_0", "seed 0\n(Phase 3)"),
-            ("learning_rate_effect_seed_1", "seed 1\n(Phase 5)"),
-            ("learning_rate_effect_both_seeds", "both\nseeds")]
-    for i, (k, label) in enumerate(keys):
-        e = st[k]
+    ax.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
+    keys = [(st["learning_rate_effect_by_seed"][s], f"seed {s}" + ("\n(Phase 3)" if s == 0 else ""))
+            for s in st["seeds"]]
+    keys.append((st["learning_rate_effect_all_seeds"], "all\nseeds"))
+    for i, (e, _) in enumerate(keys):
         bx.errorbar(i, e["mean"], yerr=[[e["mean"] - e["lo"]], [e["hi"] - e["mean"]]], fmt="o",
-                    color="black" if i == 2 else ORANGE, capsize=4)
+                    color="black" if i == len(keys) - 1 else ORANGE, capsize=4)
     bx.axhline(0, color=GREY, lw=1, ls=":")
     bx.set_xticks(range(len(keys)), [k[1] for k in keys])
     bx.set_xlim(-0.6, len(keys) - 0.4)
-    bx.set_ylim(bottom=min(0, *(st[k]["lo"] for k, _ in keys)) - 0.1)
+    bx.set_ylim(bottom=min(0, *(e["lo"] for e, _ in keys)) - 0.1)
     bx.set_ylabel("5e-5 minus 3e-4, levels per hand (95% CI)")
     bx.set_title(f"Learning-rate effect, iterations {its[0]}–{its[-1]}")
-    fig.suptitle("Does the learning-rate effect hold for a second seed?", fontweight="bold")
+    fig.suptitle("Does the learning-rate effect hold for other training seeds?", fontweight="bold")
     fig.tight_layout()
     fig.savefig(figs / "p5_seed.png", dpi=150)
     plt.close(fig)
@@ -274,19 +278,18 @@ def report(root: Path) -> None:
         summary["seed"] = st
         seed_figure(st, df, figs)
         its = st["iterations"]
-        lines += [f"A second seed: each deal's score averaged over iterations {its[0]} to {its[-1]} "
+        lines += [f"Training seeds: each deal's score averaged over iterations {its[0]} to {its[-1]} "
                   "on deals 600201 to 600400 against Hard, always-pass rule.", "",
-                  "| Learning rate | Seed 0 (Phase 3) | Seed 1 (Phase 5) |", "| --- | --- | --- |"]
-        for a, b in [("v3a", "v5a"), ("v3b", "v5b")]:
-            r0, r1 = st["runs"][a], st["runs"][b]
-            lines.append(f"| {r0['learning_rate']:.0e} | {fmt(r0)}, {a} | {fmt(r1)}, {b} |")
-        lines += ["", "| Paired difference | Levels/hand (95% CI) |", "| --- | --- |",
-                  f"| 5e-05 minus 3e-04, seed 0 | {fmt(st['learning_rate_effect_seed_0'])} |",
-                  f"| 5e-05 minus 3e-04, seed 1 | {fmt(st['learning_rate_effect_seed_1'])} |",
-                  f"| 5e-05 minus 3e-04, both seeds | {fmt(st['learning_rate_effect_both_seeds'])} |",
-                  f"| Seed 1 minus seed 0, at 5e-05 | {fmt(st['seed_change_at_5e-5'])} |",
-                  f"| Seed 1 minus seed 0, at 3e-04 | {fmt(st['seed_change_at_3e-4'])} |",
-                  f"| Change in the effect, seed 1 minus seed 0 | {fmt(st['seed_change_in_effect'])} |"]
+                  "| Seed | Learning rate 5e-05 | Learning rate 3e-04 | 5e-05 minus 3e-04, paired |",
+                  "| --- | --- | --- | --- |"]
+        for s in st["seeds"]:
+            a, b = SEED_PAIRS[s]
+            lines.append(f"| {s}{' (Phase 3)' if s == 0 else ''} | {fmt(st['runs'][a])}, {a} "
+                         f"| {fmt(st['runs'][b])}, {b} | {fmt(st['learning_rate_effect_by_seed'][s])} |")
+        lines.append(f"| All {len(st['seeds'])} | – | – | {fmt(st['learning_rate_effect_all_seeds'])} |")
+        if st["effect_sd_across_seeds"] is not None:
+            lines += ["", f"Standard deviation of the effect across seeds: "
+                      f"{st['effect_sd_across_seeds']:.2f} levels per hand."]
 
     se = search(root)
     if se:

@@ -1,4 +1,4 @@
-# Phase 5: A Second Seed, Network-Guided Search and Play Style
+# Phase 5: More Seeds, Network-Guided Search and Play Style
 
 Written before any Phase 5 training or game. Phases 1 to 4
 ([PREREGISTRATION.md](PREREGISTRATION.md), [PHASE2.md](PHASE2.md),
@@ -9,8 +9,9 @@ planned, and their results stay as reported. Phase 5 is exploratory.
 
 - **One seed.** Phase 3's main finding, that continuing to train the Phase 1
   network at learning rate 5×10⁻⁵ instead of 3×10⁻⁴ is worth 0.93 levels per
-  hand against Hard, rests on one training run at each learning rate. Its
-  interval covers the noise of the 200 scoring deals, not the luck of training.
+  hand against Hard (0.90 in the self-play-only runs v3a and v3b, which this
+  phase repeats), rests on one training run per setting. Its interval covers
+  the noise of the 200 scoring deals, not the luck of training.
 - **Two agents studied apart.** The search agent and the learned network have
   only played each other. Search beat the Phase 3 version by 1.78 levels per
   hand, but the network may still know something search can use.
@@ -20,38 +21,38 @@ planned, and their results stay as reported. Phase 5 is exploratory.
 
 ## Questions
 
-1. **Seed.** Does the learning-rate effect hold for a second training seed?
+1. **Seeds.** Does the learning-rate effect hold for other training seeds?
 2. **Network-guided search.** Does search get stronger when the network
    proposes candidate moves, or when the network finishes the simulated
    hands?
 3. **Play style.** How does continued training change the way the network
    plays, measured on the same positions?
 
-## 1. A Second Seed
+## 1. Two More Seeds
 
-Two new runs, v5a (learning rate 5×10⁻⁵) and v5b (3×10⁻⁴), repeat v3a and
-v3b exactly except for the seed (1 instead of 0): three hours from
-`models/selfplay.json`, self-play only, always passing to a winning partner
-in training, two actor processes. The seed sets the training deals, the
-exploration moves and the order in which the learner samples its buffer.
-Until now the training deals did not depend on the seed; from Phase 5 on,
-seed s plays training deals from 10,000,000 + s × 100,000,000, so seed 0
-reproduces every earlier run exactly. The two runs train side by side with
-nothing else running. A run's speed depends on the machine's load, so runs
-are compared at the same iterations, not the same time.
+Four new runs repeat v3a (learning rate 5×10⁻⁵) and v3b (3×10⁻⁴) exactly
+except for the seed: v5a and v5b with seed 1, v5c and v5d with seed 2. Each
+trains for three hours from `models/selfplay.json`, self-play only, always
+passing to a winning partner in training, with two actor processes. The seed
+sets the training deals, the exploration moves and the order in which the
+learner samples its buffer. Until now the training deals did not depend on
+the seed; from Phase 5 on, seed s plays training deals from 10,000,000 + s ×
+100,000,000, so seed 0 reproduces every earlier run exactly. The two runs of
+a seed train side by side with nothing else running; seed 2 trains after
+everything else in this plan. A run's speed depends on the machine's load,
+so runs are compared at the same iterations, not the same time.
 
 They are scored exactly as v3a and v3b were: every 50th checkpoint and the
 last, deals 600201–600400, against Hard, always-pass rule. Each run's score
 on a deal is its mean over iterations 50 to 400.
 
-**Test.** v5a minus v5b, paired by deal, with a 95% Student-t interval over
-the 200 deals. The Phase 3 finding replicates if the interval lies above 0.
-Also reported, with the same method:
-
-- the learning-rate effect averaged over both seeds (v3a and v5a against v3b
-  and v5b);
-- how much each learning rate's result moves between seeds (v5a minus v3a,
-  v5b minus v3b).
+**Test.** For each new seed, the run at 5×10⁻⁵ minus the run at 3×10⁻⁴,
+paired by deal, with a 95% Student-t interval over the 200 deals. The Phase
+3 finding replicates for a seed if its interval lies above 0. Also reported,
+with the same method: the learning-rate effect averaged over all three seeds
+(the mean of the three runs at each learning rate, paired by deal), and how
+much the effect varies between seeds (its standard deviation across the
+three seeds).
 
 ## 2. Network-Guided Search
 
@@ -109,10 +110,10 @@ descriptive and tests nothing.
 
 | Use | Deals |
 | --- | --- |
-| Second-seed runs, scored as in Phases 3 and 4 | 600201–600400 |
+| New-seed runs, scored as in Phases 3 and 4 | 600201–600400 |
 | Network-guided search against Expert | 60001–61000 |
 | Play style, Expert's positions | 200001–200300 |
-| Training, seed 1 | from 110,000,000 |
+| Training, seeds 1 and 2 | from 110,000,000 and 210,000,000 |
 
 60001–61000 and 110,000,000 onward have not been used before. 600201–600400
 were used for the same purpose in Phases 2 to 4. 200001–200200 were the
