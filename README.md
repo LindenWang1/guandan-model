@@ -56,6 +56,19 @@ fresh deals:
 - **Search holds up:** +0.38 against Expert (+0.30 to +0.45). Searching from
   18 cards instead of 12 was not shown to help over 400 tuning deals.
 
+**Phase 3: what made retraining work?** A two-by-two follow-up, also planned
+in advance and exploratory ([PHASE3.md](PHASE3.md)), on 500 more fresh deals:
+
+- **The smaller learning rate explains the whole gain:** worth 0.93 levels
+  per hand against Hard (+0.85 to +1.01). Training against Hard and Expert
+  for 30% of hands did not help (−0.09, −0.16 to −0.02).
+- **The best retrained version now plays Hard about evenly:** −0.01 levels
+  per hand (−0.14 to +0.11), 0.95 better than the Phase 1 network on the same
+  deals, but still −1.53 against Expert. It was chosen in two stages over 800
+  deals, and its lead over the Phase 2 version (+0.15, −0.01 to +0.31) is not
+  conclusive.
+- **Search beats it by 1.78 levels per hand** head to head.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
@@ -108,11 +121,18 @@ bash ml/run_phase2.sh
 bash ml/time_search.sh
 bash ml/run_phase2_confirm.sh
 python ml/analysis_phase2.py --results results --out .
+
+# Phase 3: the two new retraining runs, the two-by-two and the two-stage choice
+# (about 3 hours), then the confirmation on fresh deals
+bash ml/run_phase3.sh
+bash ml/run_phase3_confirm.sh
+python ml/analysis_phase3.py report --out .
 ```
 
 Training speed depends on the machine, so a new run stops at a different
 iteration; the trained networks used in the report are `models/selfplay.json`
-(Phase 1) and `models/selfplay-phase2.json` (Phase 2).
+(Phase 1), `models/selfplay-phase2.json` (Phase 2) and
+`models/selfplay-phase3.json` (Phase 3).
 
 ## License
 

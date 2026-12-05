@@ -89,3 +89,10 @@ same metric and intervals as before:
 
 None of these deals has been used for anything else except 600201–600400,
 which Phase 2 used for its choice.
+
+## Results
+
+In [REPORT.md](REPORT.md) Section 6.7, with every table in
+[`results/phase3/tables.md`](results/phase3/tables.md). Every run is
+reproduced by [`ml/run_phase3.sh`](ml/run_phase3.sh) and
+[`ml/run_phase3_confirm.sh`](ml/run_phase3_confirm.sh).

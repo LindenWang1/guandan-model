@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every Phase 3 run before the confirmation, as planned in PHASE3.md. Results
 # already present are skipped. Needs the Phase 2 runs (ml/run_phase2.sh).
-#   bash ml/run_phase3.sh            (from the repository root; about 7 hours)
+#   bash ml/run_phase3.sh            (from the repository root; about 3 hours)
 # The confirmation itself is ml/run_phase3_confirm.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
