@@ -1,0 +1,156 @@
+{
+  "duplicate_dealing": [
+    {
+      "matchup": "Beginner vs Expert",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.009404222797559285,
+      "se_duplicate": 0.034548447003892396,
+      "se_independent": 0.03475358703517973,
+      "hands_saved_factor": 1.0119107562979675
+    },
+    {
+      "matchup": "Hard vs Expert",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.17615198952874422,
+      "se_duplicate": 0.0629832022648505,
+      "se_independent": 0.06943195082810072,
+      "hands_saved_factor": 1.2152601584269074
+    },
+    {
+      "matchup": "Medium vs Expert",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": 0.014977552058924249,
+      "se_duplicate": 0.050487384086559756,
+      "se_independent": 0.05008939955667216,
+      "hands_saved_factor": 0.9842964371923706
+    },
+    {
+      "matchup": "Search vs Expert",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.6773967347349217,
+      "se_duplicate": 0.042559848230024566,
+      "se_independent": 0.07495984243565336,
+      "hands_saved_factor": 3.102109965172678
+    },
+    {
+      "matchup": "Search vs Expert",
+      "level": "random",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.7241732482200355,
+      "se_duplicate": 0.03937385682407052,
+      "se_independent": 0.07492138021428338,
+      "hands_saved_factor": 3.62072568949508
+    },
+    {
+      "matchup": "Search vs Hard",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.1722954070336467,
+      "se_duplicate": 0.057810051063876565,
+      "se_independent": 0.06355468667374735,
+      "hands_saved_factor": 1.2086163303774342
+    },
+    {
+      "matchup": "Search vs Self-play",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.08082763943719615,
+      "se_duplicate": 0.04003755751821093,
+      "se_independent": 0.04175695922410592,
+      "hands_saved_factor": 1.0877336894339023
+    },
+    {
+      "matchup": "Search vs Self-play",
+      "level": "random",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.12080342027166699,
+      "se_duplicate": 0.03956061278807921,
+      "se_independent": 0.04217504872237535,
+      "hands_saved_factor": 1.136541152936443
+    },
+    {
+      "matchup": "Self-play vs Beginner",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.13458052963099512,
+      "se_duplicate": 0.06063688368746083,
+      "se_independent": 0.06519577815694425,
+      "hands_saved_factor": 1.1560196056524958
+    },
+    {
+      "matchup": "Self-play vs Expert",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.14140923769669894,
+      "se_duplicate": 0.04307322376152522,
+      "se_independent": 0.04648609423211372,
+      "hands_saved_factor": 1.164746360452542
+    },
+    {
+      "matchup": "Self-play vs Expert",
+      "level": "random",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.1374341504287582,
+      "se_duplicate": 0.04529794484979678,
+      "se_independent": 0.04876759455087239,
+      "hands_saved_factor": 1.1590593425733573
+    },
+    {
+      "matchup": "Self-play vs Hard",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.17829909089304044,
+      "se_duplicate": 0.059932008904947986,
+      "se_independent": 0.06628140179736865,
+      "hands_saved_factor": 1.2231105124488102
+    },
+    {
+      "matchup": "Self-play vs Hard",
+      "level": "random",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.21330436740043865,
+      "se_duplicate": 0.06071920324976747,
+      "se_independent": 0.06844273817147009,
+      "hands_saved_factor": 1.270581780634376
+    },
+    {
+      "matchup": "Self-play vs Medium",
+      "level": "2",
+      "deals": 500,
+      "correlation_of_the_two_hands": -0.07524854193292725,
+      "se_duplicate": 0.06858962803622932,
+      "se_independent": 0.07130672232439694,
+      "hands_saved_factor": 1.0807968071054403
+    }
+  ],
+  "deal_model": {
+    "Logistic regression (A4)": {
+      "auc": 0.7023321295027768,
+      "auc_sd": 0.01212112313409432,
+      "accuracy": 0.6494,
+      "brier": 0.21910656108399262,
+      "log_loss": 0.6280328271884523,
+      "max_calibration_gap": 0.027537078648857682
+    },
+    "Gradient-boosted trees": {
+      "auc": 0.6904002748148074,
+      "auc_sd": 0.017338375470835467,
+      "accuracy": 0.6372,
+      "brier": 0.22259390814540608,
+      "log_loss": 0.6357258765220013,
+      "max_calibration_gap": 0.036830942349438844
+    },
+    "auc_gain_of_trees_by_fold": [
+      -0.0242,
+      -0.0084,
+      -0.0126,
+      -0.0097,
+      -0.0047
+    ],
+    "hands": 10000
+  }
+}
