@@ -38,3 +38,32 @@ test("search always examines Expert's own choice first", () => {
   const list = searchCandidates(g, g.turn, 3);
   assert.ok(list.length >= 2 && list.length <= 4);
 });
+
+test("a network can propose candidates and finish the simulated hands", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { loadNet } = await import("../agents/neural.mjs");
+  const { netTop } = await import("../agents/search.mjs");
+  const net = loadNet(
+    JSON.parse(readFileSync("models/selfplay-phase4.json", "utf8")),
+  );
+  const g = new Game({ random: seeded(8), manualTribute: true });
+  g.deal();
+  const p = g.turn,
+    top = netTop(net, g, p, 2),
+    list = searchCandidates(g, p, 3, top);
+  assert.equal(top.length, 2);
+  // Expert's pick stays first; both proposals are examined.
+  assert.deepEqual(list[0], searchCandidates(g, p, 3)[0]);
+  for (const m of top) assert.ok(list.some((x) => x?.key === m?.key));
+  for (const extra of [{ netCandidates: 2 }, { netRollout: 1 }]) {
+    const opts = { worlds: 2, candidates: 2, maxCards: 27, net, ...extra };
+    const masked = Object.assign(Object.create(Game.prototype), g, {
+      hands: g.hands.map((h, j) => (j === p ? h : Array(h.length).fill(null))),
+    });
+    const real = makeSearch(opts, seeded(5))(g, p),
+      blind = makeSearch(opts, seeded(5))(masked, p);
+    assert.equal(blind?.key, real?.key);
+    assert.ok(moves(g.hands[p], g.level).some((x) => x.key === real.key));
+  }
+  assert.throws(() => makeSearch({ netRollout: 1 }));
+});

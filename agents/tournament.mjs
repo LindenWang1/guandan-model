@@ -7,7 +7,8 @@
 //
 // Agents: easy | normal | hard | expert (the game's built-in levels),
 //         search[:worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,...]
-//           (any option of DEFAULT_SEARCH in search.mjs),
+//           (any option of DEFAULT_SEARCH in search.mjs; net=<weights.json>
+//           with netCandidates=<k> or netRollout=1 lets a network guide it),
 //         neural:<weights.json>,
 //         neural-pass:<weights.json> (the same network, but it always passes
 //           when its partner is winning the trick, like the built-in levels),
@@ -44,6 +45,12 @@ import { loadNet, neuralPolicy, isBomb } from "./neural.mjs";
 const BUILT_IN = ["easy", "normal", "hard", "expert"];
 const netCache = new Map();
 
+const network = (path) => {
+  if (!netCache.has(path))
+    netCache.set(path, loadNet(JSON.parse(readFileSync(path, "utf8"))));
+  return netCache.get(path);
+};
+
 // A fresh policy per hand, seeded by the deal, so results never depend on how
 // deals are split across workers.
 // trace: an array that a neural agent fills with its predictions (neuralPolicy).
@@ -68,6 +75,7 @@ export function makeAgent(spec, seed, trace = null) {
       const [k, v] = kv.split("=");
       opts[k] = Number.isNaN(Number(v)) ? v : Number(v);
     }
+    if (opts.net) opts.net = network(opts.net);
     return makeSearch(opts, seeded(seed ^ 0x2545f491));
   }
   if (kind.startsWith("neural")) {
@@ -87,9 +95,7 @@ export function makeAgent(spec, seed, trace = null) {
       else takeoverPlays = Number(t);
       path = p;
     } else if (kind !== "neural") throw Error(`Unknown agent: ${spec}`);
-    if (!netCache.has(path))
-      netCache.set(path, loadNet(JSON.parse(readFileSync(path, "utf8"))));
-    return neuralPolicy(netCache.get(path), {
+    return neuralPolicy(network(path), {
       takeover,
       takeoverPlays,
       takeoverNoBomb,
@@ -104,7 +110,8 @@ export const levelFor = (deal, levels) =>
     ? 2 + ((Math.imul(deal, 2654435761) >>> 0) % 13)
     : Number(levels);
 
-// With trace, each hand also lists A's predictions (a neural A only).
+// With trace, each hand also lists A's predictions (a neural A only). A
+// search A also reports its counts of decisions, searches and switches.
 export function playDeal(deal, a, b, levels = "2", trace = false) {
   const level = levelFor(deal, levels);
   const hands = [];
@@ -135,11 +142,13 @@ export function playDeal(deal, a, b, levels = "2", trace = false) {
       throw Error(`Hand did not finish: deal ${deal}`);
     const aTeam = swap ? 1 : 0,
       r = g.result;
+    const aAgent = agents[aTeam];
     hands.push({
       aWon: r.winner === aTeam,
       net: (r.winner === aTeam ? 1 : -1) * r.delta,
       partnerPlace: r.partnerPlace,
       ...(trace ? { predictions } : {}),
+      ...(aAgent.stats ? { searchStats: { ...aAgent.stats } } : {}),
     });
   }
   return {
