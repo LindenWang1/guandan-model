@@ -10,8 +10,11 @@
 //   beatPartner  share of positions where the partner is winning the trick
 //                and the agent plays over it instead of passing
 //   pass         share of following positions where the agent passes
+//   bombFollow   share of following positions where the agent plays a bomb
 //   bombLead     share of leads that are bombs
-// Writes JSON to --out (default: stdout only).
+// Writes JSON to --out (default: stdout only). With --by-deal 1 it also lists
+// every deal's counts, for intervals that resample deals
+// (ml/analysis_phase5.py).
 
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -31,23 +34,27 @@ const keyOf = (m) =>
     : "pass";
 const isBomb = (m) => !!m && /bomb|Straight flush/i.test(m.type ?? m.key ?? "");
 
-export function behavior(specs, { deals = 100, first = 200001 } = {}) {
-  const tally = Object.fromEntries(
-    specs.map((s) => [
-      s,
-      {
-        n: 0,
-        agree: 0,
-        partnerTrick: 0,
-        beatPartner: 0,
-        follow: 0,
-        pass: 0,
-        lead: 0,
-        bombLead: 0,
-      },
-    ]),
-  );
+const COUNTS = [
+  "n",
+  "agree",
+  "partnerTrick",
+  "beatPartner",
+  "follow",
+  "pass",
+  "bombFollow",
+  "lead",
+  "bombLead",
+];
+const zeros = () => Object.fromEntries(COUNTS.map((k) => [k, 0]));
+
+export function behavior(
+  specs,
+  { deals = 100, first = 200001, byDeal = false } = {},
+) {
+  const tally = Object.fromEntries(specs.map((s) => [s, zeros()]));
+  const perDeal = [];
   for (let deal = first; deal < first + deals; deal++) {
+    const counts = Object.fromEntries(specs.map((s) => [s, zeros()]));
     const agents = Object.fromEntries(
       specs.map((s) => [s, makeAgent(s, deal)]),
     );
@@ -67,7 +74,7 @@ export function behavior(specs, { deals = 100, first = 200001 } = {}) {
               typeof ai === "function"
                 ? ai(g, p)
                 : chooseAI(g, p, ai, aiRandom),
-            t = tally[s];
+            t = counts[s];
           t.n++;
           if (keyOf(m) === keyOf(expert)) t.agree++;
           if (partnerWinning) {
@@ -77,6 +84,7 @@ export function behavior(specs, { deals = 100, first = 200001 } = {}) {
           if (g.trick) {
             t.follow++;
             if (!m) t.pass++;
+            if (isBomb(m)) t.bombFollow++;
           } else {
             t.lead++;
             if (isBomb(m)) t.bombLead++;
@@ -91,8 +99,11 @@ export function behavior(specs, { deals = 100, first = 200001 } = {}) {
         );
       else g.pass(p);
     }
+    for (const s of specs)
+      for (const k of COUNTS) tally[s][k] += counts[s][k];
+    if (byDeal) perDeal.push({ deal, counts });
   }
-  return Object.fromEntries(
+  const summary = Object.fromEntries(
     Object.entries(tally).map(([s, t]) => [
       s,
       {
@@ -100,10 +111,12 @@ export function behavior(specs, { deals = 100, first = 200001 } = {}) {
         agree: t.agree / t.n,
         beatPartner: t.beatPartner / t.partnerTrick,
         pass: t.pass / t.follow,
+        bombFollow: t.bombFollow / t.follow,
         bombLead: t.bombLead / t.lead,
       },
     ]),
   );
+  return byDeal ? { summary, deals: perDeal } : summary;
 }
 
 if (
@@ -119,6 +132,7 @@ if (
   const res = behavior(specs, {
     deals: Number(opt.deals ?? 100),
     first: Number(opt.first ?? 200001),
+    byDeal: opt["by-deal"] === "1",
   });
   console.log(JSON.stringify(res, null, 2));
   if (opt.out) writeFileSync(opt.out, JSON.stringify(res, null, 2) + "\n");
