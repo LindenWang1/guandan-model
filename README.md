@@ -93,6 +93,7 @@ The full write-up, with every setting tried and every figure, is in
 | `game/` | Pinned, hash-checked copy of the web game's rules engine and built-in AI (v3.5.1) |
 | `agents/` | The search agent, the self-play agent, the tournament and the data generators (Node) |
 | `ml/` | Training, analysis and figure scripts (Python) |
+| `models/` | The trained networks, with a model card ([models/README.md](models/README.md)) |
 | `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results |
 | `data/` | Game-log dataset: 10,000 Expert-vs-Expert hands and every play |
 | `results/`, `figures/` | Every number and figure in the report |
