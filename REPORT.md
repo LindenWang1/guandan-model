@@ -13,9 +13,11 @@ committed before the final games:
   Hard** (−1.01, −1.13 to −0.90). It plays over a partner who is already
   winning the trick in 72% of such positions; none of the game's AIs does.
 - **Phase 2 (exploratory) found when taking over pays:** almost only when it
-  ends your hand. Retraining the network with a near-finish rule at a smaller
-  learning rate gained 0.60 levels per hand against Hard (+0.43 to +0.77) on
-  fresh deals, but it still loses to Hard (−0.19, −0.32 to −0.07).
+  ends your hand. Trained further at a smaller learning rate and kept from
+  taking over except near the finish, the network gained 0.60 levels per
+  hand against Hard (+0.43 to +0.77) on fresh deals, but still loses to Hard
+  (−0.19, −0.32 to −0.07). Always letting the partner keep the trick did as
+  well as that exception.
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
@@ -443,14 +445,17 @@ to 600400) against Hard with the rule it was trained with
 - With the learning rate cut to 5×10⁻⁵ (idea 9, added to the plan before it
   ran), the near-finish run improved at once: every later checkpoint scored
   between −0.51 and −0.08, against −0.85 at the start.
-- A likely reason, not tested: cooperative games change which moves win
-  tricks, so the targets shift, and large steps overwrite what the network
-  learned before it can adjust. The run without a take-over rule was not
-  repeated at the smaller learning rate, so how much of the gain comes from
-  the rule and how much from gentler training is not known.
+- A control run (idea 10, added after the confirmation and explanatory
+  only) repeated the always-pass run at the smaller learning rate. It
+  improved just as much: from −0.92 to between −0.38 and −0.16. At the ten
+  iterations both runs reached, the two averaged −0.26 and −0.25 levels per
+  hand on the same deals ([`results/phase2/choice_summary.json`](results/phase2/choice_summary.json)).
+  So once the network stops playing over its partner, the gain comes from
+  the gentler continued training, with 30% of hands against Hard and Expert;
+  whether it may take over near the finish makes no difference.
 
-The pre-registered choice kept the best of these 32 versions against Hard:
-iteration 100 of the gentle run, −0.08 levels per hand on the choice deals
+The pre-registered choice kept the best of the 32 versions it scored (the
+control did not join it): iteration 100 of the gentle near-finish run, −0.08 levels per hand on the choice deals
 (−0.28 to +0.11), saved as [`models/selfplay-phase2.json`](models/). It still
 takes over from a winning partner in 30% of positions where it could, but
 only with plays that leave it three plays or fewer from the finish
@@ -549,10 +554,11 @@ exploratory; they do not replace the pre-registered tests in Section 6.4.
   version looks better on those deals than it is (−0.08 there, −0.19 on fresh
   deals). The evaluations on fresh deals measure the chosen versions without
   that selection bias.
-- **Phase 2 cannot say why retraining helped.** Only the near-finish run was
-  repeated at the smaller learning rate, so the gain cannot be split between
-  the take-over rule and gentler training, and Phase 2 as a whole was
-  designed after seeing the Phase 1 results.
+- **Phase 2 cannot fully say why retraining helped.** The control shows
+  the take-over rule did not matter, but the gentle runs changed two things
+  from Phase 1 training at once, the smaller learning rate and the 30% of
+  hands against Hard and Expert, and no run separates those. Phase 2 as a
+  whole was designed after seeing the Phase 1 results.
 - **The deal analysis describes Expert's play.** The game logs are Expert
   playing itself, so A1 to A4 describe how Expert plays, and the deal's share
   of the outcome could differ between stronger or weaker players.

@@ -1,0 +1,51 @@
+{
+  "v2b_always-pass": {
+    "in_choice": true,
+    "start": -0.915,
+    "later_mean": -1.219,
+    "later_min": -1.392,
+    "later_max": -0.972,
+    "best_iteration": 200
+  },
+  "v2c_finish-3": {
+    "in_choice": true,
+    "start": -0.848,
+    "later_mean": -1.223,
+    "later_min": -1.365,
+    "later_max": -1.102,
+    "best_iteration": 300
+  },
+  "v2d_finish-3_gentle": {
+    "in_choice": true,
+    "start": -0.848,
+    "later_mean": -0.246,
+    "later_min": -0.512,
+    "later_max": -0.082,
+    "best_iteration": 100
+  },
+  "v2e_always-pass_gentle": {
+    "in_choice": false,
+    "start": -0.915,
+    "later_mean": -0.257,
+    "later_min": -0.382,
+    "later_max": -0.158,
+    "best_iteration": 100
+  },
+  "gentle_rule_vs_always_pass": {
+    "iterations": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      500
+    ],
+    "near_finish_mean": -0.259,
+    "always_pass_mean": -0.251,
+    "difference": -0.009
+  }
+}

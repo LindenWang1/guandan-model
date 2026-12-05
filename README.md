@@ -47,10 +47,11 @@ fresh deals:
 - **Taking over pays almost only when it ends your hand.** Played out with
   Expert in 1,720 positions, taking over from a winning partner costs 0.37
   levels per hand on average, but going out at once without a bomb gains 0.43.
-- **The self-play network, retrained with a near-finish rule at a smaller
-  learning rate, gains 0.60 levels per hand against Hard** (+0.43 to +0.77,
-  paired by deal), but still loses to Hard (−0.19, −0.32 to −0.07). At the
-  original learning rate, retraining only made it worse.
+- **The self-play network, kept from playing over its partner and trained
+  further at a smaller learning rate, gains 0.60 levels per hand against
+  Hard** (+0.43 to +0.77, paired by deal), but still loses to Hard (−0.19,
+  −0.32 to −0.07). At the original learning rate, more training only made it
+  worse, and allowing take-overs near the finish made no difference.
 - **Search holds up:** +0.38 against Expert (+0.30 to +0.45). Searching from
   18 cards instead of 12 was not shown to help over 400 tuning deals.
 
