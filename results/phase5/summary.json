@@ -1,0 +1,431 @@
+{
+  "seed": {
+    "iterations": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "deals": 200,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "runs": {
+      "v3a": {
+        "learning_rate": 5e-05,
+        "seed": 0,
+        "mean": -0.1837,
+        "lo": -0.2819,
+        "hi": -0.0856
+      },
+      "v3b": {
+        "learning_rate": 0.0003,
+        "seed": 0,
+        "mean": -1.0791,
+        "lo": -1.1626,
+        "hi": -0.9955
+      },
+      "v5a": {
+        "learning_rate": 5e-05,
+        "seed": 1,
+        "mean": -0.1894,
+        "lo": -0.2841,
+        "hi": -0.0947
+      },
+      "v5b": {
+        "learning_rate": 0.0003,
+        "seed": 1,
+        "mean": -1.0684,
+        "lo": -1.1573,
+        "hi": -0.9796
+      },
+      "v5c": {
+        "learning_rate": 5e-05,
+        "seed": 2,
+        "mean": -0.1928,
+        "lo": -0.2889,
+        "hi": -0.0967
+      },
+      "v5d": {
+        "learning_rate": 0.0003,
+        "seed": 2,
+        "mean": -1.1066,
+        "lo": -1.1912,
+        "hi": -1.0219
+      }
+    },
+    "learning_rate_effect_by_seed": {
+      "0": {
+        "mean": 0.8953,
+        "lo": 0.795,
+        "hi": 0.9956
+      },
+      "1": {
+        "mean": 0.8791,
+        "lo": 0.7782,
+        "hi": 0.9799
+      },
+      "2": {
+        "mean": 0.9137,
+        "lo": 0.8147,
+        "hi": 1.0128
+      }
+    },
+    "learning_rate_effect_all_seeds": {
+      "mean": 0.896,
+      "lo": 0.8337,
+      "hi": 0.9583
+    },
+    "effect_sd_across_seeds": 0.0173,
+    "replicates": {
+      "1": true,
+      "2": true
+    }
+  },
+  "search": {
+    "t1": {
+      "agent": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "deals": 1000,
+      "hands": 2000,
+      "first_deal": 60001,
+      "win_rate": 0.55,
+      "win_rate_ci": [
+        0.5371,
+        0.5629
+      ],
+      "net_vs_expert": {
+        "mean": 0.3555,
+        "lo": 0.2987,
+        "hi": 0.4123
+      },
+      "seconds_per_hand": 5.05,
+      "decisions": 72511,
+      "searched": 19822,
+      "switched": 1506,
+      "switched_to_network": 0
+    },
+    "S1": {
+      "agent": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,net=models/selfplay-phase4.json,netCandidates=2",
+      "deals": 1000,
+      "hands": 2000,
+      "first_deal": 60001,
+      "win_rate": 0.549,
+      "win_rate_ci": [
+        0.536,
+        0.562
+      ],
+      "net_vs_expert": {
+        "mean": 0.352,
+        "lo": 0.2954,
+        "hi": 0.4086
+      },
+      "seconds_per_hand": 5.1,
+      "decisions": 72491,
+      "searched": 19802,
+      "switched": 1534,
+      "switched_to_network": 58,
+      "gain_over_t1": {
+        "mean": -0.0035,
+        "lo": -0.0179,
+        "hi": 0.0109
+      }
+    },
+    "S2": {
+      "agent": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,net=models/selfplay-phase4.json,netRollout=1",
+      "deals": 1000,
+      "hands": 2000,
+      "first_deal": 60001,
+      "win_rate": 0.5285,
+      "win_rate_ci": [
+        0.5159,
+        0.5411
+      ],
+      "net_vs_expert": {
+        "mean": 0.2535,
+        "lo": 0.1982,
+        "hi": 0.3088
+      },
+      "seconds_per_hand": 4.4,
+      "decisions": 72787,
+      "searched": 19848,
+      "switched": 1787,
+      "switched_to_network": 0,
+      "gain_over_t1": {
+        "mean": -0.102,
+        "lo": -0.1688,
+        "hi": -0.0352
+      }
+    }
+  },
+  "play_style": {
+    "deals": 300,
+    "first_deal": 200001,
+    "agents": {
+      "expert": {
+        "label": "Expert",
+        "positions": 15271,
+        "agree": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "beatPartner": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "pass": {
+          "mean": 0.5807,
+          "lo": 0.5694,
+          "hi": 0.5919
+        },
+        "bombFollow": {
+          "mean": 0.0585,
+          "lo": 0.0554,
+          "hi": 0.0618
+        },
+        "bombLead": {
+          "mean": 0.0011,
+          "lo": 0.0003,
+          "hi": 0.0022
+        }
+      },
+      "hard": {
+        "label": "Hard",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.4824,
+          "lo": 0.4744,
+          "hi": 0.4911
+        },
+        "beatPartner": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "pass": {
+          "mean": 0.2373,
+          "lo": 0.2325,
+          "hi": 0.2422
+        },
+        "bombFollow": {
+          "mean": 0.2853,
+          "lo": 0.2753,
+          "hi": 0.2956
+        },
+        "bombLead": {
+          "mean": 0.0027,
+          "lo": 0.0011,
+          "hi": 0.0047
+        }
+      },
+      "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12": {
+        "label": "Search (t1)",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.9637,
+          "lo": 0.9597,
+          "hi": 0.9675
+        },
+        "beatPartner": {
+          "mean": 0.0243,
+          "lo": 0.0185,
+          "hi": 0.0309
+        },
+        "pass": {
+          "mean": 0.5756,
+          "lo": 0.5644,
+          "hi": 0.5864
+        },
+        "bombFollow": {
+          "mean": 0.0624,
+          "lo": 0.0589,
+          "hi": 0.0662
+        },
+        "bombLead": {
+          "mean": 0.0079,
+          "lo": 0.0046,
+          "hi": 0.0116
+        }
+      },
+      "neural:models/selfplay.json": {
+        "label": "Phase 1 network, as trained",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.3037,
+          "lo": 0.2945,
+          "hi": 0.3128
+        },
+        "beatPartner": {
+          "mean": 0.7142,
+          "lo": 0.6951,
+          "hi": 0.7324
+        },
+        "pass": {
+          "mean": 0.2135,
+          "lo": 0.2042,
+          "hi": 0.2234
+        },
+        "bombFollow": {
+          "mean": 0.432,
+          "lo": 0.4159,
+          "hi": 0.4475
+        },
+        "bombLead": {
+          "mean": 0.0393,
+          "lo": 0.0313,
+          "hi": 0.048
+        }
+      },
+      "neural-pass:models/selfplay.json": {
+        "label": "Phase 1 network, always pass",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.4325,
+          "lo": 0.4244,
+          "hi": 0.4405
+        },
+        "beatPartner": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "pass": {
+          "mean": 0.383,
+          "lo": 0.374,
+          "hi": 0.3917
+        },
+        "bombFollow": {
+          "mean": 0.3282,
+          "lo": 0.3153,
+          "hi": 0.3403
+        },
+        "bombLead": {
+          "mean": 0.0393,
+          "lo": 0.0313,
+          "hi": 0.048
+        }
+      },
+      "neural-finish:3:models/selfplay-phase2.json": {
+        "label": "Phase 2 version (near-finish rule)",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.3691,
+          "lo": 0.3603,
+          "hi": 0.3787
+        },
+        "beatPartner": {
+          "mean": 0.2988,
+          "lo": 0.277,
+          "hi": 0.3197
+        },
+        "pass": {
+          "mean": 0.2665,
+          "lo": 0.2572,
+          "hi": 0.2757
+        },
+        "bombFollow": {
+          "mean": 0.4117,
+          "lo": 0.3964,
+          "hi": 0.4263
+        },
+        "bombLead": {
+          "mean": 0.0513,
+          "lo": 0.0425,
+          "hi": 0.0603
+        }
+      },
+      "neural-pass:models/selfplay-phase3.json": {
+        "label": "Phase 3 version (always pass)",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.4311,
+          "lo": 0.423,
+          "hi": 0.439
+        },
+        "beatPartner": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "pass": {
+          "mean": 0.3335,
+          "lo": 0.3256,
+          "hi": 0.3415
+        },
+        "bombFollow": {
+          "mean": 0.3594,
+          "lo": 0.3473,
+          "hi": 0.3715
+        },
+        "bombLead": {
+          "mean": 0.0425,
+          "lo": 0.0339,
+          "hi": 0.0511
+        }
+      },
+      "neural-pass:models/selfplay-phase4.json": {
+        "label": "Phase 4 version (always pass)",
+        "positions": 15271,
+        "agree": {
+          "mean": 0.4331,
+          "lo": 0.4256,
+          "hi": 0.4408
+        },
+        "beatPartner": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "pass": {
+          "mean": 0.3333,
+          "lo": 0.3258,
+          "hi": 0.3409
+        },
+        "bombFollow": {
+          "mean": 0.3524,
+          "lo": 0.3404,
+          "hi": 0.3638
+        },
+        "bombLead": {
+          "mean": 0.0363,
+          "lo": 0.0284,
+          "hi": 0.0444
+        }
+      }
+    },
+    "contrast": {
+      "agree": {
+        "mean": 0.0006,
+        "lo": -0.0059,
+        "hi": 0.0069
+      },
+      "beatPartner": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "pass": {
+        "mean": -0.0496,
+        "lo": -0.0565,
+        "hi": -0.0425
+      },
+      "bombFollow": {
+        "mean": 0.0242,
+        "lo": 0.0156,
+        "hi": 0.0319
+      },
+      "bombLead": {
+        "mean": -0.003,
+        "lo": -0.0108,
+        "hi": 0.0046
+      }
+    }
+  }
+}
