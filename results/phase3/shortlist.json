@@ -1,0 +1,32 @@
+[
+  {
+    "run": "v3a",
+    "iteration": 300,
+    "net_stage1": 0.08,
+    "agent": "neural-pass:runs/selfplay-v3a/checkpoints/iter_00300.json"
+  },
+  {
+    "run": "v2d",
+    "iteration": 100,
+    "net_stage1": -0.0825,
+    "agent": "neural-finish:3:runs/selfplay-v2d/checkpoints/iter_00100.json"
+  },
+  {
+    "run": "v3a",
+    "iteration": 50,
+    "net_stage1": -0.085,
+    "agent": "neural-pass:runs/selfplay-v3a/checkpoints/iter_00050.json"
+  },
+  {
+    "run": "v3a",
+    "iteration": 100,
+    "net_stage1": -0.0875,
+    "agent": "neural-pass:runs/selfplay-v3a/checkpoints/iter_00100.json"
+  },
+  {
+    "run": "v2d",
+    "iteration": 503,
+    "net_stage1": -0.1125,
+    "agent": "neural-finish:3:runs/selfplay-v2d/checkpoints/iter_00503.json"
+  }
+]

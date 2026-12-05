@@ -1,0 +1,124 @@
+{
+  "two_by_two": {
+    "iterations": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "deals": 200,
+    "runs": {
+      "v2b": {
+        "mean": -1.208,
+        "lo": -1.292,
+        "hi": -1.124
+      },
+      "v2e": {
+        "mean": -0.241,
+        "lo": -0.349,
+        "hi": -0.134
+      },
+      "v3b": {
+        "mean": -1.079,
+        "lo": -1.163,
+        "hi": -0.996
+      },
+      "v3a": {
+        "mean": -0.184,
+        "lo": -0.282,
+        "hi": -0.086
+      }
+    },
+    "start": {
+      "mean": -0.915,
+      "lo": -1.099,
+      "hi": -0.731
+    },
+    "learning_rate_effect": {
+      "mean": 0.931,
+      "lo": 0.847,
+      "hi": 1.015
+    },
+    "opponent_effect": {
+      "mean": -0.093,
+      "lo": -0.162,
+      "hi": -0.024
+    },
+    "interaction": {
+      "mean": 0.072,
+      "lo": -0.051,
+      "hi": 0.194
+    },
+    "lr_effect_with_opponents": {
+      "mean": 0.967,
+      "lo": 0.859,
+      "hi": 1.075
+    },
+    "lr_effect_self_play_only": {
+      "mean": 0.895,
+      "lo": 0.795,
+      "hi": 0.996
+    }
+  },
+  "choice": [
+    {
+      "run": "v3a",
+      "iteration": 300,
+      "net_stage1": 0.08,
+      "agent": "neural-pass:runs/selfplay-v3a/checkpoints/iter_00300.json",
+      "net_stage2": -0.0825,
+      "deals": 800,
+      "net_all": -0.0419,
+      "lo": -0.1404,
+      "hi": 0.0567
+    },
+    {
+      "run": "v3a",
+      "iteration": 50,
+      "net_stage1": -0.085,
+      "agent": "neural-pass:runs/selfplay-v3a/checkpoints/iter_00050.json",
+      "net_stage2": -0.1425,
+      "deals": 800,
+      "net_all": -0.1281,
+      "lo": -0.2275,
+      "hi": -0.0288
+    },
+    {
+      "run": "v3a",
+      "iteration": 100,
+      "net_stage1": -0.0875,
+      "agent": "neural-pass:runs/selfplay-v3a/checkpoints/iter_00100.json",
+      "net_stage2": -0.1708,
+      "deals": 800,
+      "net_all": -0.15,
+      "lo": -0.2494,
+      "hi": -0.0506
+    },
+    {
+      "run": "v2d",
+      "iteration": 503,
+      "net_stage1": -0.1125,
+      "agent": "neural-finish:3:runs/selfplay-v2d/checkpoints/iter_00503.json",
+      "net_stage2": -0.2158,
+      "deals": 800,
+      "net_all": -0.19,
+      "lo": -0.2908,
+      "hi": -0.0892
+    },
+    {
+      "run": "v2d",
+      "iteration": 100,
+      "net_stage1": -0.0825,
+      "agent": "neural-finish:3:runs/selfplay-v2d/checkpoints/iter_00100.json",
+      "net_stage2": -0.2675,
+      "deals": 800,
+      "net_all": -0.2212,
+      "lo": -0.317,
+      "hi": -0.1255
+    }
+  ]
+}

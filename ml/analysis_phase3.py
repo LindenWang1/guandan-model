@@ -223,7 +223,7 @@ def report(root: Path) -> None:
         cf = load_final(confirm)
         names = {"Self-play-3": "Self-play, Phase 3", "Self-play-2": "Self-play, Phase 2",
                  "Self-play": "Self-play, Phase 1", "Search": "Search"}
-        order = {"A": list(names), "B": ["Hard", "Medium", "Expert", "Self-play-3"]}
+        order = {"A": list(names), "B": ["Hard", "Medium", "Expert", "Self-play-3", "Self-play-2"]}
         cf = cf.sort_values(["A", "B"], key=lambda c: c.map(order[c.name].index))
         lines += ["", "Confirmation: deals 40001 to 40500, level 2, each played twice with the "
                   "seats swapped.", "",
