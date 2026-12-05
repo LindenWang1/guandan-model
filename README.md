@@ -83,6 +83,20 @@ exploratory ([PHASE4.md](PHASE4.md)), on 5,000 more fresh deals:
 - **Its predicted results are calibrated:** regressing how hands ended on
   what it predicted gives a slope of 0.95, where 1 is perfect.
 
+**Phase 5: more seeds, network-guided search and play style.** Planned in
+advance and exploratory ([PHASE5.md](PHASE5.md)):
+
+- **The learning-rate effect holds for other training seeds:** +0.90, +0.88
+  and +0.91 levels per hand against Hard for seeds 0, 1 and 2, +0.90 over all
+  three (+0.83 to +0.96).
+- **The network does not make search stronger.** Its proposals changed
+  search's move once in about 1,250 decisions and changed nothing measurable
+  (−0.00, −0.02 to +0.01); finishing the simulated hands with it instead of
+  Expert cost 0.10 levels per hand (−0.17 to −0.04) on 1,000 new deals.
+- **Training changed how the network plays, not how much it plays like
+  Expert:** on the same 15,271 positions the Phase 4 version passes less and
+  bombs more than the Phase 1 network, and agrees with Expert just as often.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
@@ -148,6 +162,9 @@ python ml/analysis_phase3.py report --out .
 bash ml/run_phase4.sh
 bash ml/run_phase4_confirm.sh
 python ml/analysis_phase4.py report --out .
+
+# Phase 5: two more seeds, network-guided search and play style (about 8 hours)
+bash ml/run_phase5.sh
 ```
 
 Training speed depends on the machine, so a new run stops at a different

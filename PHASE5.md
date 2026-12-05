@@ -122,3 +122,9 @@ Section 6.5; here they only supply positions, and no agent is chosen on them.
 The new code was checked on deals 60001–60004 and the positions of
 200001–200004 before the runs; those check games were discarded and decided
 nothing.
+
+## Results
+
+In [REPORT.md](REPORT.md) Section 6.9, with every table in
+[`results/phase5/tables.md`](results/phase5/tables.md). Every run is
+reproduced by [`ml/run_phase5.sh`](ml/run_phase5.sh).

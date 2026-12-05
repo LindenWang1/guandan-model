@@ -32,6 +32,13 @@ committed before the final games:
   the network beat Hard on the choice deals (+0.37, +0.26 to +0.48), a result
   not yet tested on fresh deals. Its predicted results are calibrated (slope
   0.95, where 1 is perfect).
+- **Phase 5 (exploratory) checked and extended this:** the smaller learning
+  rate's gain held for two more training seeds (+0.90 levels per hand over
+  three seeds, +0.83 to +0.96, varying by 0.02 between seeds). Letting the
+  network propose moves to search added nothing, and letting it finish
+  search's simulated hands made search worse (−0.10, −0.17 to −0.04). On
+  15,271 of Expert's positions, every network bombs far more often than
+  Expert.
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
@@ -740,6 +747,116 @@ nothing ([`results/validation.md`](results/validation.md)):
 Phase 4 was designed after seeing the Phase 3 results, so it is exploratory;
 it does not replace the pre-registered tests in Section 6.4.
 
+### 6.9 Phase 5: More Seeds, Network-Guided Search and Play Style
+
+After Phase 4, the main training finding still rested on one seed, the two
+agents had only been studied apart, and only the Phase 1 network's play style
+had been measured. Phase 5 took these up, planned and committed before it
+trained or played ([PHASE5.md](PHASE5.md)). It is exploratory, like Phases 2
+to 4.
+
+**Seeds.** Phase 3's finding, that continuing to train the Phase 1 network at
+learning rate 5×10⁻⁵ instead of 3×10⁻⁴ is worth about 0.9 levels per hand
+against Hard, rested on one run per setting. Four new runs repeated v3a and
+v3b exactly except for the seed, which sets the training deals, the
+exploration moves and the order in which the learner samples its buffer. Each
+was scored as v3a and v3b were: every 50th checkpoint and the last on the 200
+choice deals (600201 to 600400) against Hard, each deal's score averaged over
+iterations 50 to 400 ([`results/phase5/tables.md`](results/phase5/tables.md)):
+
+| Seed | 5×10⁻⁵ | 3×10⁻⁴ | 5×10⁻⁵ minus 3×10⁻⁴, paired (95% CI) |
+| --- | --- | --- | --- |
+| 0 (v3a, v3b) | −0.18 (−0.28 to −0.09) | −1.08 (−1.16 to −1.00) | +0.90 (+0.80 to +1.00) |
+| 1 (v5a, v5b) | −0.19 (−0.28 to −0.09) | −1.07 (−1.16 to −0.98) | +0.88 (+0.78 to +0.98) |
+| 2 (v5c, v5d) | −0.19 (−0.29 to −0.10) | −1.11 (−1.19 to −1.02) | +0.91 (+0.81 to +1.01) |
+| All three | – | – | +0.90 (+0.83 to +0.96) |
+
+![Does the learning-rate effect hold for other training seeds?](figures/p5_seed.png)
+
+- **The finding replicates for each new seed:** every interval lies well
+  above 0, and the three effects, +0.90, +0.88 and +0.91, lie within 0.04
+  of one another. Averaged over the three seeds, the smaller rate is worth
+  +0.90 levels per hand (+0.83 to +0.96).
+- **Seeds barely matter here.** The effect's standard deviation across the
+  three seeds is 0.02 levels per hand, a fifth of the ±0.10 that the 200
+  scoring deals allow, so Phase 3's interval, which covered only the deals,
+  did not miss much by ignoring the luck of training. All three seeds were
+  scored on the same deals, so this spread is the luck of training alone.
+- **Single checkpoints still wobble.** Within a run, scores on these deals
+  jump by up to half a level per hand from one checkpoint to the next
+  (left panel), which is why each run is scored over iterations 50 to 400 and why Phase 4 averaged
+  weights rather than picking one checkpoint.
+
+**Network-guided search.** Two variants of the search agent t1 each changed
+one thing, using the Phase 4 network: in S1 the network's two highest-scoring
+moves join the candidates search compares, and in S2 the network, always
+passing to a winning partner, finishes every simulated hand instead of
+Expert. Each played Expert on 1,000 new duplicate deals (60001 to 61000),
+from the same sampled deals:
+
+| Agent | Net levels/hand vs Expert (95% CI) | Paired gain over t1 | Left Expert's pick | Seconds per hand |
+| --- | --- | --- | --- | --- |
+| Search t1 | +0.36 (+0.30 to +0.41) | – | 1,506 times | 5.05 |
+| S1: the network proposes two candidates | +0.35 (+0.30 to +0.41) | −0.00 (−0.02 to +0.01) | 1,534, of which 58 for a network move | 5.10 |
+| S2: the network finishes the simulated hands | +0.25 (+0.20 to +0.31) | −0.10 (−0.17 to −0.04) | 1,787 | 4.40 |
+
+- **Search beats Expert again,** by 0.36 levels per hand on new deals, as in
+  Phase 1 (+0.37) and Phase 2 (+0.38).
+- **The network's proposals add nothing.** In 2,000 hands search took a move
+  that only the network had proposed 58 times, once in every 1,250
+  decisions, and the result is the same as t1's to within 0.02.
+- **Network rollouts make search worse,** by 0.10 levels per hand (−0.17 to
+  −0.04), as PHASE5.md expected: a network that loses to Expert by 1.5
+  levels per hand is a worse model of how a hand plays out, and with it
+  search leaves Expert's pick more often (1,787 times against 1,506) and
+  less wisely. With two variants tested, this interval clearly excludes 0;
+  S1's does not.
+- **Times are comparable only with each other.** The three ran one after
+  another with four games at once on a four-core machine, about twice the
+  2.5 seconds per hand measured on an idle machine in Section 6.3. Network
+  rollouts were 13% faster than Expert's.
+
+So the network and search do not combine on a laptop budget: what search
+needs from a rollout policy is accuracy, and Expert is the more accurate
+player.
+
+**Play style.** As in Section 6.5, Expert played all four seats of 300 deals
+(200001 to 200300), and at each of its 15,271 real choices every agent said
+what it would play. Intervals come from a bootstrap over deals:
+
+| Agent | Same choice as Expert | Plays over a winning partner | Passes when following | Bombs when following | Leads a bomb |
+| --- | --- | --- | --- | --- | --- |
+| Expert | 100% | 0.0% | 58.1% (56.9 to 59.2) | 5.9% (5.5 to 6.2) | 0.1% (0.0 to 0.2) |
+| Hard | 48.2% (47.4 to 49.1) | 0.0% | 23.7% (23.2 to 24.2) | 28.5% (27.5 to 29.6) | 0.3% (0.1 to 0.5) |
+| Search (t1) | 96.4% (96.0 to 96.8) | 2.4% (1.8 to 3.1) | 57.6% (56.4 to 58.6) | 6.2% (5.9 to 6.6) | 0.8% (0.5 to 1.2) |
+| Phase 1 network, as trained | 30.4% (29.4 to 31.3) | 71.4% (69.5 to 73.2) | 21.3% (20.4 to 22.3) | 43.2% (41.6 to 44.8) | 3.9% (3.1 to 4.8) |
+| Phase 1 network, always pass | 43.2% (42.4 to 44.0) | 0.0% | 38.3% (37.4 to 39.2) | 32.8% (31.5 to 34.0) | 3.9% (3.1 to 4.8) |
+| Phase 2 version (near-finish rule) | 36.9% (36.0 to 37.9) | 29.9% (27.7 to 32.0) | 26.7% (25.7 to 27.6) | 41.2% (39.6 to 42.6) | 5.1% (4.2 to 6.0) |
+| Phase 3 version (always pass) | 43.1% (42.3 to 43.9) | 0.0% | 33.4% (32.6 to 34.2) | 35.9% (34.7 to 37.1) | 4.2% (3.4 to 5.1) |
+| Phase 4 version (always pass) | 43.3% (42.6 to 44.1) | 0.0% | 33.3% (32.6 to 34.1) | 35.2% (34.0 to 36.4) | 3.6% (2.8 to 4.4) |
+
+![How each agent plays at Expert's positions](figures/p5_play_style.png)
+
+- **Section 6.5's finding holds on three times the positions:** the Phase 1
+  network plays over a winning partner 71% of the time (69.5% to 73.2%).
+- **Continued training made the network stronger without making it more like
+  Expert.** Against the Phase 1 network with the same always-pass rule, on the
+  same positions, the Phase 4 version agrees with Expert just as often (+0.1
+  points, −0.6 to +0.7), passes less when following (−5.0 points, −5.7 to
+  −4.2) and bombs more (+2.4 points, +1.6 to +3.2). Yet against Hard it
+  scores −0.05 on fresh deals, where the Phase 1 network with the same rule
+  scored −0.92 on the choice deals. Agreement with Expert is not a measure of
+  strength: Hard agrees with Expert more often than any network and still
+  loses to it by 1.10 levels per hand (Section 6.4).
+- **Every network bombs far more than Expert.** When following, the networks
+  bomb at 33% to 43% of positions against Expert's 6% and Hard's 29%, and
+  they lead a bomb 30 to 50 times as often as Expert. Search, which keeps
+  Expert's pick unless a rollout shows clearly better, plays almost exactly
+  like Expert (96% agreement).
+
+Phase 5 was designed after seeing the Phase 4 results, so it is exploratory;
+it does not replace the pre-registered tests in Section 6.4.
+
 ## 7. Narrowed Research Questions
 
 1. **On a laptop budget, which buys more playing strength over a hand-tuned
@@ -759,10 +876,11 @@ it does not replace the pre-registered tests in Section 6.4.
   final games ([PREREGISTRATION.md](PREREGISTRATION.md)) and every number
   traceable to a file in [`results/`](results/).
 - **Presentation:** a short talk built on Figures E1, E2 and A4, the two
-  Phase 2 figures, the Phase 3 figure and the two Phase 4 figures: the
-  question, the two methods, the head-to-head results, when to take over
-  from a partner, what made retraining work, how small its steps need to be,
-  and what the deal analysis says about luck.
+  Phase 2 figures, the Phase 3 figure, the two Phase 4 figures and the two
+  Phase 5 figures: the question, the two methods, the head-to-head results,
+  when to take over from a partner, what made retraining work, how small its
+  steps need to be, whether that holds for other seeds, how the network
+  plays, and what the deal analysis says about luck.
 - **Trained models:** [`models/selfplay.json`](models/) (Phase 1),
   [`models/selfplay-phase2.json`](models/) (Phase 2, played with the
   near-finish rule), [`models/selfplay-phase3.json`](models/) (Phase 3) and
@@ -800,13 +918,13 @@ it does not replace the pre-registered tests in Section 6.4.
   lead on fresh deals (+0.11 on its 2,000 choice deals, +0.05 on 5,000 fresh
   ones). The evaluations on fresh deals measure the chosen versions without that
   selection bias.
-- **Why retraining helped rests on one seed per run.** Phase 3 separates
-  the learning rate from the opponents and Phase 4 adds two more rates, but
-  each of the six runs was trained once, from the same network and seed, and
-  scored only against Hard on the same 200 deals; training against Hard and
-  Expert might still help against Expert. The best rate, 1×10⁻⁵, has not
-  been tested on fresh deals. Phases 2 to 4 were each designed after seeing
-  the results before them.
+- **Most of why retraining helped rests on one seed per run.** Phase 5
+  repeated the main contrast, 5×10⁻⁵ against 3×10⁻⁴, with two more training
+  seeds, and it held. The other runs were each trained once, from the same
+  network and seed, and every run was scored only against Hard on the same
+  200 deals; training against Hard and Expert might still help against
+  Expert. The best rate, 1×10⁻⁵, has not been tested on fresh deals. Phases
+  2 to 5 were each designed after seeing the results before them.
 - **The deal analysis describes Expert's play.** The game logs are Expert
   playing itself, so A1 to A4 describe how Expert plays, and the deal's share
   of the outcome could differ between stronger or weaker players.
