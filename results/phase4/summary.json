@@ -31,5 +31,390 @@
       }
     },
     "kept": "A1"
+  },
+  "step_size": {
+    "iterations": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "deals": 200,
+    "runs": {
+      "v4a": {
+        "learning_rate": 1e-05,
+        "mean": 0.3741,
+        "lo": 0.2646,
+        "hi": 0.4836
+      },
+      "v3a": {
+        "learning_rate": 5e-05,
+        "mean": -0.1837,
+        "lo": -0.2819,
+        "hi": -0.0856
+      },
+      "v4b": {
+        "learning_rate": 0.0001,
+        "mean": -0.5422,
+        "lo": -0.6368,
+        "hi": -0.4476
+      },
+      "v3b": {
+        "learning_rate": 0.0003,
+        "mean": -1.0791,
+        "lo": -1.1626,
+        "hi": -0.9955
+      }
+    },
+    "neighbours": {
+      "v4a - v3a": {
+        "mean": 0.5578,
+        "lo": 0.4541,
+        "hi": 0.6615
+      },
+      "v3a - v4b": {
+        "mean": 0.3584,
+        "lo": 0.2562,
+        "hi": 0.4606
+      },
+      "v4b - v3b": {
+        "mean": 0.5369,
+        "lo": 0.4389,
+        "hi": 0.6349
+      }
+    },
+    "start": {
+      "mean": -0.915,
+      "lo": -1.0989,
+      "hi": -0.7311
+    }
+  },
+  "confirm": [
+    {
+      "A": "Self-play-4",
+      "B": "Hard",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.487,
+      "win_lo": 0.4781,
+      "win_hi": 0.4959,
+      "net": -0.0549,
+      "net_lo": -0.0943,
+      "net_hi": -0.0155,
+      "seconds": 67.994
+    },
+    {
+      "A": "Self-play-4",
+      "B": "Medium",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.7055,
+      "win_lo": 0.697,
+      "win_hi": 0.714,
+      "net": 1.1168,
+      "net_lo": 1.0783,
+      "net_hi": 1.1553,
+      "seconds": 66.249
+    },
+    {
+      "A": "Self-play-4",
+      "B": "Expert",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.2219,
+      "win_lo": 0.2144,
+      "win_hi": 0.2294,
+      "net": -1.5355,
+      "net_lo": -1.571,
+      "net_hi": -1.5,
+      "seconds": 178.003
+    },
+    {
+      "A": "Self-play-4",
+      "B": "Self-play-2",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.5252,
+      "win_lo": 0.5162,
+      "win_hi": 0.5342,
+      "net": 0.1656,
+      "net_lo": 0.1265,
+      "net_hi": 0.2047,
+      "seconds": 131.987
+    },
+    {
+      "A": "Self-play-3",
+      "B": "Hard",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.4833,
+      "win_lo": 0.4745,
+      "win_hi": 0.4921,
+      "net": -0.1052,
+      "net_lo": -0.1443,
+      "net_hi": -0.0661,
+      "seconds": 63.342
+    },
+    {
+      "A": "Self-play-3",
+      "B": "Medium",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.7043,
+      "win_lo": 0.696,
+      "win_hi": 0.7126,
+      "net": 1.0787,
+      "net_lo": 1.0412,
+      "net_hi": 1.1162,
+      "seconds": 66.578
+    },
+    {
+      "A": "Self-play-3",
+      "B": "Expert",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.2102,
+      "win_lo": 0.2028,
+      "win_hi": 0.2176,
+      "net": -1.5961,
+      "net_lo": -1.6314,
+      "net_hi": -1.5608,
+      "seconds": 187.363
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Hard",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.4649,
+      "win_lo": 0.456,
+      "win_hi": 0.4738,
+      "net": -0.2074,
+      "net_lo": -0.2466,
+      "net_hi": -0.1682,
+      "seconds": 69.607
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Medium",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.6916,
+      "win_lo": 0.6831,
+      "win_hi": 0.7001,
+      "net": 0.991,
+      "net_lo": 0.9531,
+      "net_hi": 1.0289,
+      "seconds": 66.751
+    },
+    {
+      "A": "Self-play-2",
+      "B": "Expert",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.1889,
+      "win_lo": 0.1817,
+      "win_hi": 0.1961,
+      "net": -1.7103,
+      "net_lo": -1.7441,
+      "net_hi": -1.6765,
+      "seconds": 188.881
+    },
+    {
+      "A": "Search",
+      "B": "Self-play-4",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.84,
+      "win_lo": 0.8187,
+      "win_hi": 0.8613,
+      "net": 1.933,
+      "net_lo": 1.8334,
+      "net_hi": 2.0326,
+      "seconds": 893.703
+    }
+  ],
+  "paired_gains": {
+    "phase4_over_phase2_vs_Hard": {
+      "deals": 5000,
+      "gain": 0.152,
+      "lo": 0.1,
+      "hi": 0.205
+    },
+    "phase4_over_phase2_vs_Medium": {
+      "deals": 5000,
+      "gain": 0.126,
+      "lo": 0.075,
+      "hi": 0.176
+    },
+    "phase4_over_phase2_vs_Expert": {
+      "deals": 5000,
+      "gain": 0.175,
+      "lo": 0.13,
+      "hi": 0.22
+    },
+    "phase4_over_phase3_vs_Hard": {
+      "deals": 5000,
+      "gain": 0.05,
+      "lo": -0.001,
+      "hi": 0.101
+    },
+    "phase4_over_phase3_vs_Medium": {
+      "deals": 5000,
+      "gain": 0.038,
+      "lo": -0.011,
+      "hi": 0.087
+    },
+    "phase4_over_phase3_vs_Expert": {
+      "deals": 5000,
+      "gain": 0.061,
+      "lo": 0.015,
+      "hi": 0.106
+    },
+    "phase3_over_phase2_vs_Hard": {
+      "deals": 5000,
+      "gain": 0.102,
+      "lo": 0.05,
+      "hi": 0.154
+    },
+    "phase3_over_phase2_vs_Medium": {
+      "deals": 5000,
+      "gain": 0.088,
+      "lo": 0.038,
+      "hi": 0.138
+    },
+    "phase3_over_phase2_vs_Expert": {
+      "deals": 5000,
+      "gain": 0.114,
+      "lo": 0.069,
+      "hi": 0.159
+    }
+  },
+  "calibration": {
+    "decisions": 209317,
+    "deals": 5000,
+    "all": {
+      "correlation": {
+        "value": 0.5136,
+        "lo": 0.5066,
+        "hi": 0.5194
+      },
+      "slope": {
+        "value": 0.9477,
+        "lo": 0.9344,
+        "hi": 0.9596
+      },
+      "mean_predicted": {
+        "value": -0.0644,
+        "lo": -0.0774,
+        "hi": -0.0513
+      },
+      "mean_actual": {
+        "value": 0.0159,
+        "lo": -0.0288,
+        "hi": 0.0554
+      }
+    },
+    "deciles": [
+      {
+        "mean_predicted": -2.14,
+        "mean_actual": -1.961,
+        "decisions": 20935
+      },
+      {
+        "mean_predicted": -1.341,
+        "mean_actual": -1.112,
+        "decisions": 20930
+      },
+      {
+        "mean_predicted": -0.886,
+        "mean_actual": -0.675,
+        "decisions": 20936
+      },
+      {
+        "mean_predicted": -0.58,
+        "mean_actual": -0.431,
+        "decisions": 20934
+      },
+      {
+        "mean_predicted": -0.296,
+        "mean_actual": -0.254,
+        "decisions": 20929
+      },
+      {
+        "mean_predicted": 0.005,
+        "mean_actual": -0.025,
+        "decisions": 20927
+      },
+      {
+        "mean_predicted": 0.339,
+        "mean_actual": 0.328,
+        "decisions": 20931
+      },
+      {
+        "mean_predicted": 0.759,
+        "mean_actual": 0.707,
+        "decisions": 20931
+      },
+      {
+        "mean_predicted": 1.314,
+        "mean_actual": 1.313,
+        "decisions": 20932
+      },
+      {
+        "mean_predicted": 2.182,
+        "mean_actual": 2.27,
+        "decisions": 20932
+      }
+    ],
+    "by_cards": [
+      {
+        "cards": "21-27",
+        "decisions": 53120,
+        "correlation": 0.2486,
+        "slope": 0.7864,
+        "mean_predicted": 0.0272,
+        "mean_actual": -0.066
+      },
+      {
+        "cards": "14-20",
+        "decisions": 48976,
+        "correlation": 0.4127,
+        "slope": 0.8961,
+        "mean_predicted": -0.2074,
+        "mean_actual": -0.1167
+      },
+      {
+        "cards": "7-13",
+        "decisions": 64402,
+        "correlation": 0.5917,
+        "slope": 0.9741,
+        "mean_predicted": -0.179,
+        "mean_actual": -0.0022
+      },
+      {
+        "cards": "1-6",
+        "decisions": 42819,
+        "correlation": 0.7202,
+        "slope": 0.9937,
+        "mean_predicted": 0.1576,
+        "mean_actual": 0.2964
+      }
+    ]
   }
 }

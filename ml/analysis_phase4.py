@@ -119,7 +119,7 @@ def step_figure(st: dict, df: pd.DataFrame, figs: Path) -> None:
     ax.set_xlabel("iterations of further training from the Phase 1 network (self-play only)")
     ax.set_ylabel("net levels per hand vs Hard")
     ax.set_title("Each run's checkpoints on the 200 choice deals")
-    ax.legend(frameon=False, fontsize=8, loc="lower left", ncol=2)
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
     for run, r in st["runs"].items():
         bx.errorbar(r["learning_rate"], r["mean"], yerr=[[r["mean"] - r["lo"]], [r["hi"] - r["mean"]]],
                     fmt="o", color=STEP_COLORS[run], capsize=3)
