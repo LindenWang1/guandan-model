@@ -9,7 +9,7 @@ committed before the final games:
 - **Search beats the game's hand-tuned Expert** by 0.37 levels per hand
   (+0.29 to +0.45), thinking ahead only once its hand is down to 12 cards, at
   about 2.5 seconds per hand on one CPU core.
-- **Self-play, trained for 5 hours on a laptop, beats Medium but loses to
+- **Self-play, trained for 5 hours on 3 CPU cores, beats Medium but loses to
   Hard** (−1.01, −1.13 to −0.90). It plays over a partner who is already
   winning the trick in 72% of such positions; none of the game's AIs does.
 - **Phase 2 (exploratory) found when taking over pays:** almost only when it
