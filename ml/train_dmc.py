@@ -10,8 +10,10 @@ Loop, repeated every iteration:
 
     python ml/train_dmc.py --run runs/selfplay --hours 5
 
-Everything is seeded; training seeds start at 10,000,000, far from the
-evaluation deals (1..N), so the agent is never tested on a deal it trained on.
+Everything is seeded. Training deals start at 10,000,000 + seed × 100,000,000,
+far from the evaluation deals (below 1,000,000), so the agent is never tested
+on a deal it trained on, and runs with different --seed values never share a
+deal (for up to 1,000 iterations). Seed 0 reproduces the earlier runs exactly.
 """
 
 from __future__ import annotations
@@ -44,7 +46,7 @@ def start_actors(weights: Path, it: int, args, out_dir: Path):
     procs = []
     eps = epsilon_at(it, args)
     for w in range(args.actors):
-        seed = 10_000_000 + it * 100_000 + w * 10_000
+        seed = 10_000_000 + args.seed * 100_000_000 + it * 100_000 + w * 10_000
         out = out_dir / f"batch_{it:05d}_{w}.bin"
         cmd = [
             "node", str(ROOT / "agents" / "selfplay.mjs"),
