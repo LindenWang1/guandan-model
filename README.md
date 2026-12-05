@@ -69,6 +69,20 @@ in advance and exploratory ([PHASE3.md](PHASE3.md)), on 500 more fresh deals:
   conclusive.
 - **Search beats it by 1.78 levels per hand** head to head.
 
+**Phase 4: averaging, step size and precision.** Planned in advance and
+exploratory ([PHASE4.md](PHASE4.md)), on 5,000 more fresh deals:
+
+- **Averaging the weights of the gentle run's checkpoints gives the strongest
+  confirmed version,** 0.15 levels per hand better than the Phase 2 version
+  against Hard (+0.10 to +0.20, paired by deal). It still loses narrowly to
+  Hard (−0.05, −0.09 to −0.02) and to Expert (−1.54), and search beats it by
+  1.93.
+- **Every smaller learning rate tried did better.** At 1×10⁻⁵ the network
+  beat Hard on the 200 choice deals (+0.37, +0.26 to +0.48), against −0.18
+  at 5×10⁻⁵; this has not yet been tested on fresh deals.
+- **Its predicted results are calibrated:** regressing how hands ended on
+  what it predicted gives a slope of 0.95, where 1 is perfect.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
@@ -127,12 +141,19 @@ python ml/analysis_phase2.py --results results --out .
 bash ml/run_phase3.sh
 bash ml/run_phase3_confirm.sh
 python ml/analysis_phase3.py report --out .
+
+# Phase 4: weight averaging and two more learning rates (about 3 hours), then
+# the confirmation and calibration on fresh deals
+bash ml/run_phase4.sh
+bash ml/run_phase4_confirm.sh
+python ml/analysis_phase4.py report --out .
 ```
 
 Training speed depends on the machine, so a new run stops at a different
 iteration; the trained networks used in the report are `models/selfplay.json`
-(Phase 1), `models/selfplay-phase2.json` (Phase 2) and
-`models/selfplay-phase3.json` (Phase 3).
+(Phase 1), `models/selfplay-phase2.json` (Phase 2),
+`models/selfplay-phase3.json` (Phase 3) and `models/selfplay-phase4.json`
+(Phase 4).
 
 ## License
 

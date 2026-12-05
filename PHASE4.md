@@ -107,3 +107,10 @@ These use data already collected and test nothing:
 
 None of these deals has been used for anything else except 600201–600400,
 which Phases 2 and 3 used for the same purpose.
+
+## Results
+
+In [REPORT.md](REPORT.md) Section 6.8, with every table in
+[`results/phase4/tables.md`](results/phase4/tables.md). Every run is
+reproduced by [`ml/run_phase4.sh`](ml/run_phase4.sh) and
+[`ml/run_phase4_confirm.sh`](ml/run_phase4_confirm.sh).

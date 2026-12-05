@@ -24,6 +24,14 @@ committed before the final games:
   two stages, plays Hard about evenly on fresh deals (−0.01, −0.14 to +0.11),
   0.95 levels per hand better than the Phase 1 network, but still loses to
   Expert (−1.53).
+- **Phase 4 (exploratory) made it sharper:** averaging the weights of the
+  gentle run's checkpoints gave a version 0.15 levels per hand better than
+  the Phase 2 version against Hard (+0.10 to +0.20) on 5,000 fresh deals,
+  though it still loses narrowly to Hard (−0.05, −0.09 to −0.02) and to
+  Expert (−1.54). Every smaller learning rate tried did better; at 1×10⁻⁵
+  the network beat Hard on the choice deals (+0.37, +0.26 to +0.48), a result
+  not yet tested on fresh deals. Its predicted results are calibrated (slope
+  0.95, where 1 is perfect).
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
@@ -601,6 +609,137 @@ level 2, once, as PHASE3.md specified:
 Phase 3 was designed after seeing the Phase 2 results, so it is exploratory;
 it does not replace the pre-registered tests in Section 6.4.
 
+### 6.8 Phase 4: Averaging, Step Size and Precision
+
+Phase 3 left three loose ends: the chosen checkpoint's score wobbled from one
+checkpoint to the next, the learning rate had been tried at only two values,
+and the lead over the Phase 2 version was too small to settle on 500 deals.
+Phase 4 took them up, planned and committed before it trained
+([PHASE4.md](PHASE4.md)). It is exploratory, like Phases 2 and 3.
+
+**Averaging the weights.** A run that continues from one network with small
+steps keeps its checkpoints close together, so their weights can be averaged
+into one network of the same size and speed ("stochastic weight averaging",
+Izmailov et al., 2018). Two averages and the Phase 3 version each played 2,000
+new deals (620001 to 622000) against Hard, always passing to a winning
+partner ([`results/phase4/tables.md`](results/phase4/tables.md)):
+
+| Version | Net levels/hand vs Hard (95% CI) | Paired gain over the Phase 3 version |
+| --- | --- | --- |
+| A1: every v3a checkpoint from iteration 50 to the last (572) | −0.06 (−0.13 to +0.00) | +0.11 (+0.03 to +0.19) |
+| A2: the same for v3a and v2e together | −0.10 (−0.16 to −0.04) | +0.07 (−0.01 to +0.15) |
+| Phase 3 version (v3a iteration 300) | −0.17 (−0.23 to −0.11) | – |
+
+A1 was best and is kept as [`models/selfplay-phase4.json`](models/), played
+with the always-pass rule. Averaging needs no more training and no more time
+at play.
+
+**Step size.** Two new self-play-only runs, v4a at 1×10⁻⁵ and v4b at
+1×10⁻⁴, repeated v3a and v3b in every other setting and were scored the same
+way: every 50th checkpoint and the last on the 200 choice deals (600201 to
+600400) against Hard, each deal's score averaged over iterations 50 to 400.
+
+| Learning rate | Run | Net levels/hand vs Hard (95% CI) |
+| --- | --- | --- |
+| 1×10⁻⁵ | v4a | +0.37 (+0.26 to +0.48) |
+| 5×10⁻⁵ | v3a | −0.18 (−0.28 to −0.09) |
+| 1×10⁻⁴ | v4b | −0.54 (−0.64 to −0.45) |
+| 3×10⁻⁴ | v3b | −1.08 (−1.16 to −1.00) |
+| – | Phase 1 network, before retraining | −0.92 (−1.10 to −0.73) |
+
+![How small a step continued training needs](figures/p4_step_size.png)
+
+- **Every step down helped.** Paired by deal, 1×10⁻⁵ beat 5×10⁻⁵ by 0.56
+  (+0.45 to +0.66), 5×10⁻⁵ beat 1×10⁻⁴ by 0.36 (+0.26 to +0.46), and
+  1×10⁻⁴ beat 3×10⁻⁴ by 0.54 (+0.44 to +0.63).
+- **At 1×10⁻⁵ the network beat Hard on these deals at every scored
+  checkpoint** from iteration 50 to its last, 666 (+0.12 to +0.76), and was
+  still rising when training stopped.
+- **The trend has not levelled off:** the smallest rate tried was the best,
+  so the best rate may be smaller still.
+
+This fits the reading in Section 6.7 that large steps undo what the Phase 1
+network knew. But v4a was not a candidate for the kept version, as PHASE4.md
+fixed before it trained, and like every run so far it used seed 0 and was
+scored on 200 deals that Phases 2 to 4 used for every such comparison. A
+version from v4a has not yet played fresh deals.
+
+**Precision.** The kept version, the Phase 3 version and the Phase 2 version
+each played the same 5,000 new deals (50001 to 55000) at level 2 against
+Hard, Medium and Expert, so every difference between them is paired deal by
+deal. With ten times Phase 3's deals, the intervals are about three times
+narrower:
+
+| Matchup | Hands | First agent wins (95% CI) | Net levels/hand (95% CI) |
+| --- | --- | --- | --- |
+| Self-play, Phase 4 vs Hard | 10,000 | 48.7% (47.8 to 49.6) | −0.05 (−0.09 to −0.02) |
+| Self-play, Phase 4 vs Medium | 10,000 | 70.5% (69.7 to 71.4) | +1.12 (+1.08 to +1.16) |
+| Self-play, Phase 4 vs Expert | 10,000 | 22.2% (21.4 to 22.9) | −1.54 (−1.57 to −1.50) |
+| Self-play, Phase 3 vs Hard | 10,000 | 48.3% (47.4 to 49.2) | −0.11 (−0.14 to −0.07) |
+| Self-play, Phase 2 vs Hard | 10,000 | 46.5% (45.6 to 47.4) | −0.21 (−0.25 to −0.17) |
+| Self-play, Phase 4 vs Self-play, Phase 2 | 10,000 | 52.5% (51.6 to 53.4) | +0.17 (+0.13 to +0.20) |
+| Search (t1) vs Self-play, Phase 4 | 1,000 | 84.0% (81.9 to 86.1) | +1.93 (+1.83 to +2.03) |
+
+| Paired gain, same deals | vs Hard | vs Medium | vs Expert |
+| --- | --- | --- | --- |
+| Phase 4 over Phase 2 | +0.15 (+0.10 to +0.20) | +0.13 (+0.07 to +0.18) | +0.17 (+0.13 to +0.22) |
+| Phase 4 over Phase 3 | +0.05 (−0.00 to +0.10) | +0.04 (−0.01 to +0.09) | +0.06 (+0.01 to +0.11) |
+| Phase 3 over Phase 2 | +0.10 (+0.05 to +0.15) | +0.09 (+0.04 to +0.14) | +0.11 (+0.07 to +0.16) |
+
+- **The kept version is better than the Phase 2 version,** by 0.15 levels
+  per hand against Hard (+0.10 to +0.20), the main comparison PHASE4.md
+  named, by similar margins against Medium and Expert, and by 0.17 head to
+  head (+0.13 to +0.20).
+- **Phase 3's lead over Phase 2 was real.** On 500 deals it was +0.15
+  (−0.01 to +0.31); on these 5,000 it is +0.10 (+0.05 to +0.15).
+- **Averaging added a little:** 0.05 against Hard (−0.00 to +0.10) and 0.06
+  against Expert (+0.01 to +0.11), about half its lead on the 2,000 deals it
+  was chosen on (+0.11).
+- **Self-play still loses narrowly to Hard,** by 0.05 levels per hand
+  (−0.09 to −0.02). The Phase 3 version scores −0.11 here, so its −0.01 on
+  500 deals was a little lucky.
+- **Search still wins easily:** +1.93 levels per hand against the kept
+  version on the first 500 of these deals (50001 to 50500).
+
+**Calibration.** At each of its 209,317 real choices in the 5,000 deals
+against Hard, the kept version's predicted result for the move it chose was
+logged and compared with how the hand ended for its team. Intervals resample
+deals.
+
+![Does the network know how the hand will end?](figures/p4_calibration.png)
+
+- **The predictions are calibrated.** Across the tenths of all predictions,
+  the actual results lie close to the diagonal; regressing the result on the
+  prediction gives a slope of 0.95 (+0.93 to +0.96), where 1 is perfect, and
+  the mean prediction (−0.06) is close to the mean result (+0.02, −0.03 to
+  +0.06). Both means weight hands by their number of choices, so they differ
+  from the −0.05 per hand above.
+- **They sharpen as the hand goes on.** The correlation of prediction and
+  result rises from 0.25 with 21 to 27 cards in hand to 0.72 with 1 to 6, and
+  the slope from 0.79 to 0.99: early in the hand the network is a little
+  overconfident, near the end it is not.
+
+So the network's move scores can be read as expected levels per hand, which
+would let a training partner in the web game say how much a move costs, not
+only which move it prefers.
+
+**Two checks on the method.** These use data already collected and test
+nothing ([`results/validation.md`](results/validation.md)):
+
+- **Playing every deal twice with the seats swapped paid off most where it
+  mattered most.** In search against Expert, a deal's two hands are strongly
+  anticorrelated (−0.68), so the 500 duplicate deals gave an interval of
+  ±0.08 levels per hand where 1,000 independent hands would give ±0.15: the
+  precision of 3.1 times as many hands (3.6 at random levels). In the other
+  matchups the saving was 1.0 to 1.3 times.
+- **A tree model sees no more in the deal than the logistic regression of
+  A4.** With the same features and folds, gradient-boosted trees scored an
+  AUC of 0.690 against 0.702 and were worse in all five folds, so the deal's
+  signal in these features is close to additive.
+
+Phase 4 was designed after seeing the Phase 3 results, so it is exploratory;
+it does not replace the pre-registered tests in Section 6.4.
+
 ## 7. Narrowed Research Questions
 
 1. **On a laptop budget, which buys more playing strength over a hand-tuned
@@ -620,22 +759,24 @@ it does not replace the pre-registered tests in Section 6.4.
   final games ([PREREGISTRATION.md](PREREGISTRATION.md)) and every number
   traceable to a file in [`results/`](results/).
 - **Presentation:** a short talk built on Figures E1, E2 and A4, the two
-  Phase 2 figures and the Phase 3 figure: the question, the two methods, the
-  head-to-head results, when to take over from a partner, what made
-  retraining work, and what the deal analysis says about luck.
+  Phase 2 figures, the Phase 3 figure and the two Phase 4 figures: the
+  question, the two methods, the head-to-head results, when to take over
+  from a partner, what made retraining work, how small its steps need to be,
+  and what the deal analysis says about luck.
 - **Trained models:** [`models/selfplay.json`](models/) (Phase 1),
   [`models/selfplay-phase2.json`](models/) (Phase 2, played with the
-  near-finish rule) and [`models/selfplay-phase3.json`](models/) (Phase 3,
-  played with the always-pass rule), about 0.9 MB each. All three run in the
-  same JavaScript engine as the website and could become playable opponents
-  there.
+  near-finish rule), [`models/selfplay-phase3.json`](models/) (Phase 3) and
+  [`models/selfplay-phase4.json`](models/) (Phase 4, the strongest confirmed
+  version), the last two played with the always-pass rule, about 0.9 MB
+  each. All four run in the same JavaScript engine as the website and could
+  become playable opponents there.
 
 ## Limitations
 
 - **Small training budget.** The self-play agent trained for 5 hours on 3 CPU
   cores (15 core-hours), against roughly 115,000 core-hours plus a GPU for
-  DanZero, and the Phase 2 and Phase 3 versions add only 60,000 and 180,000
-  more hands. Its results
+  DanZero, and the Phase 2, 3 and 4 versions add only 60,000, 180,000 and
+  343,200 more hands. Its results
   say what Deep Monte Carlo achieves on a laptop, not what the method can
   reach.
 - **One family of opponents.** Every opponent is one of the game's own AIs, and
@@ -654,15 +795,18 @@ it does not replace the pre-registered tests in Section 6.4.
   self-play versions on 200 deals, so close choices are noisy and the kept
   version looks better on those deals than it is (−0.08 there, −0.19 on fresh
   deals). Phase 3's two-stage choice shrank that gap but did not remove it
-  (+0.08 on the first 200 deals, −0.04 over all 800, −0.01 on fresh deals).
-  The evaluations on fresh deals measure the chosen versions without that
+  (+0.08 on the first 200 deals, −0.04 over all 800, −0.01 on 500 fresh
+  deals and −0.11 on 5,000), and Phase 4's averaging kept about half its
+  lead on fresh deals (+0.11 on its 2,000 choice deals, +0.05 on 5,000 fresh
+  ones). The evaluations on fresh deals measure the chosen versions without that
   selection bias.
 - **Why retraining helped rests on one seed per run.** Phase 3 separates
-  the learning rate from the opponents, but each of the four runs was
-  trained once, from the same network and seed, and scored only against Hard
-  on 200 deals; training against Hard and Expert might still help against
-  Expert. Phases 2 and 3 were each designed after seeing the results before
-  them.
+  the learning rate from the opponents and Phase 4 adds two more rates, but
+  each of the six runs was trained once, from the same network and seed, and
+  scored only against Hard on the same 200 deals; training against Hard and
+  Expert might still help against Expert. The best rate, 1×10⁻⁵, has not
+  been tested on fresh deals. Phases 2 to 4 were each designed after seeing
+  the results before them.
 - **The deal analysis describes Expert's play.** The game logs are Expert
   playing itself, so A1 to A4 describe how Expert plays, and the deal's share
   of the outcome could differ between stronger or weaker players.
