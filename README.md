@@ -34,9 +34,10 @@ committed before any of these games ([PREREGISTRATION.md](PREREGISTRATION.md)):
 
 - **Search beats the game's hand-tuned Expert** by thinking ahead only in the
   endgame, at about 2.5 seconds per hand on one CPU core.
-- **Self-play beats Medium but not Hard** after 951,300 hands in 5 hours on
-  3 CPU cores. It plays over a partner who is already winning the trick in 72%
-  of such positions, which none of the game's AIs ever does.
+- **Self-play beats Medium but not Hard** after training for 5 hours on
+  3 CPU cores (951,300 hands; the kept checkpoint had seen 765,000). It plays
+  over a partner who is already winning the trick in 72% of such positions,
+  which none of the game's AIs ever does.
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
