@@ -1,0 +1,315 @@
+{
+  "confirm": [
+    {
+      "A": "Self-play-6",
+      "B": "Hard",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.5717,
+      "win_lo": 0.5631,
+      "win_hi": 0.5803,
+      "net": 0.4296,
+      "net_lo": 0.391,
+      "net_hi": 0.4682,
+      "seconds": 54.274
+    },
+    {
+      "A": "Self-play-6",
+      "B": "Medium",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.7883,
+      "win_lo": 0.7808,
+      "win_hi": 0.7958,
+      "net": 1.5662,
+      "net_lo": 1.5316,
+      "net_hi": 1.6008,
+      "seconds": 53.367
+    },
+    {
+      "A": "Self-play-6",
+      "B": "Expert",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.3122,
+      "win_lo": 0.3039,
+      "win_hi": 0.3205,
+      "net": -0.99,
+      "net_lo": -1.0287,
+      "net_hi": -0.9513,
+      "seconds": 146.913
+    },
+    {
+      "A": "Self-play-6",
+      "B": "Self-play-4",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.6061,
+      "win_lo": 0.5975,
+      "win_hi": 0.6147,
+      "net": 0.5895,
+      "net_lo": 0.5517,
+      "net_hi": 0.6273,
+      "seconds": 108.078
+    },
+    {
+      "A": "Self-play-4",
+      "B": "Hard",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.4817,
+      "win_lo": 0.4728,
+      "win_hi": 0.4906,
+      "net": -0.0847,
+      "net_lo": -0.124,
+      "net_hi": -0.0454,
+      "seconds": 58.332
+    },
+    {
+      "A": "Self-play-4",
+      "B": "Medium",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.7031,
+      "win_lo": 0.6947,
+      "win_hi": 0.7115,
+      "net": 1.1067,
+      "net_lo": 1.0688,
+      "net_hi": 1.1446,
+      "seconds": 54.561
+    },
+    {
+      "A": "Self-play-4",
+      "B": "Expert",
+      "level": "2",
+      "deals": 5000,
+      "hands": 10000,
+      "win_rate": 0.2208,
+      "win_lo": 0.2132,
+      "win_hi": 0.2284,
+      "net": -1.5414,
+      "net_lo": -1.5778,
+      "net_hi": -1.505,
+      "seconds": 156.166
+    },
+    {
+      "A": "Search",
+      "B": "Self-play-6",
+      "level": "2",
+      "deals": 500,
+      "hands": 1000,
+      "win_rate": 0.728,
+      "win_lo": 0.703,
+      "win_hi": 0.753,
+      "net": 1.262,
+      "net_lo": 1.1499,
+      "net_hi": 1.3741,
+      "seconds": 655.46
+    }
+  ],
+  "a3_over_phase4": {
+    "Hard": {
+      "deals": 5000,
+      "gain": 0.514,
+      "lo": 0.463,
+      "hi": 0.566
+    },
+    "Medium": {
+      "deals": 5000,
+      "gain": 0.46,
+      "lo": 0.412,
+      "hi": 0.507
+    },
+    "Expert": {
+      "deals": 5000,
+      "gain": 0.551,
+      "lo": 0.502,
+      "hi": 0.601
+    }
+  },
+  "verdicts": {
+    "a3_stronger_than_phase4": true,
+    "a3_beats_hard": true
+  },
+  "learning_rates": {
+    "iterations": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "deals": 200,
+    "runs": {
+      "v6c": {
+        "learning_rate": 5e-06,
+        "seed": 0,
+        "mean": 0.3688,
+        "lo": 0.264,
+        "hi": 0.4735
+      },
+      "v4a": {
+        "learning_rate": 1e-05,
+        "seed": 0,
+        "mean": 0.3741,
+        "lo": 0.2646,
+        "hi": 0.4836
+      },
+      "v3a": {
+        "learning_rate": 5e-05,
+        "seed": 0,
+        "mean": -0.1837,
+        "lo": -0.2819,
+        "hi": -0.0856
+      },
+      "v4b": {
+        "learning_rate": 0.0001,
+        "seed": 0,
+        "mean": -0.5422,
+        "lo": -0.6368,
+        "hi": -0.4476
+      },
+      "v3b": {
+        "learning_rate": 0.0003,
+        "seed": 0,
+        "mean": -1.0791,
+        "lo": -1.1626,
+        "hi": -0.9955
+      },
+      "v6d": {
+        "learning_rate": 5e-06,
+        "seed": 1,
+        "mean": 0.41,
+        "lo": 0.2979,
+        "hi": 0.5221
+      },
+      "v6a": {
+        "learning_rate": 1e-05,
+        "seed": 1,
+        "mean": 0.3594,
+        "lo": 0.2508,
+        "hi": 0.4679
+      },
+      "v5a": {
+        "learning_rate": 5e-05,
+        "seed": 1,
+        "mean": -0.1894,
+        "lo": -0.2841,
+        "hi": -0.0947
+      },
+      "v5b": {
+        "learning_rate": 0.0003,
+        "seed": 1,
+        "mean": -1.0684,
+        "lo": -1.1573,
+        "hi": -0.9796
+      },
+      "v6b": {
+        "learning_rate": 1e-05,
+        "seed": 2,
+        "mean": 0.3491,
+        "lo": 0.244,
+        "hi": 0.4541
+      },
+      "v5c": {
+        "learning_rate": 5e-05,
+        "seed": 2,
+        "mean": -0.1928,
+        "lo": -0.2889,
+        "hi": -0.0967
+      },
+      "v5d": {
+        "learning_rate": 0.0003,
+        "seed": 2,
+        "mean": -1.1066,
+        "lo": -1.1912,
+        "hi": -1.0219
+      }
+    },
+    "contrasts": {
+      "1e-5 minus 5e-5": {
+        "by_seed": {
+          "0": {
+            "runs": [
+              "v4a",
+              "v3a"
+            ],
+            "mean": 0.5578,
+            "lo": 0.4541,
+            "hi": 0.6615
+          },
+          "1": {
+            "runs": [
+              "v6a",
+              "v5a"
+            ],
+            "mean": 0.5487,
+            "lo": 0.4387,
+            "hi": 0.6588
+          },
+          "2": {
+            "runs": [
+              "v6b",
+              "v5c"
+            ],
+            "mean": 0.5419,
+            "lo": 0.4348,
+            "hi": 0.649
+          }
+        },
+        "all_seeds": {
+          "mean": 0.5495,
+          "lo": 0.4782,
+          "hi": 0.6207
+        },
+        "sd_across_seeds": 0.008,
+        "above_zero": {
+          "0": true,
+          "1": true,
+          "2": true
+        }
+      },
+      "5e-6 minus 1e-5": {
+        "by_seed": {
+          "0": {
+            "runs": [
+              "v6c",
+              "v4a"
+            ],
+            "mean": -0.0053,
+            "lo": -0.1116,
+            "hi": 0.101
+          },
+          "1": {
+            "runs": [
+              "v6d",
+              "v6a"
+            ],
+            "mean": 0.0506,
+            "lo": -0.0578,
+            "hi": 0.1591
+          }
+        },
+        "all_seeds": {
+          "mean": 0.0227,
+          "lo": -0.0567,
+          "hi": 0.102
+        },
+        "sd_across_seeds": 0.0395,
+        "above_zero": {
+          "0": false,
+          "1": false
+        }
+      }
+    }
+  }
+}
