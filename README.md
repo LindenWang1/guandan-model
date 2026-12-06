@@ -72,14 +72,14 @@ in advance and exploratory ([PHASE3.md](PHASE3.md)), on 500 more fresh deals:
 **Phase 4: averaging, step size and precision.** Planned in advance and
 exploratory ([PHASE4.md](PHASE4.md)), on 5,000 more fresh deals:
 
-- **Averaging the weights of the gentle run's checkpoints gives the strongest
-  confirmed version,** 0.15 levels per hand better than the Phase 2 version
+- **Averaging the weights of the gentle run's checkpoints gives a stronger
+  version,** 0.15 levels per hand better than the Phase 2 version
   against Hard (+0.10 to +0.20, paired by deal). It still loses narrowly to
   Hard (−0.05, −0.09 to −0.02) and to Expert (−1.54), and search beats it by
   1.93.
 - **Every smaller learning rate tried did better.** At 1×10⁻⁵ the network
   beat Hard on the 200 choice deals (+0.37, +0.26 to +0.48), against −0.18
-  at 5×10⁻⁵; this has not yet been tested on fresh deals.
+  at 5×10⁻⁵.
 - **Its predicted results are calibrated:** regressing how hands ended on
   what it predicted gives a slope of 0.95, where 1 is perfect.
 
@@ -96,6 +96,20 @@ advance and exploratory ([PHASE5.md](PHASE5.md)):
 - **Training changed how the network plays, not how much it plays like
   Expert:** on the same 15,271 positions the Phase 4 version passes less and
   bombs more than the Phase 1 network, and agrees with Expert just as often.
+
+**Phase 6: smaller steps, on fresh deals and other seeds.** Planned in advance
+and exploratory ([PHASE6.md](PHASE6.md)), on 5,000 more fresh deals:
+
+- **Self-play now beats Hard.** Averaging the weights of the 1×10⁻⁵ run gives
+  the strongest version, which beats Hard by 0.43 levels per hand (+0.39 to
+  +0.47), 0.51 better than the Phase 4 version on the same deals (+0.46 to
+  +0.57). It still loses to Expert (−0.99), and search beats it by 1.26.
+- **The gain of 1×10⁻⁵ over 5×10⁻⁵ holds for other training seeds:** +0.56,
+  +0.55 and +0.54 levels per hand against Hard for seeds 0, 1 and 2, +0.55
+  over all three (+0.48 to +0.62).
+- **Smaller still does not help:** halving the rate again, to 5×10⁻⁶, changed
+  the score by +0.02 levels per hand over two seeds (−0.06 to +0.10), so the
+  gain from smaller steps has levelled off.
 
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
@@ -165,13 +179,17 @@ python ml/analysis_phase4.py report --out .
 
 # Phase 5: two more seeds, network-guided search and play style (about 8 hours)
 bash ml/run_phase5.sh
+
+# Phase 6: the averaged 1e-5 network on fresh deals, then four more runs at
+# small learning rates (about 6.5 hours)
+bash ml/run_phase6.sh
 ```
 
 Training speed depends on the machine, so a new run stops at a different
 iteration; the trained networks used in the report are `models/selfplay.json`
 (Phase 1), `models/selfplay-phase2.json` (Phase 2),
-`models/selfplay-phase3.json` (Phase 3) and `models/selfplay-phase4.json`
-(Phase 4).
+`models/selfplay-phase3.json` (Phase 3), `models/selfplay-phase4.json`
+(Phase 4) and `models/selfplay-phase6.json` (Phase 6).
 
 ## License
 

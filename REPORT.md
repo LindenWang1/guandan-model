@@ -29,9 +29,8 @@ committed before the final games:
   the Phase 2 version against Hard (+0.10 to +0.20) on 5,000 fresh deals,
   though it still loses narrowly to Hard (−0.05, −0.09 to −0.02) and to
   Expert (−1.54). Every smaller learning rate tried did better; at 1×10⁻⁵
-  the network beat Hard on the choice deals (+0.37, +0.26 to +0.48), a result
-  not yet tested on fresh deals. Its predicted results are calibrated (slope
-  0.95, where 1 is perfect).
+  the network beat Hard on the choice deals (+0.37, +0.26 to +0.48). Its
+  predicted results are calibrated (slope 0.95, where 1 is perfect).
 - **Phase 5 (exploratory) checked and extended this:** the smaller learning
   rate's gain held for two more training seeds (+0.90 levels per hand over
   three seeds, +0.83 to +0.96, varying by 0.02 between seeds). Letting the
@@ -39,6 +38,14 @@ committed before the final games:
   search's simulated hands made search worse (−0.10, −0.17 to −0.04). On
   15,271 of Expert's positions, every network bombs far more often than
   Expert.
+- **Phase 6 (exploratory) made self-play beat Hard:** averaging the weights
+  of the 1×10⁻⁵ run gave a version that beats Hard on 5,000 fresh deals
+  (+0.43, +0.39 to +0.47), 0.51 levels per hand better than the Phase 4
+  version on the same deals, and loses to Expert by less (−0.99). The gain
+  over 5×10⁻⁵ held for two more seeds (+0.55 over three seeds, +0.48 to
+  +0.62). Halving the rate again, to 5×10⁻⁶, changed little (+0.02, −0.06 to
+  +0.10), so the gain has levelled off. Search still beats the new version by
+  1.26.
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
@@ -857,6 +864,103 @@ what it would play. Intervals come from a bootstrap over deals:
 Phase 5 was designed after seeing the Phase 4 results, so it is exploratory;
 it does not replace the pre-registered tests in Section 6.4.
 
+### 6.10 Phase 6: Smaller Steps, on Fresh Deals and Other Seeds
+
+Phase 4 found that every smaller learning rate did better, with the smallest,
+1×10⁻⁵, beating Hard on the choice deals; but no version of that run had
+played fresh deals, and like every step-size run it used one seed. Phase 6
+took these up, planned and committed before it trained or played
+([PHASE6.md](PHASE6.md)). It is exploratory, like Phases 2 to 5.
+
+**The average of v4a on fresh deals.** A3 is the mean of the weights of every
+saved v4a checkpoint from iteration 50 to its last (63 networks, 50 to 666),
+built exactly as the Phase 4 version was built from v3a and played with the
+always-pass rule. It was the only candidate, so nothing was chosen on these
+deals, and it is kept as [`models/selfplay-phase6.json`](models/) whatever
+the result. A3 and the Phase 4 version each played the same 5,000 new deals
+(55001 to 60000) at level 2 against Hard, Medium and Expert, so every
+difference is paired deal by deal
+([`results/phase6/tables.md`](results/phase6/tables.md)):
+
+| Matchup | Hands | First agent wins (95% CI) | Net levels/hand (95% CI) |
+| --- | --- | --- | --- |
+| Self-play, Phase 6 (A3) vs Hard | 10,000 | 57.2% (56.3 to 58.0) | +0.43 (+0.39 to +0.47) |
+| Self-play, Phase 6 (A3) vs Medium | 10,000 | 78.8% (78.1 to 79.6) | +1.57 (+1.53 to +1.60) |
+| Self-play, Phase 6 (A3) vs Expert | 10,000 | 31.2% (30.4 to 32.1) | −0.99 (−1.03 to −0.95) |
+| Self-play, Phase 4 vs Hard | 10,000 | 48.2% (47.3 to 49.1) | −0.08 (−0.12 to −0.05) |
+| Self-play, Phase 4 vs Medium | 10,000 | 70.3% (69.5 to 71.2) | +1.11 (+1.07 to +1.14) |
+| Self-play, Phase 4 vs Expert | 10,000 | 22.1% (21.3 to 22.8) | −1.54 (−1.58 to −1.50) |
+| Self-play, Phase 6 (A3) vs Self-play, Phase 4 | 10,000 | 60.6% (59.7 to 61.5) | +0.59 (+0.55 to +0.63) |
+| Search (t1) vs Self-play, Phase 6 (A3) | 1,000 | 72.8% (70.3 to 75.3) | +1.26 (+1.15 to +1.37) |
+
+| A3 minus the Phase 4 version, same deals | Levels/hand (95% CI) |
+| --- | --- |
+| vs Hard | +0.51 (+0.46 to +0.57) |
+| vs Medium | +0.46 (+0.41 to +0.51) |
+| vs Expert | +0.55 (+0.50 to +0.60) |
+
+- **A3 is stronger than the Phase 4 version,** by 0.51 levels per hand
+  against Hard (+0.46 to +0.57), the main comparison PHASE6.md named, by
+  similar margins against Medium and Expert, and by 0.59 head to head (+0.55
+  to +0.63). The smaller learning rate's lead on the choice deals (+0.56 for
+  v4a over v3a) carried over to fresh deals almost whole.
+- **Self-play now beats Hard:** A3 scores +0.43 levels per hand against it
+  (+0.39 to +0.47) and wins 57% of hands. The Phase 4 version scores −0.08
+  here, close to its −0.05 on deals 50001 to 55000.
+- **It still loses to Expert,** by 0.99 levels per hand (−1.03 to −0.95),
+  though that is 0.55 less than the Phase 4 version and 1.21 less than the
+  Phase 1 network (−2.20 on the pre-registered deals).
+- **Search still wins easily,** by 1.26 levels per hand against A3 on the
+  first 500 of these deals (55001 to 55500), against 1.93 over the Phase 4
+  version on other deals in Section 6.8.
+
+**Seeds.** Two new runs at 1×10⁻⁵, v6a and v6b, repeated v4a with seeds 1
+and 2, so each pairs with the Phase 5 run at 5×10⁻⁵ that shares its seed and
+training deals (v5a and v5c). All were scored as before: every 50th
+checkpoint and the last on the 200 choice deals (600201 to 600400) against
+Hard, each deal's score averaged over iterations 50 to 400:
+
+| Seed | 1×10⁻⁵ | 5×10⁻⁵ | 1×10⁻⁵ minus 5×10⁻⁵, paired (95% CI) |
+| --- | --- | --- | --- |
+| 0 (v4a, v3a) | +0.37 (+0.26 to +0.48) | −0.18 (−0.28 to −0.09) | +0.56 (+0.45 to +0.66) |
+| 1 (v6a, v5a) | +0.36 (+0.25 to +0.47) | −0.19 (−0.28 to −0.09) | +0.55 (+0.44 to +0.66) |
+| 2 (v6b, v5c) | +0.35 (+0.24 to +0.45) | −0.19 (−0.29 to −0.10) | +0.54 (+0.43 to +0.65) |
+| All three | – | – | +0.55 (+0.48 to +0.62) |
+
+- **The Phase 4 finding replicates for both new seeds:** each interval lies
+  well above 0, and every run at 1×10⁻⁵ beats Hard on these deals.
+- **Seeds barely matter here either.** The effect's standard deviation across
+  the three seeds is 0.01 levels per hand, against 0.02 for 5×10⁻⁵ against
+  3×10⁻⁴ in Phase 5, and at each of the two rates the three runs land within
+  0.03 of one another.
+
+**Smaller still.** Two more runs halved the rate again, to 5×10⁻⁶: v6c with
+seed 0 and v6d with seed 1, each paired with the run at 1×10⁻⁵ that shares its
+seed and training deals (v4a and v6a), and scored the same way:
+
+| Seed | 5×10⁻⁶ | 1×10⁻⁵ | 5×10⁻⁶ minus 1×10⁻⁵, paired (95% CI) |
+| --- | --- | --- | --- |
+| 0 (v6c, v4a) | +0.37 (+0.26 to +0.47) | +0.37 (+0.26 to +0.48) | −0.01 (−0.11 to +0.10) |
+| 1 (v6d, v6a) | +0.41 (+0.30 to +0.52) | +0.36 (+0.25 to +0.47) | +0.05 (−0.06 to +0.16) |
+| Both | – | – | +0.02 (−0.06 to +0.10) |
+
+![How small should the learning rate be?](figures/p6_learning_rate.png)
+
+- **The gain from smaller steps has levelled off.** Halving the rate again
+  changed the score by +0.02 levels per hand over the two seeds, and that
+  interval covers 0, as does each seed's; in the terms PHASE6.md set, the
+  trend has levelled off within what 200 deals can show. The interval allows
+  a further gain of at most about 0.1 levels per hand, against 0.55 for the
+  step from 5×10⁻⁵ to 1×10⁻⁵ (right panel).
+- **Both runs at 5×10⁻⁶ beat Hard on these deals,** like every run at
+  1×10⁻⁵, and the two lie 0.04 apart, so seeds matter as little here. Over
+  the five rates tried, the score rises steadily as the rate falls from
+  3×10⁻⁴ to 1×10⁻⁵ and then flattens (left panel). No network at 5×10⁻⁶ was
+  averaged or played on fresh deals, so A3 stays the kept version.
+
+Phase 6 was designed after seeing the Phase 4 results, so it is exploratory;
+it does not replace the pre-registered tests in Section 6.4.
+
 ## 7. Narrowed Research Questions
 
 1. **On a laptop budget, which buys more playing strength over a hand-tuned
@@ -876,27 +980,28 @@ it does not replace the pre-registered tests in Section 6.4.
   final games ([PREREGISTRATION.md](PREREGISTRATION.md)) and every number
   traceable to a file in [`results/`](results/).
 - **Presentation:** a short talk built on Figures E1, E2 and A4, the two
-  Phase 2 figures, the Phase 3 figure, the two Phase 4 figures and the two
-  Phase 5 figures: the question, the two methods, the head-to-head results,
-  when to take over from a partner, what made retraining work, how small its
-  steps need to be, whether that holds for other seeds, how the network
-  plays, and what the deal analysis says about luck.
+  Phase 2 figures, the Phase 3 figure, the two Phase 4 figures, the two
+  Phase 5 figures and the Phase 6 figure: the question, the two methods, the
+  head-to-head results, when to take over from a partner, what made
+  retraining work, how small its steps need to be, whether that holds for
+  other seeds, how the network plays, and what the deal analysis says about
+  luck.
 - **Trained models:** [`models/selfplay.json`](models/) (Phase 1),
   [`models/selfplay-phase2.json`](models/) (Phase 2, played with the
-  near-finish rule), [`models/selfplay-phase3.json`](models/) (Phase 3) and
-  [`models/selfplay-phase4.json`](models/) (Phase 4, the strongest confirmed
-  version), the last two played with the always-pass rule, about 0.9 MB
-  each. All four run in the same JavaScript engine as the website and could
-  become playable opponents there.
+  near-finish rule), [`models/selfplay-phase3.json`](models/) (Phase 3),
+  [`models/selfplay-phase4.json`](models/) (Phase 4) and
+  [`models/selfplay-phase6.json`](models/) (Phase 6, the strongest version
+  and the only one that beats Hard), the last three played with the
+  always-pass rule, about 0.9 MB each. All five run in the same JavaScript
+  engine as the website and could become playable opponents there.
 
 ## Limitations
 
 - **Small training budget.** The self-play agent trained for 5 hours on 3 CPU
   cores (15 core-hours), against roughly 115,000 core-hours plus a GPU for
-  DanZero, and the Phase 2, 3 and 4 versions add only 60,000, 180,000 and
-  343,200 more hands. Its results
-  say what Deep Monte Carlo achieves on a laptop, not what the method can
-  reach.
+  DanZero, and the Phase 2, 3, 4 and 6 versions add only 60,000, 180,000,
+  343,200 and 399,600 more hands. Its results say what Deep Monte Carlo
+  achieves on a laptop, not what the method can reach.
 - **One family of opponents.** Every opponent is one of the game's own AIs, and
   the search agent uses Expert inside its simulations. Beating Expert shows an
   improvement over Expert, not strength against people or against other
@@ -918,13 +1023,13 @@ it does not replace the pre-registered tests in Section 6.4.
   lead on fresh deals (+0.11 on its 2,000 choice deals, +0.05 on 5,000 fresh
   ones). The evaluations on fresh deals measure the chosen versions without that
   selection bias.
-- **Most of why retraining helped rests on one seed per run.** Phase 5
-  repeated the main contrast, 5×10⁻⁵ against 3×10⁻⁴, with two more training
-  seeds, and it held. The other runs were each trained once, from the same
-  network and seed, and every run was scored only against Hard on the same
-  200 deals; training against Hard and Expert might still help against
-  Expert. The best rate, 1×10⁻⁵, has not been tested on fresh deals. Phases
-  2 to 5 were each designed after seeing the results before them.
+- **Some of why retraining helped rests on one seed per run.** Phase 5
+  repeated 5×10⁻⁵ against 3×10⁻⁴ with two more training seeds, and Phase 6
+  repeated 1×10⁻⁵ against 5×10⁻⁵, and both held. The other runs were each
+  trained once, from the same network, and every run was scored only
+  against Hard on the same 200 deals; training against Hard and Expert might
+  still help against Expert. Phases 2 to 6 were each designed after seeing
+  the results before them.
 - **The deal analysis describes Expert's play.** The game logs are Expert
   playing itself, so A1 to A4 describe how Expert plays, and the deal's share
   of the outcome could differ between stronger or weaker players.

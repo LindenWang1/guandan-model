@@ -1,7 +1,7 @@
 # Trained Models
 
 Each file is one self-play network, saved as JSON so that the game's own
-JavaScript engine can run it (`agents/neural.mjs`) with no Python. All four
+JavaScript engine can run it (`agents/neural.mjs`) with no Python. All five
 share one design and differ only in how they were trained and chosen. The full
 account is in [REPORT.md](../REPORT.md), Section 6.
 
@@ -17,7 +17,7 @@ account is in [REPORT.md](../REPORT.md), Section 6.
 | Size | About 0.9 MB each |
 | Check | The JavaScript and PyTorch versions agree to within 3×10⁻⁸ (`ml/check_parity.py`) |
 
-## The Four Versions
+## The Five Versions
 
 | File | Phase | How it was made | Play it as |
 | --- | --- | --- | --- |
@@ -25,6 +25,7 @@ account is in [REPORT.md](../REPORT.md), Section 6.
 | `selfplay-phase2.json` | 2 | Continued from Phase 1 at 5×10⁻⁵, 30% of hands against Hard and Expert, near-finish rule (run v2d); iteration 100 (60,000 more hands), the best of 32 checkpoints on 200 choice deals | `neural-finish:3:models/selfplay-phase2.json` |
 | `selfplay-phase3.json` | 3 | Continued from Phase 1 at 5×10⁻⁵, self-play only, always passing to a winning partner (run v3a); iteration 300 (180,000 more hands), chosen in two stages over 800 deals | `neural-pass:models/selfplay-phase3.json` |
 | `selfplay-phase4.json` | 4 | The mean of the weights of every v3a checkpoint from iteration 50 to its last, 572 (stochastic weight averaging) | `neural-pass:models/selfplay-phase4.json` |
+| `selfplay-phase6.json` | 6 | The mean of the weights of every checkpoint from iteration 50 to its last, 666, of run v4a: continued from Phase 1 at 1×10⁻⁵, self-play only, always passing to a winning partner | `neural-pass:models/selfplay-phase6.json` |
 
 The rule in the last column is the one each version was trained with and is
 part of the agent: `neural` may play over a partner who is winning the trick,
@@ -36,8 +37,10 @@ the game's built-in AIs do. The training seed was 0 for every version.
 
 Net levels per hand at level 2 on duplicate deals the version was never chosen
 on, with 95% intervals. Phases 2 to 4 played the same 5,000 deals (50001–55000,
-10,000 hands per matchup) in Phase 4; the Phase 1 network played the 500 deals
-of the pre-registered final test (10001–10500, 1,000 hands per matchup).
+10,000 hands per matchup) in Phase 4; Phase 6 played 5,000 newer deals
+(55001–60000), on which the Phase 4 version scored within 0.03 of its results
+above; the Phase 1 network played the 500 deals of the pre-registered final
+test (10001–10500, 1,000 hands per matchup).
 
 | Version | vs Medium | vs Hard | vs Expert |
 | --- | --- | --- | --- |
@@ -45,21 +48,28 @@ of the pre-registered final test (10001–10500, 1,000 hands per matchup).
 | Phase 2 | +0.99 (+0.95 to +1.03) | −0.21 (−0.25 to −0.17) | −1.71 (−1.74 to −1.68) |
 | Phase 3 | +1.08 (+1.04 to +1.12) | −0.11 (−0.14 to −0.07) | −1.60 (−1.63 to −1.56) |
 | Phase 4 | +1.12 (+1.08 to +1.16) | −0.05 (−0.09 to −0.02) | −1.54 (−1.57 to −1.50) |
+| Phase 6 | +1.57 (+1.53 to +1.60) | +0.43 (+0.39 to +0.47) | −0.99 (−1.03 to −0.95) |
 
-The Phase 4 version is the strongest confirmed: it beats the Phase 2 version
-head to head by +0.17 (+0.13 to +0.20), its predicted results are calibrated
-(slope 0.95 over 209,317 choices), and the endgame search agent still beats it
-by +1.93 (+1.83 to +2.03). Sources:
-[`results/final_table.md`](../results/final_table.md) and
-[`results/phase4/tables.md`](../results/phase4/tables.md).
+The Phase 6 version is the strongest, and the only one that beats Hard: on
+the same deals it scores 0.51 levels per hand more than the Phase 4 version
+against Hard (+0.46 to +0.57) and beats it head to head by +0.59 (+0.55 to
++0.63). The endgame search agent still beats it by +1.26 (+1.15 to +1.37).
+Among the earlier versions, the Phase 4 version beats the Phase 2 version head
+to head by +0.17 (+0.13 to +0.20), and its predicted results are calibrated
+(slope 0.95 over 209,317 choices). Sources:
+[`results/final_table.md`](../results/final_table.md),
+[`results/phase4/tables.md`](../results/phase4/tables.md) and
+[`results/phase6/tables.md`](../results/phase6/tables.md).
 
 ## Use
 
 ```bash
-node agents/tournament.mjs neural-pass:models/selfplay-phase4.json hard --deals 100
+node agents/tournament.mjs neural-pass:models/selfplay-phase6.json hard --deals 100
 ```
 
-Limits: each version was trained with one seed on one laptop's budget, and was
-scored against the game's own AIs, not people. Like the built-in AIs, it sees
+Limits: each version was trained with one seed on one laptop's budget, though
+training runs repeated with two other seeds in Phases 5 and 6 scored within
+0.05 levels per hand of the seed-0 runs. Each was scored against the game's own
+AIs, not people. Like the built-in AIs, it sees
 only what a real player knows: its own cards, public card counts and the cards
 already played.

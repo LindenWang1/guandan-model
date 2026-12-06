@@ -99,3 +99,9 @@ in Phase 5, and seed 0 on the same deals as every earlier run, so each
 comparison above shares its training deals as well as its scoring deals. The
 new code was checked with tiny settings before the runs; those check runs
 were discarded and decided nothing.
+
+## Results
+
+In [REPORT.md](REPORT.md) Section 6.10, with every table in
+[`results/phase6/tables.md`](results/phase6/tables.md). Every run is
+reproduced by [`ml/run_phase6.sh`](ml/run_phase6.sh).
