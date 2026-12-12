@@ -22,6 +22,9 @@ the rules people play online.
 
 ## Results
 
+The results as presented at the SAAS Data Foundations talk on December 8,
+2026 are frozen at tag `v1.0-df-final`; see [FROZEN.md](FROZEN.md).
+
 On 500 fresh duplicate deals (1,000 hands per matchup), with the plan
 committed before any of these games ([PREREGISTRATION.md](PREREGISTRATION.md)):
 
