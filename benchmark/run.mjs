@@ -1,0 +1,258 @@
+// Runs the OpenGuanDan benchmark from one command and writes the results
+// with 95% confidence intervals.
+//
+//   sh benchmark/fetch.sh                  # once: OpenGuanDan and the bots
+//   node benchmark/run.mjs [--config benchmark/baseline.json]
+//       [--cache .cache/benchmark] [--jobs 4] [--out results/benchmark/baseline.json]
+//       [--only <text>]
+//
+// A config lists pairings: one of our agents (any spec agents/tournament.mjs
+// accepts) against an opponent, "bot:<name>" for a competition bot in
+// benchmark/bots.json or "agent:<spec>" for another of our agents. Each
+// pairing plays `seeds` deals twice, once from each side: the table seed is
+// the same, so the two teams swap cards and seats. The same table seeds are
+// used for every pairing, so agents are compared on the same deals.
+// An agent against itself (a mirror) plays each deal once, from side A, and
+// checks that seats 0 and 2 have no edge. --only keeps the pairings whose
+// name contains the text.
+//
+// Matches run in OpenGuanDan's own simulator (benchmark/driver.py), spread
+// over --jobs processes. Every match is fully determined by its seeds, so a
+// rerun gives the same results.
+
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { spawn, execFileSync } from "node:child_process";
+import { parseArgs } from "node:util";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { wilson } from "./stats.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "..");
+
+export const pairingName = (p) => `${p.agent} vs ${p.opponent}`;
+
+// The four seats of one match. Our agent sits at seats 0 and 2 on side A
+// and at seats 1 and 3 on side B.
+export function seatsFor(pairing, side, matchSeed, { cache, bots }) {
+  const ours = (spec, k) => ({
+    cmd: ["node", join(HERE, "seat.mjs"), "--agent", spec, "--seed", String(matchSeed * 4 + k)],
+  });
+  const opponent = (k, i) => {
+    const o = pairing.opponent;
+    if (o.startsWith("agent:")) return ours(o.slice(6), k);
+    if (!o.startsWith("bot:")) throw Error(`Unknown opponent ${o}`);
+    const bot = bots[o.slice(4)];
+    if (!bot) throw Error(`No bot ${o}`);
+    const dir = join(cache, "guandan_mcc", bot.dir);
+    return {
+      cmd: [
+        "python3", "-I", join(HERE, "bothost.py"),
+        "--dir", dir, "--client", bot.clients[i],
+        "--name", `client${k}`, "--seed", String(matchSeed * 4 + k),
+      ],
+      copy: (bot.copy ?? []).map((f) => join(dir, f)),
+    };
+  };
+  const seats = [];
+  const ourSeats = side === "A" ? [0, 2] : [1, 3];
+  let i = 0;
+  for (let k = 0; k < 4; k++)
+    seats.push(ourSeats.includes(k) ? ours(pairing.agent, k) : opponent(k, i++));
+  return seats;
+}
+
+// An agent against itself would play the same match from both sides, so a
+// mirror pairing plays side A only.
+const isMirror = (p) => p.opponent === `agent:${p.agent}`;
+
+export function matchList(config, env) {
+  const list = [];
+  for (const p of config.pairings) {
+    for (let s = 1; s <= p.seeds; s++) {
+      const seed = config.seed + s;
+      for (const side of isMirror(p) ? ["A"] : ["A", "B"])
+        list.push({
+          id: `${pairingName(p)} | seed ${seed} | side ${side}`,
+          pairing: pairingName(p),
+          seed,
+          side,
+          seats: seatsFor(p, side, seed, env),
+        });
+    }
+  }
+  return list;
+}
+
+function runJob(job, file) {
+  writeFileSync(file, JSON.stringify(job));
+  return new Promise((done, fail) => {
+    const child = spawn("python3", ["-I", join(HERE, "driver.py"), file], {
+      env: { ...process.env, PYTHONHASHSEED: "0" },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    const results = [];
+    let buffer = "";
+    child.stdout.on("data", (d) => {
+      buffer += d;
+      let n;
+      while ((n = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, n);
+        buffer = buffer.slice(n + 1);
+        if (!line.trim()) continue;
+        const r = JSON.parse(line);
+        results.push(r);
+        process.stderr.write(`${r.error ? "ERROR " : ""}${r.id}${r.error ? `: ${r.error}` : ""}\n`);
+      }
+    });
+    child.on("exit", (code) =>
+      code === 0 ? done(results) : fail(Error(`driver exited with ${code}`)),
+    );
+  });
+}
+
+// Sums one of our seats' SEATSTATS into a running total.
+function addStats(total, s) {
+  for (const [k, v] of Object.entries(s)) {
+    if (typeof v === "number") total[k] = (total[k] ?? 0) + v;
+    else if (v && typeof v === "object") addStats((total[k] ??= {}), v);
+  }
+}
+
+export function summarise(config, matches, results) {
+  const byId = new Map(results.map((r) => [r.id, r]));
+  return config.pairings.map((p) => {
+    const name = pairingName(p);
+    const mine = matches.filter((m) => m.pairing === name).map((m) => ({ m, r: byId.get(m.id) }));
+    const errors = mine.filter(({ r }) => !r || r.error);
+    const played = mine.filter(({ r }) => r && !r.error);
+    const won = played.filter(({ m, r }) => r.winner === (m.side === "A" ? 0 : 1));
+    const bySeed = {};
+    for (const { m, r } of played)
+      (bySeed[m.seed] ??= []).push(r.winner === (m.side === "A" ? 0 : 1));
+    const pairs = { both: 0, split: 0, neither: 0 };
+    for (const w of Object.values(bySeed))
+      if (w.length === 2) pairs[w[0] && w[1] ? "both" : w[0] || w[1] ? "split" : "neither"]++;
+    const ourStats = {};
+    for (const { m, r } of played)
+      for (const k of m.side === "A" ? [0, 2] : [1, 3]) if (r.seats?.[k]) addStats(ourStats, r.seats[k]);
+    delete ourStats.agent;
+    const ci = wilson(won.length, played.length);
+    // With the same agent on all four seats, the win rate measures whether
+    // seats 0 and 2 have an edge.
+    let seatCheck;
+    if (isMirror(p)) {
+      const sideA = played.filter(({ m }) => m.side === "A");
+      const team0 = sideA.filter(({ r }) => r.winner === 0).length;
+      const c = wilson(team0, sideA.length);
+      seatCheck = { matches: sideA.length, team0Wins: team0, rate: c.rate, ci95: [c.low, c.high] };
+    }
+    return {
+      pairing: name,
+      agent: p.agent,
+      opponent: p.opponent,
+      seeds: p.seeds,
+      matches: played.length,
+      wins: won.length,
+      winRate: ci.rate,
+      ci95: [ci.low, ci.high],
+      seedPairs: pairs,
+      errors: errors.map(({ m, r }) => ({ id: m.id, error: r?.error ?? "no result" })),
+      meanHands: played.reduce((a, { r }) => a + r.hands.length, 0) / (played.length || 1),
+      resets: played.reduce((a, { r }) => a + r.resets, 0),
+      seconds: Math.round(played.reduce((a, { r }) => a + r.seconds.reduce((x, y) => x + y, 0), 0) * 10) / 10,
+      ourSeats: ourStats,
+      ...(seatCheck && { seatCheck }),
+    };
+  });
+}
+
+const pct = (x) => (x == null ? "-" : `${(100 * x).toFixed(1)}%`);
+
+export function table(summary) {
+  const rows = [
+    "| Our agent | Opponent | Matches | Our wins | Win rate | 95% interval | Errors |",
+    "|---|---|---:|---:|---:|---|---:|",
+  ];
+  for (const s of summary)
+    rows.push(
+      `| ${s.agent} | ${s.opponent} | ${s.matches} | ${s.wins} | ${pct(s.winRate)} | ${pct(s.ci95[0])} to ${pct(s.ci95[1])} | ${s.errors.length} |`,
+    );
+  const checks = summary.filter((s) => s.seatCheck);
+  if (checks.length) rows.push("", "Seat check (an agent against itself; seats 0 and 2 should win about half):", "");
+  for (const s of checks) {
+    const c = s.seatCheck;
+    rows.push(`- ${s.agent}: seats 0 and 2 won ${c.team0Wins} of ${c.matches} (${pct(c.rate)}, 95% interval ${pct(c.ci95[0])} to ${pct(c.ci95[1])})`);
+  }
+  return rows.join("\n") + "\n";
+}
+
+function commitOf(dir) {
+  try {
+    return execFileSync("git", ["-C", dir, "rev-parse", "HEAD"]).toString().trim();
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      config: { type: "string", default: join(HERE, "baseline.json") },
+      cache: { type: "string", default: join(ROOT, ".cache/benchmark") },
+      jobs: { type: "string", default: "4" },
+      out: { type: "string", default: join(ROOT, "results/benchmark/baseline.json") },
+      only: { type: "string" },
+    },
+  });
+  const config = JSON.parse(readFileSync(values.config, "utf8"));
+  if (values.only) config.pairings = config.pairings.filter((p) => pairingName(p).includes(values.only));
+  const cache = resolve(values.cache);
+  const bots = JSON.parse(readFileSync(join(HERE, "bots.json"), "utf8"));
+  const matches = matchList(config, { cache, bots });
+  const jobs = Math.max(1, Number(values.jobs));
+  const temp = mkdtempSync(join(tmpdir(), "guandan-benchmark-"));
+  const t0 = Date.now();
+  let results;
+  try {
+    const chunks = Array.from({ length: jobs }, () => []);
+    matches.forEach((m, i) => chunks[i % jobs].push({ id: m.id, seed: m.seed, seats: m.seats }));
+    const base = {
+      ogd: join(cache, "OpenGuanDan", "guandan-java"),
+      maxHands: config.maxHands ?? 500,
+      timeout: config.timeout ?? 900,
+    };
+    const parts = await Promise.all(
+      chunks.filter((c) => c.length).map((c, i) => runJob({ ...base, matches: c }, join(temp, `job${i}.json`))),
+    );
+    results = parts.flat();
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+  const order = new Map(matches.map((m, i) => [m.id, i]));
+  results.sort((a, b) => order.get(a.id) - order.get(b.id));
+  const summary = summarise(config, matches, results);
+  const out = {
+    config,
+    software: {
+      repository: commitOf(ROOT),
+      OpenGuanDan: commitOf(join(cache, "OpenGuanDan")),
+      guandan_mcc: commitOf(join(cache, "guandan_mcc")),
+      node: process.version,
+      python: execFileSync("python3", ["--version"]).toString().trim(),
+    },
+    minutes: (Date.now() - t0) / 60000,
+    summary,
+    matches: results.map((r) => {
+      const { seats, ...rest } = r;
+      return rest;
+    }),
+  };
+  mkdirSync(dirname(values.out), { recursive: true });
+  writeFileSync(values.out, JSON.stringify(out, null, 1) + "\n");
+  writeFileSync(values.out.replace(/\.json$/, ".md"), table(summary));
+  process.stdout.write(table(summary));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
