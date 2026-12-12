@@ -54,6 +54,7 @@ action lists and events of seeded random matches, made with
 | `bothost.py` | One competition bot as a seat |
 | `wire.mjs` | Converts cards and plays between the competition's message format and our engine |
 | `compare.mjs` | The checks of OpenGuanDan against our engine, used by the tests |
+| `levels.mjs` | Rebuilds every recorded match's levels from its hands and checks them against OpenGuanDan's |
 | `stats.mjs` | Wilson confidence intervals |
 | `capture.py` | Records OpenGuanDan's behaviour into `fixtures/` |
 
@@ -249,5 +250,11 @@ The self-play network is `neural-pass:models/selfplay-phase6.json`.
   [results/benchmark/seatcheck.json](../results/benchmark/seatcheck.json)),
   492 of 1,000 (49.2%) in all. Every bot pairing plays both sides of every
   deal in any case.
-- No match reached OpenGuanDan's limit of 50 Ace resets; 14 resets happened
-  in all.
+- **Levels follow the rules.** `node benchmark/levels.mjs <results.json>`
+  rebuilds every match's levels from its hands under the rules the seat
+  follows (D1: a team on A that wins with its partner last has failed, and
+  its 4th failure sends it back to 2) and compares each hand's level and the
+  number of resets with what OpenGuanDan recorded. All 5,958 finished
+  baseline matches and all 800 seat-check matches agree, 14 and 2 resets
+  included; `tests/benchmark.test.mjs` runs this check on both files. No
+  match reached OpenGuanDan's limit of 50 Ace resets.

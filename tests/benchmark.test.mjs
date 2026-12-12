@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,6 +34,7 @@ import {
 import { makeSeat } from "../benchmark/seat.mjs";
 import { wilson } from "../benchmark/stats.mjs";
 import { matchList, summarise } from "../benchmark/run.mjs";
+import { checkLevels, checkResults } from "../benchmark/levels.mjs";
 
 const fixture = (name) => fileURLToPath(new URL(`../benchmark/fixtures/${name}`, import.meta.url));
 const states = readRecording(fixture("ogd-states.json.gz")).states;
@@ -357,4 +358,29 @@ test("bothost: rewrites OpenGuanDan's messages into the platform's form (W1, W2,
   // Tribute and return choices carry no play either.
   const back = run({ type: "act", stage: "back", curRank: "3", curPos: -1, curAction: null, greaterPos: 2, greaterAction: ["Single", "6", ["S6"]], actionList: [["back", "back", ["S3"]]], indexRange: 0 });
   assert.deepEqual([back.curPos, back.curAction, back.greaterPos, back.greaterAction], [-1, null, -1, null]);
+});
+
+test("levels: every recorded match's levels follow the seat's rules", () => {
+  // The step 2 baseline and seat check, as recorded by OpenGuanDan.
+  for (const [name, matches, resets] of [["baseline", 5958, 14], ["seatcheck", 800, 2]]) {
+    const path = fileURLToPath(new URL(`../results/benchmark/${name}.json`, import.meta.url));
+    const r = checkResults(JSON.parse(readFileSync(path, "utf8")));
+    assert.equal(r.matches, matches, name);
+    assert.equal(r.resets, resets, name);
+    assert.deepEqual(r.bad, [], name);
+  }
+  // A changed level, a missed reset and play after passing A are caught.
+  const hand = (order, rank) => ({ order, rank });
+  const ok = { resets: 0, hands: [hand([0, 2, 1, 3], "2"), hand([0, 1, 2, 3], "5"), hand([1, 3, 0, 2], "7")] };
+  assert.deepEqual(checkLevels(ok).problems, []);
+  assert.equal(checkLevels({ ...ok, hands: [...ok.hands.slice(0, 2), hand([1, 3, 0, 2], "8")] }).problems.length, 1);
+  assert.equal(checkLevels({ ...ok, resets: 1 }).problems.length, 1);
+  // Team 0 climbs to A, fails four times (partner last) and goes back to 2.
+  const toAce = [hand([0, 2, 1, 3], "2"), hand([0, 2, 1, 3], "5"), hand([0, 2, 1, 3], "8"), hand([0, 2, 1, 3], "J")];
+  const fail = hand([0, 1, 3, 2], "A");
+  const reset = { resets: 1, hands: [...toAce, fail, fail, fail, fail, hand([1, 3, 0, 2], "2")] };
+  assert.deepEqual(checkLevels(reset).problems, []);
+  assert.equal(checkLevels(reset).resets, 1);
+  const passed = { resets: 0, hands: [...toAce, hand([0, 2, 1, 3], "A"), hand([0, 2, 1, 3], "A")] };
+  assert.match(checkLevels(passed).problems[0], /passes A/);
 });
