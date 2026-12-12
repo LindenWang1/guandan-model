@@ -47,6 +47,7 @@ action lists and events of seeded random matches, made with
 | `fetch.sh` | Downloads the two projects at their pinned commits |
 | `run.mjs` | The one command: builds the match list from a config, runs it over several processes, writes results and the table |
 | `baseline.json` | The step 2 baseline: our four strongest agents against each bot, and a seat check |
+| `seatcheck.json` | A larger seat check: the Hard AI on all four seats for 800 more deals |
 | `bots.json` | Where each bot lives and which two client files fill its two seats |
 | `driver.py` | Plays the matches of one job file in OpenGuanDan's table, with each seat a separate process |
 | `seat.mjs` | One of our agents as a seat |
@@ -183,8 +184,70 @@ PYTHONHASHSEED=0 python3 -I benchmark/capture.py \
   sides, one or neither, the mean number of hands, Ace resets and errors.
 - **Seat check.** The last pairing puts the Hard AI on all four seats. It
   plays each deal once (both sides would be the same match), and seats 0
-  and 2 should win about half. A trial run of 200 deals gave 88 wins
-  (44.0%, interval 37.3% to 50.9%).
-- **Search plays fewer deals.** The search agent takes about 75 seconds a
-  match against the expert AI, so it plays 15 seeds (30 matches) per bot
-  where the others play 50 (100 matches); its intervals are wider.
+  and 2 should win about half. `seatcheck.json` repeats it for 800 more
+  deals.
+- **Search plays fewer deals.** A search match takes 20 to 90 seconds on
+  average, depending on the bot, so the search agent plays 20 seeds (40 matches) per bot where
+  the others play 100 (200 matches); its intervals are wider.
+- **Errors.** A match that ends in an error counts for neither side: it is
+  left out of the win rate and listed in the results with its message.
+
+## Results
+
+The baseline was played on December 12, 2026, at commit `caff908`, with
+OpenGuanDan at `c3e89f9` and the bots at `e816ca3`: 5,960 matches in about
+three hours on 4 cores. Every match, the software versions and the summary
+are in [results/benchmark/baseline.json](../results/benchmark/baseline.json);
+the full table, with every interval, is
+[results/benchmark/baseline.md](../results/benchmark/baseline.md).
+
+Our team's win rate in whole matches (200 matches per cell, 40 for search):
+
+| Bot | Hard | Expert | Self-play network | Search |
+| --- | ---: | ---: | ---: | ---: |
+| `ai1` | 90.5% | 89.5% | 91.0% | 95.0% |
+| `ai2` | 11.0% | 23.0% | 5.5% | 40.0% |
+| `ai3` | 33.0% | 78.0% | 57.0% | 90.0% |
+| `ai4` | 89.5% | 89.0% | 91.5% | 95.0% |
+| `ai5` | 100.0% | 100.0% | 100.0% | 100.0% |
+| `ai6` | 100.0% | 100.0% | 100.0% | 100.0% |
+| `ai7` | 71.5% | 90.5% | 70.0% | 97.5% |
+| `ai8` | 100.0% | 100.0% | 100.0% | 100.0% |
+| `ai9` | 98.0% | 99.0% | 99.5% | 97.5% |
+| All nine | 77.0% | 85.4% | 79.4% | 90.6% |
+
+The self-play network is `neural-pass:models/selfplay-phase6.json`.
+
+- **`ai2` is the strongest bot by far.** It beats every one of our agents:
+  it wins 89% of matches against Hard, 77% against Expert, 94.5% against
+  the self-play network and 60% against search (95% intervals: Hard 7.4% to
+  16.1%, Expert 17.7% to 29.3%, network 3.1% to 9.6%, search 26.3% to
+  55.4%). It is also the slowest: its matches take about 13 seconds of
+  thinking by all four seats, against about 2 seconds for most bots.
+  `ai3` is second: Hard wins only 33% against it.
+- **`ai5`, `ai6` and `ai8` lose every match**, and `ai9` nearly every one,
+  to all four agents. `ai1` and `ai4` give nearly the same results.
+- **Search is our strongest agent** here, then Expert. Search is the only
+  agent whose interval against `ai2` reaches above 50%, but at 40 matches
+  that interval is wide.
+- **Two matches ended in an error, both inside `ai8`'s own code** (Hard,
+  seed 20261230, side B; the self-play network, seed 20261253, side A). Its
+  `client3.py` and `client4.py`, line 278, read the cards of the k-th
+  straight in its hand at positions 4k+1 to 4k+5 of a list that stores five
+  cards per straight from position 5k, so with a single straight they ask
+  for a sixth entry. The message the bot received was in the platform's own
+  form, so the same crash would happen on the platform. The bots run
+  unchanged, so both matches are left out; every other cell has all its
+  matches.
+- **Our seats read every move correctly.** Over 2,202,173 decisions by our
+  seats, 1,476,232 plays were found in OpenGuanDan's action list exactly and
+  37 under OpenGuanDan's reading of the same cards (D15, D16); none failed
+  to match, and every card count agreed with the platform's.
+- **No seat edge.** In the baseline's seat check seats 0 and 2 won 88 of 200
+  deals (44.0%, 37.3% to 50.9%). The 800 more deals of `seatcheck.json`
+  gave 404 wins (50.5%, 47.0% to 54.0%; results in
+  [results/benchmark/seatcheck.json](../results/benchmark/seatcheck.json)),
+  492 of 1,000 (49.2%) in all. Every bot pairing plays both sides of every
+  deal in any case.
+- No match reached OpenGuanDan's limit of 50 Ace resets; 14 resets happened
+  in all.

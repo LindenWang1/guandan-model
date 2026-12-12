@@ -1,0 +1,13 @@
+{
+  "_about": "A larger seat check than the baseline's: the Hard AI on all four seats for 800 more deals, from seeds that do not overlap the baseline's, to tell whether seats 0 and 2 have an edge.",
+  "seed": 20271212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    {
+      "agent": "hard",
+      "opponent": "agent:hard",
+      "seeds": 800
+    }
+  ]
+}

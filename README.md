@@ -114,6 +114,17 @@ and exploratory ([PHASE6.md](PHASE6.md)), on 5,000 more fresh deals:
   the score by +0.02 levels per hand over two seeds (−0.06 to +0.10), so the
   gain from smaller steps has levelled off.
 
+**Against the competition's bots.** In whole matches with tribute inside
+OpenGuanDan, the open simulator of the national AI Guandan competition,
+against the nine rule-based bots that DanZero's code ships, every deal
+played from both sides ([benchmark/README.md](benchmark/README.md)):
+
+- **Our agents win most matches:** search 90.6% of 360, Expert 85.4% of
+  1,800, the Phase 6 self-play network 79.4% and Hard 77.0% of 1,799 each.
+- **One bot, `ai2`, beats all four:** it wins 60% of matches against search
+  (95% interval for search's share 26% to 55%) and 77% to 94.5% against the
+  others. Three bots lose every match to every agent.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
