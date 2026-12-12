@@ -85,6 +85,56 @@ def apply_import_fixes(bot):
         sys.modules["test"] = stub
 
 
+# The bots were written for the competition platform's messages (its
+# offline platform's documentation, 离线平台使用说明.pdf). OpenGuanDan's differ
+# in ways the bots cannot handle, so the host rewrites each message into the
+# platform's form before the bot sees it. Only values change: the action list
+# keeps its length and order, so the bot's answer (an index) needs no change.
+# Each rewrite is described in benchmark/README.md (W1, W2, W3, W5).
+RANKS = ("", "", "2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A")
+
+
+def platform_action(action):
+    """One action in the platform's form."""
+    if isinstance(action, list) and len(action) == 3:
+        if all(x is None for x in action):
+            return None  # W3: "nothing here" is None, not [None, None, None]
+        if action[0] == "FourKings":
+            # W5: OpenGuanDan names the four jokers "FourKings" with rank B;
+            # the platform had no such type, and the bots read them as a bomb
+            # of rank "JOKER".
+            return ["Bomb", "JOKER", action[2]]
+    return action
+
+
+def platform_message(message):
+    """A copy of an OpenGuanDan message in the competition platform's form."""
+    m = dict(message)
+    for key in ("curRank", "selfRank", "oppoRank"):
+        # W1: the opening notice gives levels as numbers (2 to 14).
+        if isinstance(m.get(key), int):
+            m[key] = RANKS[m[key]]
+    for key in ("curAction", "greaterAction"):
+        if key in m:
+            m[key] = platform_action(m[key])
+    if "actionList" in m:
+        m["actionList"] = [platform_action(a) for a in m["actionList"]]
+    if "publicInfo" in m:
+        m["publicInfo"] = [
+            dict(p, playArea=platform_action(p.get("playArea"))) if isinstance(p, dict) else p
+            for p in m["publicInfo"]
+        ]
+    leading = m.get("stage") == "play" and not any(
+        isinstance(a, list) and a and a[0] == "PASS" for a in m.get("actionList", [])
+    )
+    if m.get("type") == "act" and (leading or m.get("stage") in ("tribute", "back")):
+        # W2: when a seat leads (and when it pays or returns tribute) the
+        # platform sends no current or greatest action; OpenGuanDan repeats an
+        # earlier play there, sometimes from the previous hand.
+        m.update(curPos=-1, curAction=None, greaterPos=-1, greaterAction=None)
+    return m
+
+
 def load_client(bot_dir, client_file):
     sys.path.insert(0, bot_dir)
     apply_import_fixes(os.path.basename(os.path.normpath(bot_dir)))
@@ -125,7 +175,7 @@ def main():
             continue
         message = json.loads(line)
         client._sent.clear()
-        client.received_message(json.dumps(message))
+        client.received_message(json.dumps(platform_message(message)))
         if message.get("type") == "act":
             if len(client._sent) != 1:
                 raise RuntimeError("bot sent {} replies to an act message".format(len(client._sent)))

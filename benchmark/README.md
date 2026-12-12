@@ -115,20 +115,42 @@ they write are their logs and `ai6`'s data files in their working directory.
 ## OpenGuanDan's messages
 
 OpenGuanDan sends the competition's messages (the offline platform's
-documentation, 离线平台使用说明.pdf) with four differences that a seat must
-handle:
+documentation, 离线平台使用说明.pdf) with five differences:
 
-- **W1.** `curRank`, `selfRank` and `oppoRank` arrive as indexes into
-  `Card.RANKS` (0 is "2"), not as rank strings.
-- **W2.** The first lead of a hand after a return still carries the previous
-  hand's last play as `greaterAction` and `greaterPos`. A lead is therefore
+- **W1.** In the opening notice (`beginning`), `curRank`, `selfRank` and
+  `oppoRank` are numbers, 2 to 14, that index `Card.RANKS`, not rank strings
+  as in every later message.
+- **W2.** When a seat leads, the platform sends `curPos` and `greaterPos` as
+  -1 and `curAction` and `greaterAction` as None. OpenGuanDan repeats an
+  earlier play there instead: the seat's own last play when the others all
+  passed, and on the first lead after a return the previous hand's last
+  play. Tribute and return requests repeat it too. A lead is therefore
   recognised by the absence of PASS in the action list. In the recordings,
-  29 of the 6,000 sampled play decisions are such leads.
-- **W3.** With nothing to beat, `greaterAction` is `[null, null, null]`
-  rather than null.
+  29 of the 6,000 sampled play decisions are first leads after a return.
+- **W3.** With nothing to beat, `greaterAction` and `curAction` are
+  `[null, null, null]` rather than None.
 - **W4.** The anti-tribute notice names its count `antiNum`; the
   documentation says `antiNums`. The bots store every key as an attribute
   and read `_antiNum`, so they match OpenGuanDan.
+- **W5.** The four jokers are a type of their own, `FourKings`, with rank
+  `B`. The platform's documentation lists no such type, and the bots know
+  the play only as a bomb of rank `JOKER` (`ai1`, `ai2`, `ai3`, `ai4`, `ai5`,
+  `ai6` and `ai9` all test for that rank; none knows `FourKings`).
+
+Our seat (`seat.mjs`, through `wire.mjs`) handles all five. The bot host
+rewrites every message into the platform's form before a bot sees it
+(`platform_message()` in `bothost.py`): W1's numbers become rank strings,
+a lead and a tribute or return request carry -1 and None as the platform
+sends them (W2, W3), and `FourKings` becomes `["Bomb", "JOKER", cards]`
+(W5). Only values change; the action list keeps its length and order, so a
+bot's answer, an index into it, is passed on unchanged.
+
+The first baseline run, on December 12, 2026, passed OpenGuanDan's messages
+to the bots unchanged. Two bots crashed when the four jokers came up
+(`ai9` when it held them, `ai6` when they were played against it: 24 of the
+first 2,700 matches), and every bot saw numeric levels in the opening notice
+and stale plays when leading. That run was stopped and its results discarded;
+the baseline is played with the rewrite.
 
 ## Checks against OpenGuanDan
 

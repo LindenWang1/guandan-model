@@ -311,3 +311,50 @@ test("bothost: hosts a bot written against the competition's client and relays i
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("bothost: rewrites OpenGuanDan's messages into the platform's form (W1, W2, W3, W5)", () => {
+  const host = fileURLToPath(new URL("../benchmark/", import.meta.url));
+  const run = (message) => {
+    const code = [
+      "import sys, json",
+      `sys.path.insert(0, ${JSON.stringify(host)})`,
+      "import bothost",
+      "print(json.dumps(bothost.platform_message(json.loads(sys.stdin.read()))))",
+    ].join("\n");
+    const r = spawnSync("python3", ["-I", "-c", code], { input: JSON.stringify(message), encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const fk = ["FourKings", "B", ["SB", "SB", "HR", "HR"]];
+  const pass = ["PASS", "PASS", "PASS"];
+  // W1: the opening notice's numeric levels become rank strings.
+  assert.deepEqual(run({ type: "notify", stage: "beginning", handCards: [], myPos: 0, curRank: 2, selfRank: 14, oppoRank: 10 }), {
+    type: "notify", stage: "beginning", handCards: [], myPos: 0, curRank: "2", selfRank: "A", oppoRank: "T",
+  });
+  // W5 in an answer: the four jokers become a bomb of rank JOKER; the list keeps its order.
+  const answer = run({
+    type: "act", stage: "play", curRank: "5", curPos: 1, curAction: ["Single", "4", ["S4"]], greaterPos: 1,
+    greaterAction: ["Single", "4", ["S4"]], actionList: [pass, fk, ["Single", "6", ["S6"]]], indexRange: 2,
+    publicInfo: [{ rest: 27, playArea: null }, { rest: 26, playArea: ["Single", "4", ["S4"]] }],
+  });
+  assert.deepEqual(answer.actionList, [pass, ["Bomb", "JOKER", fk[2]], ["Single", "6", ["S6"]]]);
+  assert.equal(answer.greaterPos, 1);
+  assert.deepEqual(answer.greaterAction, ["Single", "4", ["S4"]]);
+  // W2 and W3: a lead carries no current or greatest action, stale or empty.
+  for (const stale of [[null, null, null], ["Single", "6", ["S6"]]]) {
+    const lead = run({
+      type: "act", stage: "play", curRank: "5", curPos: 2, curAction: stale, greaterPos: 2, greaterAction: stale,
+      actionList: [["Single", "3", ["S3"]], fk], indexRange: 1, publicInfo: [{ rest: 27, playArea: [null, null, null] }],
+    });
+    assert.deepEqual([lead.curPos, lead.curAction, lead.greaterPos, lead.greaterAction], [-1, null, -1, null]);
+    assert.equal(lead.publicInfo[0].playArea, null);
+    assert.deepEqual(lead.actionList[1], ["Bomb", "JOKER", fk[2]]);
+  }
+  // W5 in a notice of someone else's play.
+  assert.deepEqual(run({ type: "notify", stage: "play", curPos: 3, curAction: fk, greaterPos: 3, greaterAction: fk }), {
+    type: "notify", stage: "play", curPos: 3, curAction: ["Bomb", "JOKER", fk[2]], greaterPos: 3, greaterAction: ["Bomb", "JOKER", fk[2]],
+  });
+  // Tribute and return choices carry no play either.
+  const back = run({ type: "act", stage: "back", curRank: "3", curPos: -1, curAction: null, greaterPos: 2, greaterAction: ["Single", "6", ["S6"]], actionList: [["back", "back", ["S3"]]], indexRange: 0 });
+  assert.deepEqual([back.curPos, back.curAction, back.greaterPos, back.greaterAction], [-1, null, -1, null]);
+});
