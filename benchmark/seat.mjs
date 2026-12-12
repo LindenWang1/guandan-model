@@ -17,10 +17,15 @@
 // nothing. The chosen move is matched to OpenGuanDan's action list by type,
 // rank and cards (benchmark/wire.mjs, indexOf).
 //
-// Tribute and return are not choices our agents were built for: the seat
-// pays the first top card in hand order and returns its weakest card, the
-// web game's own rules (rules/competition.mjs, defaultTributeChoice and
-// defaultReturnChoice).
+// Tribute and return are not choices the hand-level agents were built for:
+// for them the seat pays the first top card in hand order and returns its
+// weakest card, the web game's own rules (rules/competition.mjs,
+// defaultTributeChoice and defaultReturnChoice). A whole-match agent,
+// neural2:<weights.json> (agents/neural2.mjs), makes both choices itself and
+// also sees the match: the levels, the last hand's result, the tribute and
+// the Ace attempts that failed, as the seat has followed them in the
+// messages. A returned card is shown to it only if it gave or got the card,
+// as in training (agents/features2.mjs).
 //
 // On exit the seat writes one line to standard error, "SEATSTATS <json>",
 // counting its decisions and how each move was matched.
@@ -28,9 +33,11 @@
 import { parseArgs } from "node:util";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
 import { Game, chooseAI, deck, sorted } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeAgent } from "../agents/tournament.mjs";
+import { loadNet2, makeAgent2 } from "../agents/neural2.mjs";
 import { defaultReturnChoice, defaultTributeChoice, tributeCandidates } from "../rules/competition.mjs";
 import { cardOf, codeOf, handOf, indexOf, levelOf, moveOf } from "./wire.mjs";
 
@@ -40,6 +47,11 @@ export class SeatState {
   constructor() {
     this.myPos = null;
     this.lastWinner = null;
+    this.lastResult = null; // { winner, partnerPlace, delta } of the last hand
+    this.round = 0;
+    this.failures = [0, 0]; // failed Ace attempts per team (OpenGuanDan's rule)
+    this.handLevel = null;
+    this.handDeclarer = null;
     this.newHand();
   }
 
@@ -47,6 +59,7 @@ export class SeatState {
     this.plays = []; // {player, action} for every play (not pass) this hand
     this.counts = [27, 27, 27, 27];
     this.order = [];
+    this.tributes = []; // as in the engine: { kind, from, to, card }
   }
 
   // Updates the state from a message. Returns nothing.
@@ -54,6 +67,20 @@ export class SeatState {
     if (msg.type === "notify" && msg.stage === "beginning") {
       this.myPos = msg.myPos;
       this.newHand();
+      this.round++;
+      const levels = this.levels(msg);
+      // A team that has left A starts its count of failed attempts again.
+      for (const t of [0, 1]) if (levels[t] !== 14) this.failures[t] = 0;
+      this.handLevel = levelOf(msg.curRank);
+      this.handDeclarer = this.declarerOf(levels, this.handLevel);
+    } else if (msg.type === "notify" && msg.stage === "tribute") {
+      for (const [from, to, code] of msg.result)
+        this.tributes.push({ kind: "pay", from, to, card: cardOf(code) });
+    } else if (msg.type === "notify" && msg.stage === "anti-tribute") {
+      for (const from of msg.antiPos) this.tributes.push({ kind: "resist", from });
+    } else if (msg.type === "notify" && msg.stage === "back") {
+      for (const [from, to, code] of msg.result)
+        this.tributes.push({ kind: "return", from, to, card: cardOf(code) });
     } else if (msg.type === "notify" && msg.stage === "play") {
       if (!isPass(msg.curAction)) {
         const p = msg.curPos;
@@ -62,8 +89,78 @@ export class SeatState {
         if (this.counts[p] === 0) this.order.push(p);
       }
     } else if (msg.type === "notify" && msg.stage === "episodeOver") {
-      this.lastWinner = msg.order[0] % 2;
+      const order = msg.order,
+        winner = order[0] % 2,
+        partnerPlace = order.indexOf((order[0] + 2) % 4) + 1;
+      this.lastWinner = winner;
+      this.lastResult = { winner, partnerPlace, delta: partnerPlace === 2 ? 3 : partnerPlace === 3 ? 2 : 1, order };
+      // OpenGuanDan counts a failed Ace attempt only when the team playing
+      // its A finishes first with the partner last (rules/RULES.md, D1).
+      if (this.handLevel === 14 && winner === this.handDeclarer && partnerPlace === 4)
+        this.failures[winner]++;
     }
+  }
+
+  // [team 0's level, team 1's level] from a message with selfRank and oppoRank.
+  levels(msg) {
+    const levels = [0, 0];
+    levels[this.myPos % 2] = levelOf(msg.selfRank);
+    levels[(this.myPos + 1) % 2] = levelOf(msg.oppoRank);
+    return levels;
+  }
+
+  declarerOf(levels, level) {
+    return this.lastWinner ?? (levels[this.myPos % 2] === level ? this.myPos % 2 : (this.myPos + 1) % 2);
+  }
+
+  // Match facts for a whole-match agent, added to a rebuilt game.
+  matchFacts() {
+    return {
+      round: this.round,
+      result: this.lastResult,
+      failures: this.failures.slice(),
+      tributes: this.tributes.map((t) => ({ ...t })),
+    };
+  }
+
+  // Our engine's view at a tribute or return request: our hand (with ids
+  // from handOf), the levels, the tribute so far, and the other hands filled
+  // at random with the right sizes. Returns { g, hand }.
+  tributeGame(msg, random) {
+    const me = this.myPos,
+      level = levelOf(msg.curRank),
+      hand = handOf(msg.handCards);
+    const sizes = [27, 27, 27, 27];
+    for (const t of this.tributes)
+      if (t.kind === "pay" || t.kind === "return") {
+        sizes[t.from]--;
+        sizes[t.to]++;
+      }
+    sizes[me] = hand.length;
+    const mine = new Set(hand.map((c) => c.id));
+    const pool = deck().filter((c) => !mine.has(c.id));
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    let k = 0;
+    const hands = sizes.map((n, p) => (p === me ? sorted(hand, level) : sorted(pool.slice(k, (k += n)), level)));
+    const levels = this.levels(msg);
+    const g = new Game({ manualTribute: true });
+    Object.assign(g, {
+      phase: "tribute",
+      level,
+      levels,
+      declarer: this.declarerOf(levels, level),
+      hands,
+      turn: me,
+      order: [],
+      trick: null,
+      passes: 0,
+      playedCards: [],
+      ...this.matchFacts(),
+    });
+    return { g, hand };
   }
 
   // Our engine's view of the table for seat myPos at an "act" message of the
@@ -123,11 +220,8 @@ export class SeatState {
       trick = { player: g, move: last.move };
       passes = (me - g + 4) % 4 - 1;
     }
-    const levels = [0, 0];
-    levels[me % 2] = levelOf(msg.selfRank);
-    levels[(me + 1) % 2] = levelOf(msg.oppoRank);
-    const declarer =
-      this.lastWinner ?? (levels[me % 2] === level ? me % 2 : (me + 1) % 2);
+    const levels = this.levels(msg);
+    const declarer = this.declarerOf(levels, level);
     const g = new Game({ manualTribute: true });
     Object.assign(g, {
       phase: "playing",
@@ -140,6 +234,7 @@ export class SeatState {
       trick,
       passes,
       playedCards: played,
+      ...this.matchFacts(),
       lastActualMove: played.at(-1) ?? null,
       finishMoves: [0, 1, 2, 3].map((p) =>
         this.order.includes(p) ? ([...played].reverse().find((x) => x.player === p)?.move ?? null) : null,
@@ -150,7 +245,10 @@ export class SeatState {
 }
 
 export function makeSeat(spec, seed) {
-  const agent = makeAgent(spec, seed);
+  const whole = spec.startsWith("neural2:")
+    ? makeAgent2(loadNet2(JSON.parse(readFileSync(spec.slice("neural2:".length), "utf8"))))
+    : null;
+  const agent = whole ? whole.play : makeAgent(spec, seed);
   const aiRandom = seeded(seed ^ 0x9e3779b9);
   const fill = seeded(seed ^ 0x5bd1e995);
   const state = new SeatState();
@@ -169,6 +267,19 @@ export function makeSeat(spec, seed) {
 
   function act(msg) {
     const list = msg.actionList;
+    if (whole && (msg.stage === "tribute" || msg.stage === "back")) {
+      stats[msg.stage]++;
+      const { g, hand } = state.tributeGame(msg, fill);
+      // Our hand's cards for each code offered, so the choice is one of ours.
+      const offered = new Set(list.map((a) => a[2][0]));
+      const options = hand.filter((c) => offered.has(codeOf(c)));
+      const card =
+        msg.stage === "tribute"
+          ? whole.tributeChoice(g, state.myPos, options)
+          : whole.returnChoice(g, state.myPos, options);
+      const i = list.findIndex((a) => a[2][0] === codeOf(card));
+      return i >= 0 ? i : 0;
+    }
     if (msg.stage === "tribute") {
       stats.tribute++;
       const level = levelOf(msg.curRank);

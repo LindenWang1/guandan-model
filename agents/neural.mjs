@@ -27,10 +27,11 @@ function floats(b64) {
 
 // json: { state_dim, action_dim, layers: [{ in, out, w, b }] }, w row-major
 // [out][in] as base64 float32, the format written by ml/train_dmc.py.
-export function loadNet(json) {
-  if (json.state_dim !== STATE_DIM || json.action_dim !== ACTION_DIM)
+// dims: the feature sizes the caller encodes with (version 1 unless given).
+export function loadNet(json, { stateDim = STATE_DIM, actionDim = ACTION_DIM } = {}) {
+  if (json.state_dim !== stateDim || json.action_dim !== actionDim)
     throw Error(
-      `Network expects ${json.state_dim}+${json.action_dim} inputs; features give ${STATE_DIM}+${ACTION_DIM}.`,
+      `Network expects ${json.state_dim}+${json.action_dim} inputs; features give ${stateDim}+${actionDim}.`,
     );
   const layers = json.layers.map((l) => ({
     in: l.in,
@@ -43,13 +44,15 @@ export function loadNet(json) {
   // non-zero inputs.
   const first = layers[0],
     h = first.out;
-  const ws = new Float32Array(STATE_DIM * h),
-    wa = new Float32Array(ACTION_DIM * h);
+  if (first.in !== stateDim + actionDim)
+    throw Error(`First layer takes ${first.in} inputs, not ${stateDim + actionDim}.`);
+  const ws = new Float32Array(stateDim * h),
+    wa = new Float32Array(actionDim * h);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < first.in; i++) {
       const v = first.w[j * first.in + i];
-      if (i < STATE_DIM) ws[i * h + j] = v;
-      else wa[(i - STATE_DIM) * h + j] = v;
+      if (i < stateDim) ws[i * h + j] = v;
+      else wa[(i - stateDim) * h + j] = v;
     }
   const width = Math.max(...layers.map((l) => l.out));
   return {
@@ -100,6 +103,76 @@ export function qValues(net, s, actions) {
     }
     return x[0];
   });
+}
+
+// The same Q-values as qValues, faster for wide hidden layers (the version 2
+// agents): each layer is computed for all actions together, four outputs at a
+// time, so every input value read serves four sums. Each sum still adds the
+// same terms in the same order as in qValues, so the results are identical.
+export function qValuesBatch(net, s, actions) {
+  const { h, zState } = net,
+    n = actions.length;
+  if (n === 0) return [];
+  zState.set(net.b1);
+  addRows(net.ws, s, h, zState);
+  const width = Math.max(h, ...net.rest.map((L) => L.out));
+  if (!net.batchA || net.batchA.length < n * width) {
+    net.batchA = new Float32Array(n * width);
+    net.batchB = new Float32Array(n * width);
+  }
+  let x = net.batchA,
+    y = net.batchB,
+    size = h;
+  for (let a = 0; a < n; a++) {
+    const z = x.subarray(a * h, a * h + h);
+    z.set(zState);
+    addRows(net.wa, actions[a], h, z);
+    for (let j = 0; j < h; j++) if (z[j] < 0) z[j] = 0;
+  }
+  for (let k = 0; k < net.rest.length; k++) {
+    const L = net.rest[k],
+      W = L.w,
+      out = L.out,
+      last = k === net.rest.length - 1;
+    for (let a = 0; a < n; a++) {
+      const base = a * size,
+        dst = a * out;
+      let j = 0;
+      // Four outputs at a time share each read of the input.
+      for (; j + 4 <= out; j += 4) {
+        const r0 = j * L.in,
+          r1 = r0 + L.in,
+          r2 = r1 + L.in,
+          r3 = r2 + L.in;
+        let s0 = L.b[j],
+          s1 = L.b[j + 1],
+          s2 = L.b[j + 2],
+          s3 = L.b[j + 3];
+        for (let i = 0; i < size; i++) {
+          const v = x[base + i];
+          s0 += W[r0 + i] * v;
+          s1 += W[r1 + i] * v;
+          s2 += W[r2 + i] * v;
+          s3 += W[r3 + i] * v;
+        }
+        y[dst + j] = last || s0 > 0 ? s0 : 0;
+        y[dst + j + 1] = last || s1 > 0 ? s1 : 0;
+        y[dst + j + 2] = last || s2 > 0 ? s2 : 0;
+        y[dst + j + 3] = last || s3 > 0 ? s3 : 0;
+      }
+      for (; j < out; j++) {
+        const row = j * L.in;
+        let sum = L.b[j];
+        for (let i = 0; i < size; i++) sum += W[row + i] * x[base + i];
+        y[dst + j] = last || sum > 0 ? sum : 0;
+      }
+    }
+    [x, y] = [y, x];
+    size = out;
+  }
+  const q = new Array(n);
+  for (let a = 0; a < n; a++) q[a] = x[a * size];
+  return q;
 }
 
 // The candidate moves the agent chooses among. A move that empties the hand is
