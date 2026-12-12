@@ -122,10 +122,11 @@ The full write-up, with every setting tried and every figure, is in
 | Folder | Contents |
 | --- | --- |
 | `game/` | Pinned, hash-checked copy of the web game's rules engine and built-in AI (v3.5.1) |
+| `rules/` | The national competition rules, OpenGuanDan's and the web game's, as selectable rulesets, with every difference documented ([rules/RULES.md](rules/RULES.md)) |
 | `agents/` | The search agent, the self-play agent, the tournament and the data generators (Node) |
 | `ml/` | Training, analysis and figure scripts (Python) |
 | `models/` | The trained networks, with a model card ([models/README.md](models/README.md)) |
-| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results |
+| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule |
 | `data/` | Game-log dataset: 10,000 Expert-vs-Expert hands and every play |
 | `results/`, `figures/` | Every number and figure in the report |
 
