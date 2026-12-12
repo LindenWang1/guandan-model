@@ -6,8 +6,8 @@
 // Weights are trained in Python (ml/train_dmc.py) and saved as JSON; this file
 // only runs them, so the agent works in Node and in the browser alike.
 
-import { moves } from "../game/dist/engine.js";
-import { _test } from "../game/dist/expert-ai.js";
+import { moves } from "../fast/dist/engine.js";
+import { _test } from "../fast/dist/expert-ai.js";
 import {
   ACTION_DIM,
   STATE_DIM,

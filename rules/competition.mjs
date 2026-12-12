@@ -25,8 +25,8 @@ import {
   wild,
   rankName,
   returnableCards,
-} from "../game/dist/engine.js";
-import { recordScore } from "../game/dist/scorebook.js";
+} from "../fast/dist/engine.js";
+import { recordScore } from "../fast/dist/scorebook.js";
 
 // D-numbers refer to the list of differences in rules/RULES.md.
 export const RULESETS = Object.freeze({

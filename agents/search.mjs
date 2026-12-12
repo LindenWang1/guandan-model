@@ -25,8 +25,8 @@
 // or with `netRollout` let the network (always passing to a winning partner)
 // finish the simulated hands in all four seats instead (PHASE5.md).
 
-import { Game, chooseAI, moves } from "../game/dist/engine.js";
-import { chooseExpert, unseenCards, _test } from "../game/dist/expert-ai.js";
+import { Game, chooseAI, moves } from "../fast/dist/engine.js";
+import { chooseExpert, unseenCards, _test } from "../fast/dist/expert-ai.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { STATE_DIM, encodeAction, encodeState } from "./features.mjs";
 import { candidates as netOptions, neuralPolicy, qValues } from "./neural.mjs";

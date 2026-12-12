@@ -10,7 +10,7 @@
 // Like the built-in AIs, the encoding uses only what a real player knows:
 // its own cards, public card counts and the cards already played.
 
-import { deck, strength, wild } from "../game/dist/engine.js";
+import { deck, strength, wild } from "../fast/dist/engine.js";
 
 export const TYPES = [
   "Single",

@@ -8,8 +8,8 @@
 // (<out>.moves.csv) lists every play, for move-level analyses.
 
 import { writeFileSync } from "node:fs";
-import { Game, chooseAI, wild } from "../game/dist/engine.js";
-import { _test } from "../game/dist/expert-ai.js";
+import { Game, chooseAI, wild } from "../fast/dist/engine.js";
+import { _test } from "../fast/dist/expert-ai.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { levelFor, makeAgent } from "./tournament.mjs";
 import { typeIndex, TYPES } from "./features.mjs";

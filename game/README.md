@@ -2,9 +2,11 @@
 
 These four files are exact, unmodified copies from the Guandan game repository
 ([LindenWang1/guandan](https://github.com/LindenWang1/guandan)), version 3.5.1,
-commit `630b460`. Every agent in this project uses them, so the search agent, the
-self-play agent and the four built-in AI levels all play by the very same rules
-as the website.
+commit `630b460`. Every agent in this project plays by them, so the search
+agent, the self-play agent and the four built-in AI levels all play by the very
+same rules as the website. The agents load them through `fast/dist/`, a copy
+generated from these files in which only the legal-move generator is faster
+and gives the same output ([fast/README.md](../fast/README.md)).
 
 | File | What it is |
 | --- | --- |
@@ -15,4 +17,5 @@ as the website.
 
 `tests/game-copy.test.mjs` checks the SHA-256 of each file, so any change to the
 rules here is caught. To update to a newer game version, copy the four files
-from the game repository and update the hashes in that test.
+from the game repository, update the hashes in that test, and run
+`node fast/build.mjs`.

@@ -37,7 +37,7 @@ import {
   parentPort,
   workerData,
 } from "node:worker_threads";
-import { Game, chooseAI } from "../game/dist/engine.js";
+import { Game, chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeSearch } from "./search.mjs";
 import { loadNet, neuralPolicy, isBomb } from "./neural.mjs";

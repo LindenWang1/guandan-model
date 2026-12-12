@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-12T15:08:58.058Z",
+  "node": "v22.23.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "reps": 3,
+  "engine": [
+    {
+      "name": "moves()",
+      "unit": "call",
+      "count": 50000,
+      "slowMs": 0.157,
+      "fastMs": 0.057,
+      "speedup": 2.78
+    },
+    {
+      "name": "Expert AI, 4 seats",
+      "unit": "hand",
+      "count": 100,
+      "slowMs": 80.407,
+      "fastMs": 31.767,
+      "speedup": 2.53
+    },
+    {
+      "name": "Hard AI, 4 seats",
+      "unit": "hand",
+      "count": 400,
+      "slowMs": 5.39,
+      "fastMs": 3.767,
+      "speedup": 1.43
+    }
+  ],
+  "agents": [
+    {
+      "name": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12 vs expert",
+      "unit": "deal (2 hands)",
+      "count": 4,
+      "slowMs": 6640.8,
+      "fastMs": 3588.3,
+      "speedup": 1.85,
+      "sameRows": true
+    },
+    {
+      "name": "neural-pass:models/selfplay-phase6.json vs expert",
+      "unit": "deal (2 hands)",
+      "count": 100,
+      "slowMs": 114.3,
+      "fastMs": 71.4,
+      "speedup": 1.6,
+      "sameRows": true
+    }
+  ]
+}

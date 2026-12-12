@@ -28,7 +28,7 @@
 import { parseArgs } from "node:util";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { Game, chooseAI, deck, sorted } from "../game/dist/engine.js";
+import { Game, chooseAI, deck, sorted } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeAgent } from "../agents/tournament.mjs";
 import { defaultReturnChoice, defaultTributeChoice, tributeCandidates } from "../rules/competition.mjs";

@@ -4,7 +4,7 @@
 
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { sorted } from "../game/dist/engine.js";
+import { sorted } from "../fast/dist/engine.js";
 import {
   CompetitionGame,
   legalPlays,

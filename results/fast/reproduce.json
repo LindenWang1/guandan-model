@@ -1,0 +1,1027 @@
+{
+  "files": 102,
+  "deals": 1720,
+  "differ": 0,
+  "report": [
+    {
+      "file": "results/exploratory/Self-play-pass_vs_expert.json",
+      "a": "neural-pass:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2
+    },
+    {
+      "file": "results/exploratory/Self-play-pass_vs_hard.json",
+      "a": "neural-pass:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/exploratory/Self-play-pass_vs_normal.json",
+      "a": "neural-pass:models/selfplay.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.7
+    },
+    {
+      "file": "results/final/Beginner_vs_Expert_level-2.json",
+      "a": "easy",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.5
+    },
+    {
+      "file": "results/final/Hard_vs_Expert_level-2.json",
+      "a": "hard",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.6
+    },
+    {
+      "file": "results/final/Medium_vs_Expert_level-2.json",
+      "a": "normal",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.5
+    },
+    {
+      "file": "results/final/Search_vs_Expert_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 13
+    },
+    {
+      "file": "results/final/Search_vs_Expert_level-random.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "random",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 14.1
+    },
+    {
+      "file": "results/final/Search_vs_Hard_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "hard",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 5.9
+    },
+    {
+      "file": "results/final/Search_vs_Self-play_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "neural:models/selfplay.json",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 20.9
+    },
+    {
+      "file": "results/final/Search_vs_Self-play_level-random.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "neural:models/selfplay.json",
+      "levels": "random",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 14.8
+    },
+    {
+      "file": "results/final/Self-play_vs_Beginner_level-2.json",
+      "a": "neural:models/selfplay.json",
+      "b": "easy",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/final/Self-play_vs_Expert_level-2.json",
+      "a": "neural:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.5
+    },
+    {
+      "file": "results/final/Self-play_vs_Expert_level-random.json",
+      "a": "neural:models/selfplay.json",
+      "b": "expert",
+      "levels": "random",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.5
+    },
+    {
+      "file": "results/final/Self-play_vs_Hard_level-2.json",
+      "a": "neural:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/final/Self-play_vs_Hard_level-random.json",
+      "a": "neural:models/selfplay.json",
+      "b": "hard",
+      "levels": "random",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/final/Self-play_vs_Medium_level-2.json",
+      "a": "neural:models/selfplay.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/confirm/Search_vs_Expert_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 18.6
+    },
+    {
+      "file": "results/phase2/confirm/Self-play-2_vs_Expert_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/confirm/Self-play-2_vs_Hard_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1
+    },
+    {
+      "file": "results/phase2/confirm/Self-play-2_vs_Medium_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/confirm/Self-play_vs_Hard_level-2.json",
+      "a": "neural:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/expert-nobombout_vs_expert.json",
+      "a": "expert-nobombout",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.2
+    },
+    {
+      "file": "results/phase2/takeover/finish-0_vs_expert.json",
+      "a": "neural-finish:0:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2.2
+    },
+    {
+      "file": "results/phase2/takeover/finish-0_vs_hard.json",
+      "a": "neural-finish:0:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/finish-1_vs_expert.json",
+      "a": "neural-finish:1:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2.3
+    },
+    {
+      "file": "results/phase2/takeover/finish-1_vs_hard.json",
+      "a": "neural-finish:1:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1
+    },
+    {
+      "file": "results/phase2/takeover/finish-2_vs_expert.json",
+      "a": "neural-finish:2:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2
+    },
+    {
+      "file": "results/phase2/takeover/finish-2_vs_hard.json",
+      "a": "neural-finish:2:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/finish-3_vs_expert.json",
+      "a": "neural-finish:3:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2.2
+    },
+    {
+      "file": "results/phase2/takeover/finish-3_vs_hard.json",
+      "a": "neural-finish:3:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.2
+    },
+    {
+      "file": "results/phase2/takeover/finish-4_vs_expert.json",
+      "a": "neural-finish:4:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.9
+    },
+    {
+      "file": "results/phase2/takeover/finish-4_vs_hard.json",
+      "a": "neural-finish:4:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase2/takeover/finish-5_vs_expert.json",
+      "a": "neural-finish:5:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.6
+    },
+    {
+      "file": "results/phase2/takeover/finish-5_vs_hard.json",
+      "a": "neural-finish:5:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-0_vs_expert.json",
+      "a": "neural-finishnb:0:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2.2
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-0_vs_hard.json",
+      "a": "neural-finishnb:0:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.3
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-1_vs_expert.json",
+      "a": "neural-finishnb:1:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-1_vs_hard.json",
+      "a": "neural-finishnb:1:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.2
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-2_vs_expert.json",
+      "a": "neural-finishnb:2:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-2_vs_hard.json",
+      "a": "neural-finishnb:2:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.1
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-3_vs_expert.json",
+      "a": "neural-finishnb:3:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-3_vs_hard.json",
+      "a": "neural-finishnb:3:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.1
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-4_vs_expert.json",
+      "a": "neural-finishnb:4:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-4_vs_hard.json",
+      "a": "neural-finishnb:4:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-5_vs_expert.json",
+      "a": "neural-finishnb:5:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/finishnb-5_vs_hard.json",
+      "a": "neural-finishnb:5:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.1_vs_expert.json",
+      "a": "neural-coop:0.1:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.1_vs_hard.json",
+      "a": "neural-coop:0.1:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.2_vs_expert.json",
+      "a": "neural-coop:0.2:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.2_vs_hard.json",
+      "a": "neural-coop:0.2:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.3_vs_expert.json",
+      "a": "neural-coop:0.3:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2.1
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.3_vs_hard.json",
+      "a": "neural-coop:0.3:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.5_vs_expert.json",
+      "a": "neural-coop:0.5:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.5_vs_hard.json",
+      "a": "neural-coop:0.5:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.75_vs_expert.json",
+      "a": "neural-coop:0.75:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0.75_vs_hard.json",
+      "a": "neural-coop:0.75:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0_vs_expert.json",
+      "a": "neural-coop:0:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.6
+    },
+    {
+      "file": "results/phase2/takeover/takeover-0_vs_hard.json",
+      "a": "neural-coop:0:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase2/takeover/takeover-1_vs_expert.json",
+      "a": "neural-coop:1:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/takeover-1_vs_hard.json",
+      "a": "neural-coop:1:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase2/takeover/takeover-Infinity_vs_expert.json",
+      "a": "neural-coop:Infinity:models/selfplay.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase2/takeover/takeover-Infinity_vs_hard.json",
+      "a": "neural-coop:Infinity:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1
+    },
+    {
+      "file": "results/phase3/confirm/Search_vs_Self-play-3_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "neural-pass:models/selfplay-phase3.json",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 13.9
+    },
+    {
+      "file": "results/phase3/confirm/Self-play-2_vs_Expert_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase3/confirm/Self-play-2_vs_Hard_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase3/confirm/Self-play-2_vs_Medium_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase3/confirm/Self-play-3_vs_Expert_level-2.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase3/confirm/Self-play-3_vs_Hard_level-2.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase3/confirm/Self-play-3_vs_Medium_level-2.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase3/confirm/Self-play_vs_Hard_level-2.json",
+      "a": "neural:models/selfplay.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.1
+    },
+    {
+      "file": "results/phase4/choice/Phase3.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase4/confirm/Search_vs_Self-play-4_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "neural-pass:models/selfplay-phase4.json",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 10
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-2_vs_Expert_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.6
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-2_vs_Hard_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-2_vs_Medium_level-2.json",
+      "a": "neural-finish:3:models/selfplay-phase2.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-3_vs_Expert_level-2.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.5
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-3_vs_Hard_level-2.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-3_vs_Medium_level-2.json",
+      "a": "neural-pass:models/selfplay-phase3.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-4_vs_Expert_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.9
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-4_vs_Hard_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-4_vs_Medium_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.2
+    },
+    {
+      "file": "results/phase4/confirm/Self-play-4_vs_Self-play-2_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "neural-finish:3:models/selfplay-phase2.json",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 3
+    },
+    {
+      "file": "results/phase5/search/S1_vs_Expert.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,net=models/selfplay-phase4.json,netCandidates=2",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 15.7
+    },
+    {
+      "file": "results/phase5/search/S2_vs_Expert.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,net=models/selfplay-phase4.json,netRollout=1",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 28.6
+    },
+    {
+      "file": "results/phase5/search/t1_vs_Expert.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 14.8
+    },
+    {
+      "file": "results/phase6/confirm/Search_vs_Self-play-6_level-2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "neural-pass:models/selfplay-phase6.json",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 9.3
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-4_vs_Expert_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.7
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-4_vs_Hard_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.2
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-4_vs_Medium_level-2.json",
+      "a": "neural-pass:models/selfplay-phase4.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-6_vs_Expert_level-2.json",
+      "a": "neural-pass:models/selfplay-phase6.json",
+      "b": "expert",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 2.1
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-6_vs_Hard_level-2.json",
+      "a": "neural-pass:models/selfplay-phase6.json",
+      "b": "hard",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.8
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-6_vs_Medium_level-2.json",
+      "a": "neural-pass:models/selfplay-phase6.json",
+      "b": "normal",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 0.9
+    },
+    {
+      "file": "results/phase6/confirm/Self-play-6_vs_Self-play-4_level-2.json",
+      "a": "neural-pass:models/selfplay-phase6.json",
+      "b": "neural-pass:models/selfplay-phase4.json",
+      "levels": "2",
+      "deals": 20,
+      "same": 20,
+      "differ": [],
+      "seconds": 1.9
+    },
+    {
+      "file": "results/tuning/more/t1.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 22.7
+    },
+    {
+      "file": "results/tuning/more/t4.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=18",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 55.6
+    },
+    {
+      "file": "results/tuning/t0.json",
+      "a": "search:rollout=hard,worlds=16,candidates=6,margin=0.15,z=0,maxCards=27",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 26.2
+    },
+    {
+      "file": "results/tuning/t1.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 12.7
+    },
+    {
+      "file": "results/tuning/t2.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=27",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 125.1
+    },
+    {
+      "file": "results/tuning/t3.json",
+      "a": "search:rollout=expert,worlds=32,candidates=6,margin=0.15,z=2,maxCards=12",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 38.6
+    },
+    {
+      "file": "results/tuning/t4.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=18",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 34.7
+    },
+    {
+      "file": "results/tuning/t5.json",
+      "a": "search:rollout=expert,worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,keepPartner=1",
+      "b": "expert",
+      "levels": "2",
+      "deals": 4,
+      "same": 4,
+      "differ": [],
+      "seconds": 12.1
+    }
+  ]
+}

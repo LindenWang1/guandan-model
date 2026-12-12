@@ -10,7 +10,7 @@
 // The rank of a straight, tube, plate or straight flush is its lowest rank
 // ("A" for A-2-3-4-5); of a full house, its triple's rank.
 
-import { moves, sorted, strength } from "../game/dist/engine.js";
+import { moves, sorted, strength } from "../fast/dist/engine.js";
 
 const SUIT = { S: "♠", H: "♥", C: "♣", D: "♦" };
 const SUIT_CODE = { "♠": "S", "♥": "H", "♣": "C", "♦": "D" };

@@ -133,12 +133,13 @@ The full write-up, with every setting tried and every figure, is in
 | Folder | Contents |
 | --- | --- |
 | `game/` | Pinned, hash-checked copy of the web game's rules engine and built-in AI (v3.5.1) |
+| `fast/` | The same engine with a faster legal-move generator, checked to give identical output; every agent plays on it ([fast/README.md](fast/README.md)) |
 | `rules/` | The national competition rules, OpenGuanDan's and the web game's, as selectable rulesets, with every difference documented ([rules/RULES.md](rules/RULES.md)) |
 | `benchmark/` | Whole matches in OpenGuanDan, the competition's open simulator, against the competition's rule-based bots, from one command, with confidence intervals ([benchmark/README.md](benchmark/README.md)) |
 | `agents/` | The search agent, the self-play agent, the tournament and the data generators (Node) |
 | `ml/` | Training, analysis and figure scripts (Python) |
 | `models/` | The trained networks, with a model card ([models/README.md](models/README.md)) |
-| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule, our rules checked against OpenGuanDan's recorded play |
+| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule, our rules checked against OpenGuanDan's recorded play, the fast engine's moves identical to the original's |
 | `data/` | Game-log dataset: 10,000 Expert-vs-Expert hands and every play |
 | `results/`, `figures/` | Every number and figure in the report |
 

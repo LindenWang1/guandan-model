@@ -22,7 +22,7 @@
 
 import { writeFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { Game, chooseAI } from "../game/dist/engine.js";
+import { Game, chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { loadNet, neuralPolicy } from "./neural.mjs";
 import { ACTION_DIM, STATE_DIM } from "./features.mjs";

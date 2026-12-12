@@ -7,7 +7,7 @@
 //
 // Prints JSON. The same arguments always print the same numbers.
 
-import { chooseAI } from "../game/dist/engine.js";
+import { chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { CompetitionGame, returnCandidates } from "./competition.mjs";
 

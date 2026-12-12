@@ -18,8 +18,8 @@
 // standard error of (take - pass) in levels per hand for the player's team.
 
 import { writeFileSync } from "node:fs";
-import { Game, chooseAI, moves } from "../game/dist/engine.js";
-import { unseenCards, _test } from "../game/dist/expert-ai.js";
+import { Game, chooseAI, moves } from "../fast/dist/engine.js";
+import { unseenCards, _test } from "../fast/dist/expert-ai.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { playsLeft, PLAYS_ONLY, isBomb } from "./neural.mjs";
 import { simulation, sampleHands, playOut } from "./search.mjs";
