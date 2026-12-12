@@ -172,7 +172,10 @@ def main() -> None:
     proposal = json.loads(Path(args.init).read_text())
     proposal.pop("proposal", None)
     proposal.pop("top_k", None)
-    extra = {"proposal": proposal, "top_k": args.top_k} if args.top_k > 0 else None
+    extra = {"proposal": proposal, "top_k": args.top_k} if args.top_k > 0 else {}
+    if proposal.get("partner_pass"):
+        extra["partner_pass"] = True  # play with the rule the network was trained with
+    extra = extra or None
     value = VNet(state_dim)
     opt_p = torch.optim.Adam(policy.parameters(), lr=args.lr)
     opt_v = torch.optim.Adam(value.parameters(), lr=args.value_lr)

@@ -242,6 +242,55 @@ test("makeAgent2: a proposal network limits the choice to its top options", () =
   assert.throws(() => loadNet2({ ...other, proposal: dmc }), /top_k/);
 });
 
+test("makeAgent2: a network saved with partner_pass passes to a winning partner", () => {
+  const json = randomNet2(31);
+  const plainNet = loadNet2(json),
+    passNet = loadNet2({ ...json, partner_pass: true });
+  assert.equal(plainNet.partnerPass, false);
+  assert.equal(passNet.partnerPass, true);
+  const record = [];
+  const withRule = makeAgent2(passNet, { record }),
+    without = makeAgent2(plainNet);
+  const key = (m) => (m ? `${m.key}:${m.cards.map((c) => c.id).join()}` : "pass");
+  let forced = 0,
+    free = 0;
+  const team = {
+    play: (g, p) => {
+      const before = record.length;
+      const x = withRule.play(g, p);
+      if (g.trick && g.trick.player % 2 === p % 2 && candidates(g, p).length > 1) {
+        // The rule passes, and a pass the rule makes is not a choice.
+        assert.equal(x, null);
+        assert.equal(record.length, before);
+        forced++;
+      } else {
+        assert.equal(key(x), key(without.play(g, p)));
+        free++;
+      }
+      return x;
+    },
+    tributeChoice: withRule.tributeChoice,
+    returnChoice: withRule.returnChoice,
+  };
+  playMatch(43, [team, team], { maxHands: 8 });
+  assert.ok(forced > 10 && free > 100, `${forced} forced, ${free} free`);
+  // The option overrides the network's own setting.
+  const off = makeAgent2(passNet, { partnerPass: false });
+  let n = 0;
+  const offTeam = {
+    play: (g, p) => {
+      const x = off.play(g, p);
+      assert.equal(key(x), key(without.play(g, p)));
+      n++;
+      return x;
+    },
+    tributeChoice: off.tributeChoice,
+    returnChoice: off.returnChoice,
+  };
+  playMatch(44, [offTeam, offTeam], { maxHands: 4 });
+  assert.ok(n > 50);
+});
+
 test("matchplay: a built-in AI can hold one team", () => {
   const net = loadNet2(randomNet2(4));
   const agent = makeAgent2(net);

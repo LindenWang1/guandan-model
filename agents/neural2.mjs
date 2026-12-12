@@ -25,6 +25,7 @@ export const KIND = Object.freeze({ play: 0, return: 1, tribute: 2 });
 export function loadNet2(json) {
   if (json.features !== 2) throw Error("Not a version 2 network (features: 2 missing).");
   const net = loadNet(json, { stateDim: STATE_DIM, actionDim: ACTION_DIM });
+  net.partnerPass = json.partner_pass === true;
   if (json.proposal) {
     if (!(json.top_k >= 1)) throw Error("A proposal network needs top_k of 1 or more.");
     net.proposal = loadNet2(json.proposal);
@@ -42,6 +43,10 @@ export function topIndices(q, k) {
     .map(([, i]) => i);
 }
 
+// A network saved with "partner_pass": true was trained with the rule of the
+// published agent (neural-pass) and every built-in level: when the partner is
+// winning the trick, pass. It plays with that rule wherever it is loaded.
+//
 // epsilon: chance of a uniformly random choice (exploration in training).
 // temperature: if given, choose at random with probability proportional to
 //   exp(score / temperature) instead of taking the best score (the policy of
@@ -49,10 +54,12 @@ export function topIndices(q, k) {
 // record: if given, each real choice is pushed as { p, kind, s, a }, and with
 //   a temperature also { acts, pick, logp }: every option's encoding, the
 //   index chosen and the log-probability of choosing it.
-// Choices with one option are not choices and are not recorded.
+// partnerPass: the rule above; by default the network's own setting.
+// Choices with one option are not choices and are not recorded; nor is a pass
+// the rule makes.
 export function makeAgent2(
   net,
-  { epsilon = 0, temperature = null, random = Math.random, record = null } = {},
+  { epsilon = 0, temperature = null, random = Math.random, record = null, partnerPass = net.partnerPass === true } = {},
 ) {
   const s = new Float32Array(STATE_DIM);
   const choose = (g, p, kind, options, encode) => {
@@ -90,7 +97,11 @@ export function makeAgent2(
       );
     return options[pick];
   };
-  const play = (g, p) => choose(g, p, KIND.play, candidates(g, p), (m) => encodeAction2(g, p, m));
+  const play = (g, p) => {
+    const cands = candidates(g, p);
+    if (partnerPass && g.trick && g.trick.player % 2 === p % 2 && cands.length > 1) return null;
+    return choose(g, p, KIND.play, cands, (m) => encodeAction2(g, p, m));
+  };
   play.label = "neural2";
   // Tied tribute cards differ only in suit; returnable cards in hand order.
   const tributeChoice = (g, p, options) =>

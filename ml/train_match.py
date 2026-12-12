@@ -98,6 +98,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--init", type=Path, help="start from these weights (version 2 JSON)")
+    ap.add_argument("--partner-pass", action="store_true",
+                    help="pass whenever the partner is winning the trick (the rule of the "
+                         "published agent, neural-pass, and every built-in level); saved "
+                         "in the network, so it plays with the rule wherever it is loaded")
     ap.add_argument("--init-v1", type=Path,
                     help="start from a version 1 network (dmc2.from_version1); --hidden is ignored")
     args = ap.parse_args()
@@ -119,7 +123,10 @@ def main() -> None:
     log_path = run / "train_log.csv"
     hidden = tuple(int(x) for x in args.hidden.split(","))
 
+    extra = {"partner_pass": True} if args.partner_pass else None
     if args.resume and latest.exists():
+        if json.loads(latest.read_text()).get("partner_pass", False) != args.partner_pass:
+            raise SystemExit("--partner-pass must match the run being resumed")
         model = import_json(latest)
         state = json.loads((run / "state.json").read_text())
         it0, matches_done, hands_done, samples_done, elapsed0 = (
@@ -140,7 +147,7 @@ def main() -> None:
             csv.writer(f).writerow(
                 ["iteration", "matches", "hands", "samples", "seconds", "epsilon", "loss",
                  "mean_target", "team0_match_wins", "finished", "buffer"])
-        export_json(model, latest, {"iteration": 0, "matches": 0})
+        export_json(model, latest, {"iteration": 0, "matches": 0}, extra)
         shutil.copy(latest, run / "checkpoints" / "iter_00000.json")
 
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -191,7 +198,8 @@ def main() -> None:
             new_y.append(y)
         it += 1
         elapsed = time.time() - t_start
-        export_json(model, latest, {"iteration": it, "matches": matches_done, "hands": hands_done})
+        export_json(model, latest, {"iteration": it, "matches": matches_done, "hands": hands_done},
+                    extra)
         if it % args.checkpoint_every == 0:
             shutil.copy(latest, run / "checkpoints" / f"iter_{it:05d}.json")
         with open(log_path, "a", newline="") as f:
