@@ -1,0 +1,16 @@
+{
+  "_about": "The competition's rule-based bots in AltmanD/guandan_mcc (Apache-2.0), rl-frame/wintest. Each bot fills its team's two seats with the two clients listed, each in its own process and scratch directory; ai7 has one client, used for both. Every client takes its seat number from the game's messages, not from its file name. `copy` lists files the bot reads from its working directory.",
+  "ai1": { "dir": "rl-frame/wintest/ai1", "clients": ["client0.py", "client2.py"] },
+  "ai2": { "dir": "rl-frame/wintest/ai2", "clients": ["client0.py", "client2.py"] },
+  "ai3": { "dir": "rl-frame/wintest/ai3", "clients": ["对抗AI1.py", "对抗AI2.py"] },
+  "ai4": { "dir": "rl-frame/wintest/ai4", "clients": ["client1.py", "client3.py"] },
+  "ai5": { "dir": "rl-frame/wintest/ai5", "clients": ["client1.py", "client3.py"] },
+  "ai6": {
+    "dir": "rl-frame/wintest/ai6",
+    "clients": ["client1.py", "client3.py"],
+    "copy": ["data1.txt", "data3.txt"]
+  },
+  "ai7": { "dir": "rl-frame/wintest/ai7", "clients": ["client1.py", "client1.py"] },
+  "ai8": { "dir": "rl-frame/wintest/ai8", "clients": ["client3.py", "client4.py"] },
+  "ai9": { "dir": "rl-frame/wintest/ai9", "clients": ["client_v5_1.py", "client_v5_2.py"] }
+}

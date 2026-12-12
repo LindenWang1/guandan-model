@@ -1,0 +1,223 @@
+// One of our agents as a seat of the benchmark (see benchmark/driver.py).
+//
+//   node benchmark/seat.mjs --agent <spec> --seed <n>
+//
+// <spec> is any agent agents/tournament.mjs accepts (hard, expert,
+// search[:...], neural-pass:<weights.json>, ...). A relative weights path is
+// read from the repository root, wherever the seat is started. The seat reads the
+// competition's JSON messages from standard input, one per line, and answers
+// each with one line: {"actIndex": i} for an "act" message, {} otherwise.
+//
+// The agent sees only what a player at the table sees. Before each decision
+// the seat rebuilds a game in our engine from the messages so far: its own
+// hand (from the act message), every card played this hand, who has
+// finished, the trick to beat, the levels, and how many cards each player
+// holds. The other three hands are filled with a random deal of the unseen
+// cards with the right counts, so an agent that read them would learn
+// nothing. The chosen move is matched to OpenGuanDan's action list by type,
+// rank and cards (benchmark/wire.mjs, indexOf).
+//
+// Tribute and return are not choices our agents were built for: the seat
+// pays the first top card in hand order and returns its weakest card, the
+// web game's own rules (rules/competition.mjs, defaultTributeChoice and
+// defaultReturnChoice).
+//
+// On exit the seat writes one line to standard error, "SEATSTATS <json>",
+// counting its decisions and how each move was matched.
+
+import { parseArgs } from "node:util";
+import { createInterface } from "node:readline";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { Game, chooseAI, deck, sorted } from "../game/dist/engine.js";
+import { seeded } from "../game/ai/arena.mjs";
+import { makeAgent } from "../agents/tournament.mjs";
+import { defaultReturnChoice, defaultTributeChoice, tributeCandidates } from "../rules/competition.mjs";
+import { cardOf, codeOf, handOf, indexOf, levelOf, moveOf } from "./wire.mjs";
+
+const isPass = (a) => !a || !a[0] || a[0] === "PASS";
+
+export class SeatState {
+  constructor() {
+    this.myPos = null;
+    this.lastWinner = null;
+    this.newHand();
+  }
+
+  newHand() {
+    this.plays = []; // {player, action} for every play (not pass) this hand
+    this.counts = [27, 27, 27, 27];
+    this.order = [];
+  }
+
+  // Updates the state from a message. Returns nothing.
+  observe(msg) {
+    if (msg.type === "notify" && msg.stage === "beginning") {
+      this.myPos = msg.myPos;
+      this.newHand();
+    } else if (msg.type === "notify" && msg.stage === "play") {
+      if (!isPass(msg.curAction)) {
+        const p = msg.curPos;
+        this.plays.push({ player: p, action: msg.curAction });
+        this.counts[p] -= msg.curAction[2].length;
+        if (this.counts[p] === 0) this.order.push(p);
+      }
+    } else if (msg.type === "notify" && msg.stage === "episodeOver") {
+      this.lastWinner = msg.order[0] % 2;
+    }
+  }
+
+  // Our engine's view of the table for seat myPos at an "act" message of the
+  // play stage. `random` fills the hidden hands. `stats` counts surprises.
+  game(msg, random, stats) {
+    const me = this.myPos,
+      level = levelOf(msg.curRank);
+    // Ids follow deck(): each code has copies 0 and 1. Our hand takes the
+    // first copies, then the cards played this hand in order.
+    const next = new Map();
+    const take = (code) => {
+      const k = next.get(code) ?? 0;
+      next.set(code, k + 1);
+      if (k > 1) throw Error(`Three copies of ${code}`);
+      return cardOf(code, k);
+    };
+    const hand = msg.handCards.map(take);
+    const played = this.plays.map(({ player, action }) => {
+      const cards = action[2].map(take);
+      let move = moveOf(action, cards, level);
+      if (!move) {
+        stats.unreadPlays++;
+        move = { type: "Unknown", ranks: [], value: 0, bomb: 0, cards, as: cards, key: "?" };
+      }
+      return { player, move };
+    });
+    const rest = msg.publicInfo.map((x) => x.rest);
+    if (rest.some((n, p) => n !== this.counts[p])) {
+      stats.countMismatches++;
+      this.counts = rest.slice();
+    }
+    const known = new Set(
+      [...hand, ...played.flatMap((x) => x.move.cards)].map((c) => c.id),
+    );
+    const pool = deck().filter((c) => !known.has(c.id));
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    let k = 0;
+    const hands = rest.map((n, p) => {
+      if (p === me) return sorted(hand, level);
+      const part = pool.slice(k, k + n);
+      k += n;
+      return sorted(part, level);
+    });
+    // OpenGuanDan's first lead after a return still carries the previous
+    // hand's last play as greaterAction (benchmark/README.md, W2), so a lead
+    // is recognised by the absence of PASS in the action list.
+    const leading = !msg.actionList.some((a) => a[0] === "PASS");
+    let trick = null,
+      passes = 0;
+    if (!leading) {
+      const g = msg.greaterPos;
+      const last = [...played].reverse().find((x) => x.player === g);
+      if (!last) throw Error("No play by greaterPos this hand");
+      trick = { player: g, move: last.move };
+      passes = (me - g + 4) % 4 - 1;
+    }
+    const levels = [0, 0];
+    levels[me % 2] = levelOf(msg.selfRank);
+    levels[(me + 1) % 2] = levelOf(msg.oppoRank);
+    const declarer =
+      this.lastWinner ?? (levels[me % 2] === level ? me % 2 : (me + 1) % 2);
+    const g = new Game({ manualTribute: true });
+    Object.assign(g, {
+      phase: "playing",
+      level,
+      levels,
+      declarer,
+      hands,
+      turn: me,
+      order: this.order.slice(),
+      trick,
+      passes,
+      playedCards: played,
+      lastActualMove: played.at(-1) ?? null,
+      finishMoves: [0, 1, 2, 3].map((p) =>
+        this.order.includes(p) ? ([...played].reverse().find((x) => x.player === p)?.move ?? null) : null,
+      ),
+    });
+    return g;
+  }
+}
+
+export function makeSeat(spec, seed) {
+  const agent = makeAgent(spec, seed);
+  const aiRandom = seeded(seed ^ 0x9e3779b9);
+  const fill = seeded(seed ^ 0x5bd1e995);
+  const state = new SeatState();
+  const stats = {
+    agent: spec,
+    decisions: 0,
+    tribute: 0,
+    back: 0,
+    match: { exact: 0, "same-cards": 0, overlap: 0, none: 0 },
+    leadPass: 0,
+    unreadPlays: 0,
+    countMismatches: 0,
+  };
+  const choose = (g, p) =>
+    typeof agent === "function" ? agent(g, p) : chooseAI(g, p, agent, aiRandom);
+
+  function act(msg) {
+    const list = msg.actionList;
+    if (msg.stage === "tribute") {
+      stats.tribute++;
+      const level = levelOf(msg.curRank);
+      const top = codeOf(defaultTributeChoice(null, state.myPos, tributeCandidates(handOf(msg.handCards), level)));
+      const i = list.findIndex((a) => a[2][0] === top);
+      return i >= 0 ? i : 0;
+    }
+    if (msg.stage === "back") {
+      stats.back++;
+      const level = levelOf(msg.curRank);
+      const options = handOf(list.map((a) => a[2][0])).map((c, index) => ({ ...c, index }));
+      return defaultReturnChoice({ level }, state.myPos, options).index;
+    }
+    stats.decisions++;
+    if (list.length === 1) return 0;
+    const g = state.game(msg, fill, stats);
+    let m = choose(g, state.myPos);
+    if (!m && !g.trick) {
+      stats.leadPass++;
+      m = null;
+    }
+    const r = indexOf(list, m);
+    stats.match[r.how]++;
+    if (r.index >= 0) return r.index;
+    // Nothing matches: play the first non-pass action so the match goes on.
+    const i = list.findIndex((a) => a[0] !== "PASS");
+    return i >= 0 ? i : 0;
+  }
+
+  return {
+    stats,
+    state,
+    handle(msg) {
+      state.observe(msg);
+      return msg.type === "act" ? { actIndex: act(msg) } : {};
+    },
+  };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({
+    options: { agent: { type: "string" }, seed: { type: "string" } },
+  });
+  process.chdir(fileURLToPath(new URL("..", import.meta.url)));
+  const seat = makeSeat(values.agent, Number(values.seed));
+  const lines = createInterface({ input: process.stdin });
+  for await (const line of lines) {
+    if (!line.trim()) continue;
+    process.stdout.write(JSON.stringify(seat.handle(JSON.parse(line))) + "\n");
+  }
+  process.stderr.write(`SEATSTATS ${JSON.stringify(seat.stats)}\n`);
+}

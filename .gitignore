@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 # Game logs are committed compressed; the uncompressed move list is rebuilt locally.
 data/*.moves.csv
+# Outside projects the benchmark downloads (benchmark/fetch.sh).
+.cache/
