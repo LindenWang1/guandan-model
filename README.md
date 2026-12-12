@@ -139,7 +139,7 @@ The full write-up, with every setting tried and every figure, is in
 | `agents/` | The search agent, the self-play agent, the tournament and the data generators (Node) |
 | `ml/` | Training, analysis and figure scripts (Python) |
 | `models/` | The trained networks, with a model card ([models/README.md](models/README.md)) |
-| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule, our rules checked against OpenGuanDan's recorded play, the fast engine's moves identical to the original's |
+| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule, our rules checked against OpenGuanDan's recorded play, the fast engine's moves identical to the original's, the whole-match features and training records |
 | `data/` | Game-log dataset: 10,000 Expert-vs-Expert hands and every play |
 | `results/`, `figures/` | Every number and figure in the report |
 
@@ -207,6 +207,10 @@ iteration; the trained networks used in the report are `models/selfplay.json`
 (Phase 1), `models/selfplay-phase2.json` (Phase 2),
 `models/selfplay-phase3.json` (Phase 3), `models/selfplay-phase4.json`
 (Phase 4) and `models/selfplay-phase6.json` (Phase 6).
+
+Training on whole matches, from level 2 until a team passes A with the
+tribute and the Ace stage as in competition, is described in
+[ml/MATCHES.md](ml/MATCHES.md) with the commands to run it.
 
 ## License
 
