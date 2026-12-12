@@ -47,6 +47,7 @@ action lists and events of seeded random matches, made with
 | `fetch.sh` | Downloads the two projects at their pinned commits |
 | `run.mjs` | The one command: builds the match list from a config, runs it over several processes, writes results and the table |
 | `baseline.json` | The step 2 baseline: our four strongest agents against each bot, and a seat check |
+| `step4.json` | Step 4: the whole-match agent `models/match/ppo2.json` against each bot on the baseline's deals, so each result pairs deal by deal with the baseline (`ml/compare.py benchmark`) |
 | `seatcheck.json` | A larger seat check: the Hard AI on all four seats for 800 more deals |
 | `bots.json` | Where each bot lives and which two client files fill its two seats |
 | `driver.py` | Plays the matches of one job file in OpenGuanDan's table, with each seat a separate process |
@@ -258,3 +259,14 @@ The self-play network is `neural-pass:models/selfplay-phase6.json`.
   baseline matches and all 800 seat-check matches agree, 14 and 2 resets
   included; `tests/benchmark.test.mjs` runs this check on both files. No
   match reached OpenGuanDan's limit of 50 Ace resets.
+
+**Step 4.** The whole-match agent `models/match/ppo2.json` played the same
+deals (`step4.json`, December 12, 2026, 63 minutes on 4 cores) and won
+85.7% of 1,799 matches, against 79.4% for the Phase 6 network and 85.4% for
+Expert on the same deals; `ai2` still beats it (15.0%). One match failed
+inside `ai8`, as in the baseline, and `levels.mjs` found every other
+match's levels the same as OpenGuanDan's. Results:
+[results/benchmark/step4.md](../results/benchmark/step4.md), with the
+1-hour pilot's run in
+[results/benchmark/step4-pilot.md](../results/benchmark/step4-pilot.md); the
+analysis is in [ml/MATCHES.md](../ml/MATCHES.md).

@@ -125,6 +125,23 @@ played from both sides ([benchmark/README.md](benchmark/README.md)):
   (95% interval for search's share 26% to 55%) and 77% to 94.5% against the
   others. Three bots lose every match to every agent.
 
+**Step 4: training on whole matches.** An agent trained on whole
+competition matches, with tribute and return, by DMC and then PPO as in
+DanZero and DanZero+, starting from the Phase 6 network
+([ml/MATCHES.md](ml/MATCHES.md)), on 600 fresh matches per pairing:
+
+- **It wins 26.3% of whole matches against Expert** (23.0% to 30.0%),
+  16.8 points more than the Phase 6 network on the same deals (+12.3 to
+  +21.3), and 92.3% against Hard. Head to head it beats the Phase 6
+  network in 77.3% of matches (73.8% to 80.5%).
+- **Against the competition's bots it wins 85.7% of 1,799 matches,** against
+  79.4% for the Phase 6 network on the same deals, with the largest gains on
+  the three hardest bots; `ai2` still beats it (15.0%).
+- **Most of the gain came from PPO:** whole-match DMC on its own did not
+  improve play against Expert, and three hours of PPO were not clearly
+  better than one. All training took 18 core-hours on 4 CPU cores, about
+  1/6,000 of DanZero's.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 

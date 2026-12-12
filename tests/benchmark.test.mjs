@@ -361,8 +361,10 @@ test("bothost: rewrites OpenGuanDan's messages into the platform's form (W1, W2,
 });
 
 test("levels: every recorded match's levels follow the seat's rules", () => {
-  // The step 2 baseline and seat check, as recorded by OpenGuanDan.
-  for (const [name, matches, resets] of [["baseline", 5958, 14], ["seatcheck", 800, 2]]) {
+  // The step 2 baseline and seat check, and the step 4 agents' runs, as
+  // recorded by OpenGuanDan.
+  const files = [["baseline", 5958, 14], ["seatcheck", 800, 2], ["step4", 1799, 1], ["step4-pilot", 1799, 0]];
+  for (const [name, matches, resets] of files) {
     const path = fileURLToPath(new URL(`../results/benchmark/${name}.json`, import.meta.url));
     const r = checkResults(JSON.parse(readFileSync(path, "utf8")));
     assert.equal(r.matches, matches, name);

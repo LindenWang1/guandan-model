@@ -32,6 +32,7 @@ published Guandan agents:
 | `ml/train_match.py` | DMC on whole matches. `--init-v1` starts from a version 1 network; `--partner-pass` trains and saves the network with the pass rule; `--resume` continues a run with its optimizer state. |
 | `ml/average2.py` | Averages the weights of a run's checkpoints into one network, as the published Phase 4 and Phase 6 networks were built. |
 | `ml/train_ppo.py` | PPO after DMC, with a separate value network and generalised advantage estimation per team and match. |
+| `ml/compare.py` | Compares two agents deal by deal, from two whole-match evaluations against the same opponent or from two OpenGuanDan benchmark results, with a 95 % interval from a bootstrap over deals. |
 | `ml/check_parity2.py` | Checks that Node and PyTorch give the same scores for the same network on 120 positions from whole matches (plays, passes, tribute and returns), and that a network started from a version 1 network scores every play exactly as that network does. |
 | `benchmark/seat.mjs` | The OpenGuanDan seat now follows the match (levels, the last hand, failed Ace attempts and the tribute) so a version 2 agent sees the same state there as in training, and it lets a version 2 agent choose its tribute and return. |
 
@@ -127,6 +128,9 @@ same Node code plays it in `matcheval.mjs`, the tournament and OpenGuanDan.
   and the `ai1` competition bot: 0 errors, the seat's moves matched the
   platform's every time (492 and 846 choices), and the agent chose its own
   tribute and return cards.
+- `ml/compare.py`: gives exactly the paired differences and intervals of
+  two separate scripts written during this step, for every comparison
+  reported below.
 - `ml/check_parity2.py` (needs PyTorch): Node and PyTorch scores must agree
   to within 1e-4 on every action (largest difference 1.9e-8 over 1,237
   actions), and the version 1 start must score every play exactly as the
@@ -154,10 +158,95 @@ same Node code plays it in `matcheval.mjs`, the tournament and OpenGuanDan.
     # the published network over whole matches, for comparison
     node agents/matcheval.mjs neural-pass:models/selfplay-phase6.json expert --matches 100
 
+    # the difference between two agents on the same deals
+    python ml/compare.py matches results/match/ppo2-vs-expert.json results/match/phase6-vs-expert.json
+
     # OpenGuanDan: the same agent against the competition bots, with a config
     # like benchmark/baseline.json whose pairings name the agent as
     # "neural2:runs/ppo/latest.json"
     node benchmark/run.mjs --config runs/ppo/benchmark.json --out runs/ppo/benchmark-result.json
+
+## Results
+
+Five agents were scored on whole matches under the official rules. All
+choices were made on the selection matches (seeds from 700,000); every
+figure here is from matches none of them was chosen on: deal sequences
+720,000 to 720,299, each played from both sides, 600 matches per pairing.
+Win rates come with 95 % Wilson intervals, and differences between two
+agents are paired by deal with a bootstrap over the 300 deal sequences
+(`ml/compare.py`). The files are in `results/match/`.
+
+| Agent | File | vs Hard | vs Expert |
+| --- | --- | --- | --- |
+| Published (Phase 6, single hands) | `models/selfplay-phase6.json` as `neural-pass` | 77.8 % (74.3 to 81.0) | 9.5 % (7.4 to 12.1) |
+| Start (published play, network tribute and return) | `models/match/start.json` | 81.7 % (78.4 to 84.6) | 14.7 % (12.1 to 17.7) |
+| DMC on whole matches | `models/match/dmc.json` | 85.0 % (81.9 to 87.6) | 14.5 % (11.9 to 17.5) |
+| PPO, 1-hour pilot | `models/match/ppo1.json` | 92.2 % (89.7 to 94.1) | 22.8 % (19.7 to 26.4) |
+| **PPO, 3-hour run** | `models/match/ppo2.json` | **92.3 % (89.9 to 94.2)** | **26.3 % (23.0 to 30.0)** |
+
+- **PPO is what helps.** Against Expert the final agent scores 16.8 points
+  more than the published network on the same deals (+12.3 to +21.3) and
+  11.8 more than the DMC network it started from (+7.0 to +16.5). It beats
+  the published network head to head in 464 of 600 matches (77.3 %,
+  73.8 to 80.5).
+- **Whole-match DMC on its own did not help against Expert:** the DMC
+  network scores the same as the start (-0.2 points, -4.0 to +3.8), though
+  it gains against Hard (+3.3, -0.8 to +7.7). Its value is as the fixed
+  proposal network for PPO.
+- **Letting the network choose the tribute and return already helps:** the
+  start plays its cards exactly as the published network does, with the
+  same pass rule, but chooses its tribute and return cards with the network
+  instead of a fixed rule, and scores 5.2 points more against Expert
+  (+1.8 to +8.7).
+- **The longer PPO run was not clearly better than the 1-hour pilot:**
+  +3.5 points against Expert (-1.5 to +8.3) and +0.2 against Hard
+  (-2.8 to +3.2); head to head it wins 316 of 600 (52.7 %, 48.7 to
+  56.6). Its checkpoints from iteration 400 to its last (2,807) scored
+  between 21.5 % and 27.5 % against Expert on the selection matches with no
+  trend, so three times the training levelled off rather than kept
+  climbing.
+- **Expert is still stronger:** the final agent wins about a quarter of
+  whole matches against it.
+
+How the final agent was chosen: checkpoints of both PPO runs (every 200
+iterations of the pilot, every 400 of the 3-hour run, and each run's end)
+played 200 selection matches against Expert; the best two (iteration 2000 of the 3-hour run,
+27.5 %, and the pilot, 25.5 %) played 400 more selection matches, and the
+higher total over all 600 was kept (27.7 % against 24.5 %).
+
+Two runs that were tried and dropped: a first DMC run at 1×10⁻⁴ without the
+pass rule (above), and a DMC run that played half its matches against Hard
+and Expert, which stayed at 70 % to 79 % against Hard over 200 iterations
+while self-play stayed at 84 % to 90 %, so it was stopped.
+
+### Against the competition's bots
+
+The final agent played the nine bots in OpenGuanDan on the step 2
+baseline's deals (`benchmark/step4.json`, 1,800 matches), so every deal
+pairs with the baseline's agents (`results/benchmark/step4.md`).
+
+| Bot | Final agent | Published network | Difference, paired | Expert |
+| --- | ---: | ---: | --- | ---: |
+| `ai1` | 96.0 % | 91.0 % | +5.0 (+1.0 to +9.5) | 89.5 % |
+| `ai2` | 15.0 % | 5.5 % | +9.5 (+3.0 to +15.5) | 23.0 % |
+| `ai3` | 77.5 % | 57.0 % | +20.5 (+13.0 to +28.0) | 78.0 % |
+| `ai4` | 96.0 % | 91.5 % | +4.5 (+0.5 to +8.5) | 89.0 % |
+| `ai5`, `ai6`, `ai8`, `ai9` | 100 % | 99.5 % to 100 % | 0.0 to +0.5 | 99.0 % to 100 % |
+| `ai7` | 86.5 % | 70.0 % | +16.5 (+9.0 to +24.5) | 90.5 % |
+| **All** | **85.7 %** (84.0 to 87.2) | 79.4 % | | 85.4 % |
+
+- **It does better than the published network against every bot that
+  network did not already beat every time,** clearly against five, most
+  against the three hardest (`ai2`, `ai3`, `ai7`), and it is now level with
+  Expert overall.
+- **`ai2` still beats it** (15.0 %), and Expert does better against `ai2`
+  (23.0 %, a difference of 8.0 points, 0.5 to 15.5). Search, the strongest
+  agent here, wins 40 % against `ai2` on fewer deals.
+- **The pilot did as well:** 86.0 % overall, 0.3 points apart on the same
+  deals. One match of 1,800 failed inside bot `ai8`, as in the baseline;
+  `benchmark/levels.mjs` rebuilt every other match's levels with no
+  difference from OpenGuanDan's. The pilot's run is kept as
+  `results/benchmark/step4-pilot.json`.
 
 ## Compute
 
@@ -166,10 +255,45 @@ with the 256, 128, 64 network (about 1,000 choices a second) and 7 hands a
 second with the 512, 256, 128 network (about 510 choices a second); a match
 is about 13 hands. Three actors and the learner fill the four cores.
 
+All of this step's training, counting one core for each actor and one for
+the learner:
+
+| Run | What it was | Matches | Time | Core-hours |
+| --- | --- | ---: | ---: | ---: |
+| First DMC run | 1×10⁻⁴, no pass rule; dropped | 5,592 | 20 min | 1.3 |
+| Two diagnostics | 20 iterations each | 640 | 4 min | 0.2 |
+| Self-play DMC | 1×10⁻⁵, pass rule; gives `dmc.json` | 10,688 | 70 min | 3.5 |
+| Mixed DMC | half the matches against Hard and Expert; dropped | 3,456 | 24 min | 1.2 |
+| PPO pilot | gives `ppo1.json` | 6,288 | 1 h | 3.0 |
+| PPO main run | gives `ppo2.json` (iteration 2000, 16,000 matches) | 22,456 | 3 h | 9.0 |
+| **All** | | **49,120** | | **18** |
+
+Scoring and the two bot benchmarks took about 10 more core-hours. Training
+ran at about 2,500 whole matches per core-hour (PPO) and 3,000 (DMC).
+
+### What full scale would take
+
 DanZero trained for 30 days on 160 CPU cores and one GPU, about 115,000
-core-hours. This workspace has 4 cores and no GPU, so the same amount would
-take more than three years here. What fits here is to check that the whole
-pipeline works and learns: short DMC and PPO runs whose agents are compared
-with the built-in AIs and the competition bots at fixed seeds. A full-scale
-run, at a size comparable to DanZero's, needs a machine with many cores, and
-the estimate for it is kept with the results of the small runs.
+core-hours, roughly 6,000 times this step's training. At this pipeline's
+speed:
+
+| Budget | Core-hours | Whole matches, about | On this 4-core workspace |
+| --- | ---: | ---: | --- |
+| This step | 18 | 49,000 | done |
+| Ten times this step | 180 | 450,000 | about 2 days |
+| 64 cores for a week | 10,750 | 27 million | about 4 months |
+| DanZero's budget | 115,000 | 290 million | more than 3 years |
+
+The match counts are at this pipeline's speed and network size; DanZero's
+own count at its budget would differ.
+
+More of the same training is unlikely to be the best use of a larger
+budget. Both PPO runs levelled off at 22 % to 28 % against Expert on the
+selection matches, the 3-hour run no better than the 1-hour pilot on fresh
+deals, and the DMC stage did not gain against Expert. The changes most
+likely to need, and use, more compute are a pool of past versions and other
+agents to train against (opponent variety), a larger network, and search at
+play time: the endgame search agent is already the strongest agent here
+against the bots (90.6 %). Each is a reading of these runs, not a
+measured result, and each would be tested with the same selection and
+reporting split before being kept.

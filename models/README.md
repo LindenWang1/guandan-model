@@ -61,6 +61,40 @@ to head by +0.17 (+0.13 to +0.20), and its predicted results are calibrated
 [`results/phase4/tables.md`](../results/phase4/tables.md) and
 [`results/phase6/tables.md`](../results/phase6/tables.md).
 
+## Whole-Match Versions (Step 4)
+
+The files in `match/` play whole competition matches, from level 2 past A
+with tribute and return, and are described in
+[`ml/MATCHES.md`](../ml/MATCHES.md). They use features version 2 (878
+numbers for the position, 143 for the move) and are played with
+`agents/neural2.mjs`. Each is saved with the published agent's rule of
+passing to a partner who is winning the trick (`"partner_pass": true`).
+
+| File | How it was made | Layers |
+| --- | --- | --- |
+| `match/start.json` | The Phase 6 network's card play unchanged (`ml/dmc2.py`, `from_version1`); its tribute and return choices untrained | 1021 → 256 → 128 → 64 → 1 |
+| `match/dmc.json` | DMC on whole matches from `start.json` at 1×10⁻⁵, self-play, seed 4; the mean of checkpoints 50 to 660 | as above |
+| `match/ppo1.json` | 1-hour PPO pilot, seed 6, iteration 780; proposal: the mean of the same DMC run's checkpoints 50 to 300 | policy and proposal as above |
+| `match/ppo2.json` | 3-hour PPO run from `dmc.json`, seed 7, iteration 2000, chosen over 600 selection matches; its fixed proposal is `dmc.json`, which offers its best 2 moves at each choice | policy and proposal as above |
+
+Win rates in whole matches on 300 deal sequences none of them was chosen
+on, each played from both sides (600 matches), with 95 % intervals:
+
+| Version | vs Hard | vs Expert |
+| --- | --- | --- |
+| Phase 6 (`neural-pass`) | 77.8 % (74.3 to 81.0) | 9.5 % (7.4 to 12.1) |
+| `match/start.json` | 81.7 % (78.4 to 84.6) | 14.7 % (12.1 to 17.7) |
+| `match/dmc.json` | 85.0 % (81.9 to 87.6) | 14.5 % (11.9 to 17.5) |
+| `match/ppo1.json` | 92.2 % (89.7 to 94.1) | 22.8 % (19.7 to 26.4) |
+| `match/ppo2.json` | 92.3 % (89.9 to 94.2) | 26.3 % (23.0 to 30.0) |
+
+`match/ppo2.json` is the strongest. Sources: `results/match/` and
+`results/benchmark/step4.md`.
+
+```bash
+node agents/matcheval.mjs neural2:models/match/ppo2.json expert --matches 100
+```
+
 ## Use
 
 ```bash
