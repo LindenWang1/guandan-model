@@ -135,16 +135,17 @@ The national rules have **no** limit on failed attempts at A; see D1.
 
 ## Differences and how each is resolved
 
-Card play matched in all three sources; every difference is in tribute, the
-Ace stage, or how moves are listed. D1 to D8 are rule differences, now
-selectable by ruleset and each tested under all three. D9 to D14 are
-closed or justified as stated.
+Reading the sources, card play matched in all three; every difference was in
+tribute, the Ace stage, or how moves are listed. Running OpenGuanDan in
+step 2 found two rare card-play differences more (D15, D16). D1 to D8 are
+rule differences, now selectable by ruleset and each tested under all three.
+D9 to D16 are closed or justified as stated.
 
 | # | Difference | Official | OpenGuanDan | Web game | Resolution |
 | --- | --- | --- | --- | --- | --- |
 | D1 | Failed attempts at A | No limit, no reset | Counts only first place with partner last at the side's own A; resets to 2 on the 4th such failure (`stuck_times > 3` in the code; the paper says three) | Counts any hand at its own A that does not pass; resets to 2 on the 3rd | Ruleset option; tested. OpenGuanDan follows its code, not its paper. |
 | D2 | Opponent goes out first on Aces while a side is at A | Nothing special | Nothing special | The A side drops to 2 at once | Off in `official` and `openguandan`; tested. |
-| D3 | Who receives which double tribute | Bigger card to first place; equal cards clockwise | By seat always (each loser pays the winner seated before it), whatever the cards. The paper says the highest card goes to first place, so the paper and code disagree. | Same as official | Ruleset option; tested with hands where size and seat disagree. Step 2 should confirm against OpenGuanDan's live server (see below). |
+| D3 | Who receives which double tribute | Bigger card to first place; equal cards clockwise | By seat always (each loser pays the winner seated before it), whatever the cards. The paper says the highest card goes to first place, so the paper and code disagree. | Same as official | Ruleset option; tested with hands where size and seat disagree. Confirmed by running OpenGuanDan in step 2: 145 recorded double tributes with unequal cards, 65 of them where the official rule would hand the bigger card to someone else, all replay exactly under `openguandan`. |
 | D4 | Who leads after equal double tributes | The player who paid first place | Fourth place | Same as official | Ruleset option; tested. The SEU sheet agrees with the national rules. |
 | D5 | May a level card of 10 or lower be returned? | Yes (the rule says face value) | Never | Yes | Ruleset option; tested. Under the official rules this applies to **53.3%** of tributes paid (1,441 of 2,706 in 200 seeded matches, `node rules/measure.mjs`), so it matters. |
 | D6 | May the card just received be returned? | Yes (nothing forbids it) | Yes, unless it is a level card | No | Ruleset option; tested. Under the official rules the received card is returnable in **16.3%** of tributes (441 of 2,706). We follow the literal text; if a referee ruling says otherwise, `webgame` already has that rule. |
@@ -153,20 +154,35 @@ closed or justified as stated.
 | D9 | Card choices for a play | Any cards that form it | Every concrete card choice | One card choice per combination (the first fitting cards) | Added `legalPlays()`, which lists every distinct card choice. Checked against brute force over every sub-hand of 300 random hands (with and without a play to beat), and every choice is accepted by the game. The engine's own list was confirmed to cover every combination, so earlier results are unaffected; only which suits are spent could differ. |
 | D10 | Five cards of one suit in sequence played as a plain straight | Not addressed | Not allowed (Java `getStraight` skips them) | Not allowed | Kept as is: two of three sources forbid it, the national rules are silent, and it would only ever weaken a play. Tested. |
 | D11 | Card counts | Players announce when they hold 10 or fewer (Art. 11) | Counts visible | Counts always visible | No change: every player starts at 27 after tribute and every play is public, so counts can always be worked out. Tested on whole hands. |
-| D12 | Our experiment harness plays single hands at level 2, without tribute or whole matches | n/a | Whole matches with tribute | n/a | Not a rule of the game. Whole matches under every ruleset are tested here; the harness moves to whole matches in step 2. |
+| D12 | Our experiment harness plays single hands at level 2, without tribute or whole matches | n/a | Whole matches with tribute | n/a | Not a rule of the game. Whole matches under every ruleset are tested here; since step 2 the benchmark plays whole OpenGuanDan matches, tribute and the climb to A included (benchmark/README.md). |
 | D13 | Web game: a quirk where the human seat's return is done by hand | n/a | n/a | UI only | Not reproduced; every seat is treated the same. |
 | D14 | OpenGuanDan ends a match after 50 Ace resets, by levels | n/a | Safety valve | n/a | Not implemented: with no reset in the official rules it cannot arise; in `openguandan` it needs 200 failed Ace hands. |
+| D15 | Cards that make a straight flush with a wild heart, played as a plain straight (for example the wild A♥ with 5♥ 7♥ 8♥ 9♥ at level A) | Not addressed | Not allowed: offered only as a straight flush | Allowed (our engine lets the wild stand in any suit) | Found by running OpenGuanDan: 6 of 5,971 recorded play positions, 29 straights in all. Kept: the national rules are silent, D10 already forbids the natural case, and splitting a straight flush only weakens a play. When one of our agents picks such a straight in OpenGuanDan, the benchmark plays the same cards as OpenGuanDan's straight flush and counts it. |
+| D16 | Three natural level cards and two wild hearts as a full house (wilds as the pair) | Allowed | Not allowed: only a five-card bomb | Allowed | Found by running OpenGuanDan: 1 of 5,971 recorded positions, where our engine reads the cards as 36 full houses (any pair rank, three card choices). OpenGuanDan does allow two wild hearts as the pair of other full houses. Kept, as for D15; the benchmark plays the same cards as OpenGuanDan's bomb and counts it. |
 
-### Not yet checked live
+### Checked live against OpenGuanDan (step 2)
 
-OpenGuanDan's rules above come from reading its Python source and its Java
-jar without running them; running OpenGuanDan's own programs was not allowed
-in this step. The Python table and the live server may differ (D3 is the
-likeliest case). Step 2 plans a differential test: the same deals through
-OpenGuanDan's jar and through `openguandan`, comparing legal moves, tribute
-and levels. That needs the user's go-ahead to run OpenGuanDan's code.
+Step 1 read OpenGuanDan's rules from its source without running it. Step 2
+ran its own table and Java move generator, unchanged, and recorded what it
+does (`benchmark/capture.py`; recordings in `benchmark/fixtures/`), then
+compared our engine and the `openguandan` ruleset with it
+(`benchmark/compare.mjs`, run by `tests/benchmark.test.mjs`):
 
-## Checks run for this step
+- **Legal plays**, 5,971 recorded play positions: every play OpenGuanDan
+  offers is legal for us. The plays only we allow are all D15 (29
+  straights in 6 positions) or D16 (36 readings in 1 position).
+- **Tribute and return**, 242 tribute and 242 return decisions: the cards
+  OpenGuanDan offers equal our `openguandan` candidates every time (D5 to D8).
+- **Whole matches**, 40 matches and 551 hands, replayed hand by hand: the
+  same levels, declarer, level played and Ace failure counts; the same
+  resists (72 hands), tribute pairs and cards (275 single and 164 double
+  tributes, 19 of them equal), returns, first leader, every turn and every
+  finishing order; the same end and winner, including one reset from A to 2
+  (D1, D3, D4). Zero differences under `openguandan`; the same recordings
+  give 2,735 differences under `official` and 2,749 under `webgame`, so the
+  replay does detect rule changes.
+
+## Checks run in step 1
 
 - `npm test`: the 11 earlier tests and the 53 new tests pass.
 - The `webgame` ruleset matches the pinned engine move for move over 105
