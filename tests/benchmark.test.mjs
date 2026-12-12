@@ -1,0 +1,313 @@
+// Tests for the OpenGuanDan benchmark (benchmark/). The comparisons with
+// OpenGuanDan use its recorded behaviour in benchmark/fixtures/ (made by
+// benchmark/capture.py), so these tests run offline and need neither
+// OpenGuanDan nor the competition bots.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { deck, moves, shuffled, sorted } from "../game/dist/engine.js";
+import { seeded } from "../game/ai/arena.mjs";
+import { tributeCandidates } from "../rules/competition.mjs";
+import {
+  cardOf,
+  codeOf,
+  handOf,
+  indexOf,
+  levelOf,
+  moveOf,
+  rankCode,
+  wireRank,
+  wireType,
+} from "../benchmark/wire.mjs";
+import {
+  candidateAgreement,
+  differential,
+  isStale,
+  readRecording,
+  replayMatch,
+} from "../benchmark/compare.mjs";
+import { makeSeat } from "../benchmark/seat.mjs";
+import { wilson } from "../benchmark/stats.mjs";
+import { matchList, summarise } from "../benchmark/run.mjs";
+
+const fixture = (name) => fileURLToPath(new URL(`../benchmark/fixtures/${name}`, import.meta.url));
+const states = readRecording(fixture("ogd-states.json.gz")).states;
+const log = readRecording(fixture("ogd-log.json.gz")).matches;
+const wire = (m) => [wireType(m), wireRank(m), m.cards.map(codeOf)];
+
+test("wire: every card of the two decks survives code and back", () => {
+  const ids = new Set();
+  for (const c of deck()) {
+    const copy = Number(c.id.split("-")[0]);
+    const back = cardOf(codeOf(c), copy);
+    assert.deepEqual(back, { id: c.id, r: c.r, s: c.s });
+    ids.add(back.id);
+  }
+  assert.equal(ids.size, 108);
+  assert.deepEqual(handOf(["S2", "S2", "HR"]).map((c) => c.id), ["0-2-♠", "1-2-♠", "0-16"]);
+});
+
+test("wire: every move of random hands reads back as the same move", () => {
+  const random = seeded(7);
+  let n = 0;
+  for (let i = 0; i < 40; i++) {
+    const level = 2 + (i % 13);
+    const hand = sorted(shuffled(random).slice(0, 27), level);
+    for (const m of moves(hand, level, null)) {
+      const back = moveOf(wire(m), m.cards, level);
+      assert.ok(back, `${m.key} at level ${level}`);
+      assert.equal(back.type, m.type);
+      assert.equal(back.value, m.value);
+      n++;
+    }
+  }
+  assert.ok(n > 3000, `${n} moves`);
+  assert.equal(rankCode(14), "A");
+  assert.equal(levelOf("T"), 10);
+});
+
+test("wire: indexOf matches exactly, then by the same cards, then by overlap", () => {
+  const level = 5;
+  const [s2a, s2b, h2] = handOf(["S2", "S2", "H2"]);
+  const pair = moveOf(["Pair", "2", ["S2", "S2"]], [s2a, s2b], level);
+  const list = [
+    ["PASS", "PASS", "PASS"],
+    ["Pair", "2", ["S2", "H2"]],
+    ["Pair", "2", ["S2", "S2"]],
+  ];
+  assert.deepEqual(indexOf(list, pair), { index: 2, how: "exact" });
+  assert.deepEqual(indexOf(list, null), { index: 0, how: "exact" });
+  assert.deepEqual(indexOf(list.slice(0, 2), pair), { index: 1, how: "overlap" });
+  assert.deepEqual(indexOf([["Single", "2", ["H2"]]], pair), { index: -1, how: "none" });
+  assert.deepEqual(indexOf([["Single", "2", ["H2"]]], null), { index: -1, how: "none" });
+  // D16: OpenGuanDan reads three level cards and two wild hearts as a bomb.
+  const cards = handOf(["S7", "S7", "C7", "H7", "H7"]);
+  const fullHouse = moves(cards, 7, null, true).find((m) => m.type === "Full house");
+  assert.ok(fullHouse);
+  assert.deepEqual(indexOf([["Bomb", "7", ["H7", "S7", "C7", "H7", "S7"]]], fullHouse), {
+    index: 0,
+    how: "same-cards",
+  });
+  assert.ok(h2);
+});
+
+test("OpenGuanDan: every legal play it offers is legal for us, and ours differ only in D15 and D16", () => {
+  const d = differential(states);
+  assert.ok(d.plays >= 5900, `${d.plays} play states`);
+  assert.equal(d.unreadable, 0);
+  assert.deepEqual(d.ogdOnly, []);
+  assert.deepEqual(d.oursOnly.unexplained, []);
+  // D15: cards that make a straight flush are never a plain straight there;
+  // D16: three level cards and two wild hearts are only a bomb there.
+  for (const kind of Object.keys(d.oursOnly.explained))
+    assert.ok(["Straight as StraightFlush", "ThreeWithTwo as Bomb"].includes(kind), kind);
+  // W2: the first lead after a return still names the last hand's play.
+  assert.ok(d.stale > 0 && d.stale < 100);
+});
+
+test("OpenGuanDan: stale leads are first leads of a hand", () => {
+  const stale = states.filter((s) => s.stage === "play" && isStale(s));
+  assert.ok(stale.length > 0);
+  for (const s of stale) assert.equal(s.hand.length, 27);
+});
+
+test("OpenGuanDan: tribute and return choices match the openguandan ruleset", () => {
+  const c = candidateAgreement(states);
+  assert.ok(c.tribute >= 200 && c.back >= 200, JSON.stringify(c));
+  assert.deepEqual(c.disagree, []);
+});
+
+test("OpenGuanDan: whole recorded matches replay identically under the openguandan ruleset", () => {
+  assert.equal(log.length, 40);
+  const hands = log.reduce((n, m) => n + m.hands.length, 0);
+  assert.ok(hands > 500);
+  let resists = 0,
+    doubles = 0,
+    aces = 0;
+  for (const m of log)
+    for (const h of m.hands) {
+      if (h.events.some((e) => e.e === "resist")) resists++;
+      if ((h.events.find((e) => e.e === "tribute-result")?.result ?? []).length === 2) doubles++;
+      if (h.rank === "A") aces++;
+    }
+  // The recording covers resisting, double tribute and play at A.
+  assert.ok(resists > 0 && doubles > 0 && aces > 0, { resists, doubles, aces });
+  for (const [i, m] of log.entries()) assert.deepEqual(replayMatch(m), [], `match ${i}`);
+});
+
+test("OpenGuanDan: the replay check notices rule differences", () => {
+  const problems = log.slice(0, 5).reduce((n, m) => n + replayMatch(m, "official").length, 0);
+  assert.ok(problems > 10, `${problems}`);
+});
+
+// A short scripted hand for one seat: the messages OpenGuanDan sends.
+function scriptedHand() {
+  const random = seeded(3);
+  const cards = shuffled(random);
+  const hands = [0, 1, 2, 3].map((p) => sorted(cards.slice(27 * p, 27 * p + 27), 2));
+  const codes = hands.map((h) => h.map(codeOf));
+  const pass = ["PASS", "PASS", "PASS"];
+  const info = (rest) => rest.map((r) => ({ rest: r, playArea: null }));
+  const act = (handCodes, list, greaterPos, greaterAction, rest) => ({
+    type: "act",
+    stage: "play",
+    handCards: handCodes,
+    publicInfo: info(rest),
+    selfRank: 0,
+    oppoRank: 0,
+    curRank: 0,
+    curPos: -1,
+    curAction: null,
+    greaterPos,
+    greaterAction,
+    actionList: list,
+    indexRange: list.length - 1,
+  });
+  return { hands, codes, pass, act };
+}
+
+test("seat: answers notifications with {} and picks a listed action", () => {
+  const { hands, codes, pass, act } = scriptedHand();
+  const seat = makeSeat("hard", 1);
+  assert.deepEqual(seat.handle({ type: "notify", stage: "beginning", handCards: codes[0], myPos: 0 }), {});
+  const leadList = moves(hands[0], 2, null).map(wire);
+  const lead = act(codes[0], leadList, -1, [null, null, null], [27, 27, 27, 27]);
+  // OpenGuanDan's ranks arrive as indexes (W1): index 0 is rank "2".
+  lead.curRank = lead.selfRank = lead.oppoRank = "2";
+  const r = seat.handle(lead);
+  assert.ok(Number.isInteger(r.actIndex) && r.actIndex >= 0 && r.actIndex < leadList.length);
+  assert.equal(seat.stats.match.exact, 1);
+  // Seat 3 leads a pair; seat 0 must follow or pass.
+  const pairs = moves(hands[3], 2, null).filter((m) => m.type === "Pair");
+  const led = wire(pairs[0]);
+  seat.handle({ type: "notify", stage: "play", curPos: 3, curAction: led, greaterPos: 3, greaterAction: led });
+  const follow = [pass, ...moves(hands[0], 2, pairs[0]).map(wire)];
+  const f = act(codes[0], follow, 3, led, [27, 27, 27, 25]);
+  f.curRank = f.selfRank = f.oppoRank = "2";
+  const r2 = seat.handle(f);
+  assert.ok(r2.actIndex >= 0 && r2.actIndex < follow.length);
+  assert.equal(seat.stats.match.exact, 2);
+  assert.equal(seat.stats.countMismatches, 0);
+  assert.equal(seat.stats.unreadPlays, 0);
+});
+
+test("seat: a lead that still names the last hand's play (W2) is played as a lead", () => {
+  const { hands, codes, act } = scriptedHand();
+  const seat = makeSeat("expert", 2);
+  seat.handle({ type: "notify", stage: "beginning", handCards: codes[0], myPos: 0 });
+  const list = moves(hands[0], 2, null).map(wire);
+  const m = act(codes[0], list, 1, ["Single", "9", ["S9"]], [27, 27, 27, 27]);
+  m.curRank = m.selfRank = m.oppoRank = "2";
+  const r = seat.handle(m);
+  assert.ok(r.actIndex >= 0 && r.actIndex < list.length);
+  assert.equal(seat.stats.match.exact, 1);
+});
+
+test("seat: pays a top card as tribute and returns its weakest offered card", () => {
+  const { hands, codes } = scriptedHand();
+  const seat = makeSeat("hard", 3);
+  seat.handle({ type: "notify", stage: "beginning", handCards: codes[0], myPos: 0 });
+  const top = tributeCandidates(hands[0], 2);
+  const tributeList = [...new Set(top.map(codeOf))].map((c) => ["tribute", "tribute", [c]]);
+  const t = seat.handle({ type: "act", stage: "tribute", handCards: codes[0], curRank: "2", actionList: tributeList });
+  assert.equal(tributeList[t.actIndex][2][0], codeOf(top[0]));
+  const backList = ["D9", "S3", "HT"].map((c) => ["back", "back", [c]]);
+  const b = seat.handle({ type: "act", stage: "back", handCards: codes[0], curRank: "2", actionList: backList });
+  assert.equal(backList[b.actIndex][2][0], "S3");
+});
+
+test("stats: Wilson intervals", () => {
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 5e-4, `${a} vs ${b}`);
+  const half = wilson(50, 100);
+  assert.equal(half.rate, 0.5);
+  close(half.low, 0.4038);
+  close(half.high, 0.5962);
+  const none = wilson(0, 10);
+  assert.equal(none.low, 0);
+  close(none.high, 0.2775);
+  const all = wilson(10, 10);
+  close(all.low, 0.7225);
+  assert.equal(all.high, 1);
+  assert.deepEqual(wilson(0, 0), { rate: null, low: 0, high: 1 });
+  assert.throws(() => wilson(3, 2));
+});
+
+test("run: each deal is played from both sides on the same table seed", () => {
+  const config = { seed: 100, pairings: [{ agent: "hard", opponent: "bot:ai1", seeds: 2 }] };
+  const bots = { ai1: { dir: "rl-frame/wintest/ai1", clients: ["client0.py", "client2.py"] } };
+  const list = matchList(config, { cache: "/cache", bots });
+  assert.deepEqual(list.map((m) => [m.seed, m.side]), [[101, "A"], [101, "B"], [102, "A"], [102, "B"]]);
+  const isOurs = (s) => s.cmd.some((x) => x.endsWith("seat.mjs"));
+  assert.deepEqual(list[0].seats.map(isOurs), [true, false, true, false]);
+  assert.deepEqual(list[1].seats.map(isOurs), [false, true, false, true]);
+  const bot = list[0].seats[1].cmd;
+  assert.equal(bot[0], "python3");
+  assert.ok(bot.includes("/cache/guandan_mcc/rl-frame/wintest/ai1"));
+  assert.ok(bot.includes("client0.py"));
+  assert.ok(list[0].seats[3].cmd.includes("client2.py"));
+});
+
+test("run: wins are counted for our team on each side, with the seat check for mirrors", () => {
+  const config = {
+    seed: 0,
+    pairings: [
+      { agent: "hard", opponent: "agent:expert", seeds: 2 },
+      { agent: "hard", opponent: "agent:hard", seeds: 2 },
+    ],
+  };
+  const list = matchList(config, { cache: "/c", bots: {} });
+  assert.equal(list.length, 4 + 2);
+  const winners = [0, 0, 1, 1, 0, 1];
+  const results = list.map((m, i) => ({ id: m.id, winner: winners[i], hands: [1, 2], resets: 0, seconds: [1, 2, 3, 4], seats: [] }));
+  results[3] = { id: list[3].id, error: "timeout" };
+  const [a, b] = summarise(config, list, results);
+  // Side A wins with team 0, side B with team 1.
+  assert.equal(a.matches, 3);
+  assert.equal(a.wins, 1 + 0 + 0);
+  assert.deepEqual(a.seedPairs, { both: 0, split: 1, neither: 0 });
+  assert.equal(a.errors.length, 1);
+  assert.ok(!a.seatCheck);
+  assert.equal(a.seconds, 30);
+  assert.deepEqual([b.seatCheck.matches, b.seatCheck.team0Wins], [2, 1]);
+});
+
+test("bothost: hosts a bot written against the competition's client and relays its answers", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bothost-test-"));
+  try {
+    writeFileSync(
+      join(dir, "client.py"),
+      [
+        "import json",
+        "from ws4py.client.threadedclient import WebSocketClient",
+        "class FakeBot(WebSocketClient):",
+        "    def received_message(self, message):",
+        "        msg = json.loads(str(message))",
+        "        print('noise on stdout must not reach the protocol')",
+        "        if msg['type'] == 'act':",
+        "            self.send(json.dumps({'actIndex': msg['indexRange']}))",
+        "",
+      ].join("\n"),
+    );
+    const input = [
+      { type: "notify", stage: "beginning", handCards: ["S2"], myPos: 1 },
+      { type: "act", stage: "play", indexRange: 3, actionList: [] },
+    ]
+      .map((m) => JSON.stringify(m))
+      .join("\n");
+    const host = fileURLToPath(new URL("../benchmark/bothost.py", import.meta.url));
+    const r = spawnSync("python3", ["-I", host, "--dir", dir, "--client", "client.py", "--seed", "1"], {
+      input: input + "\n",
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.stdout.trim().split("\n").map((l) => JSON.parse(l)), [{}, { actIndex: 3 }]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
