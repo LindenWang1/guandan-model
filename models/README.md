@@ -95,6 +95,34 @@ on, each played from both sides (600 matches), with 95 % intervals:
 node agents/matcheval.mjs neural2:models/match/ppo2.json expert --matches 100
 ```
 
+## Hand Guessing and Search (Step 5)
+
+`match/belief.json` guesses where the cards a player cannot see are, and
+`agents/netsearch.mjs` uses it to search on top of `match/ppo2.json`
+([`ml/SEARCH.md`](../ml/SEARCH.md)).
+
+| File | How it was made | Layers |
+| --- | --- | --- |
+| `match/belief.json` | `ml/train_belief.py`, 12 epochs, seed 0, on 1,191,414 positions from matches of `match/ppo2.json` against itself, Expert and Hard; chosen over two other trainings on check positions | 526 → 512 → 512 → 324 (6 answers for each of 54 card kinds) |
+
+On 70,278 test positions its log-loss is 1.010 per hidden card kind against
+1.246 for a uniform guess, and its calibration error is 1.0 %.
+
+Search with `match/ppo2.json` and `match/belief.json`, 600 simulated moves
+per choice (about 0.12 s per searched move on one core), on 300 deal
+sequences played from both sides (600 matches):
+
+| Matchup | Search wins |
+| --- | --- |
+| vs `match/ppo2.json` alone | 75.2 % (71.6 to 78.5) |
+| vs Expert | 39.3 % (35.5 to 43.3), against 26.3 % for `match/ppo2.json` alone |
+
+```bash
+node agents/matcheval.mjs \
+  "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,budget=600,candidates=2,z=1" \
+  expert --matches 100 --jobs 4
+```
+
 ## Use
 
 ```bash

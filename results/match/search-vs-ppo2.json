@@ -1,0 +1,6634 @@
+{
+  "a": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+  "b": "neural2:models/match/ppo2.json",
+  "ruleset": "official",
+  "maxHands": 80,
+  "first": 760000,
+  "matches": 300,
+  "summary": {
+    "matches": 600,
+    "wins": 451,
+    "losses": 149,
+    "draws": 0,
+    "winRate": 0.7516666666666667,
+    "low": 0.7155676570727467,
+    "high": 0.7845635031520541,
+    "meanHands": 11.035,
+    "passedA": 600
+  },
+  "rows": [
+    {
+      "seed": 760000,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760000,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760001,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760001,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760002,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760002,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760003,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760003,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760004,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760004,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760005,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760005,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760006,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 20,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760006,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760007,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760007,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760008,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760008,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760009,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760009,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760010,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760010,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760011,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760011,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760012,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760012,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760013,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760013,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760014,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760014,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760015,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760015,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760016,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760016,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760017,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760017,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760018,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760018,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760019,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760019,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760020,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760020,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760021,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760021,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760022,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760022,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760023,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760023,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760024,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760024,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760025,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760025,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        3,
+        14
+      ]
+    },
+    {
+      "seed": 760026,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760026,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760027,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760027,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760028,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760028,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760029,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760029,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760030,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760030,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760031,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760031,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760032,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760032,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760033,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760033,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760034,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760034,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760035,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760035,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760036,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760036,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760037,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760037,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760038,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760038,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760039,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760039,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760040,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760040,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760041,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 20,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760041,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760042,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760042,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760043,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760043,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760044,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760044,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760045,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760045,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760046,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760046,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760047,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760047,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760048,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760048,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760049,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760049,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760050,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760050,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760051,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760051,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760052,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760052,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760053,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760053,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        2,
+        14
+      ]
+    },
+    {
+      "seed": 760054,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760054,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760055,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760055,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760056,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760056,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760057,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760057,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760058,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760058,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760059,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760059,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760060,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760060,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760061,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760061,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760062,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760062,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760063,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760063,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760064,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760064,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760065,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760065,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760066,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760066,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760067,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760067,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760068,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760068,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760069,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760069,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760070,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760070,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760071,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760071,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760072,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760072,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760073,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760073,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760074,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760074,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760075,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760075,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760076,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760076,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760077,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760077,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760078,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760078,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760079,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760079,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760080,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760080,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760081,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760081,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760082,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760082,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760083,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760083,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760084,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760084,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760085,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760085,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760086,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760086,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760087,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760087,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760088,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        7,
+        14
+      ]
+    },
+    {
+      "seed": 760088,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        7,
+        14
+      ]
+    },
+    {
+      "seed": 760089,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760089,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760090,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760090,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760091,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760091,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760092,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760092,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760093,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760093,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760094,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760094,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760095,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760095,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760096,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760096,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760097,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760097,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760098,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760098,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760099,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760099,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760100,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760100,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760101,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760101,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760102,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760102,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760103,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760103,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760104,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760104,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760105,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760105,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760106,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        2,
+        14
+      ]
+    },
+    {
+      "seed": 760106,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760107,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760107,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760108,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760108,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760109,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760109,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760110,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760110,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760111,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760111,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760112,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760112,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760113,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760113,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760114,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760114,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760115,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760115,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760116,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760116,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760117,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760117,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760118,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760118,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760119,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 23,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760119,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760120,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760120,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760121,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760121,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760122,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760122,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760123,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760123,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760124,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760124,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760125,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760125,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760126,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760126,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760127,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760127,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760128,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 20,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760128,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760129,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760129,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760130,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760130,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760131,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760131,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760132,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760132,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760133,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760133,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760134,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760134,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760135,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        6,
+        14
+      ]
+    },
+    {
+      "seed": 760135,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760136,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760136,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760137,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760137,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760138,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760138,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760139,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760139,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760140,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760140,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760141,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760141,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760142,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760142,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760143,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760143,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 22,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760144,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760144,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760145,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760145,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760146,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760146,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760147,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760147,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760148,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760148,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760149,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760149,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760150,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760150,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760151,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760151,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760152,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760152,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        6,
+        14
+      ]
+    },
+    {
+      "seed": 760153,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760153,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760154,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 19,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760154,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760155,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760155,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760156,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760156,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760157,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760157,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        4,
+        14
+      ]
+    },
+    {
+      "seed": 760158,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760158,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760159,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760159,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760160,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760160,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760161,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760161,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760162,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760162,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760163,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760163,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760164,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760164,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760165,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760165,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760166,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760166,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760167,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760167,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760168,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760168,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760169,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760169,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760170,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760170,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760171,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760171,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760172,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760172,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760173,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760173,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760174,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760174,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760175,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760175,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760176,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760176,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760177,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760177,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760178,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760178,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760179,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760179,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760180,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760180,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760181,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760181,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760182,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760182,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        6,
+        14
+      ]
+    },
+    {
+      "seed": 760183,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760183,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760184,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760184,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760185,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760185,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760186,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760186,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760187,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        2,
+        14
+      ]
+    },
+    {
+      "seed": 760187,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760188,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760188,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760189,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760189,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760190,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        2,
+        14
+      ]
+    },
+    {
+      "seed": 760190,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760191,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760191,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760192,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760192,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760193,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760193,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 19,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760194,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760194,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760195,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760195,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760196,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760196,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760197,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760197,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760198,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760198,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760199,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760199,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760200,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760200,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760201,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760201,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760202,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760202,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760203,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760203,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760204,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        7,
+        14
+      ]
+    },
+    {
+      "seed": 760204,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760205,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760205,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760206,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760206,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760207,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760207,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760208,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760208,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760209,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760209,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760210,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760210,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760211,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        9,
+        14
+      ]
+    },
+    {
+      "seed": 760211,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760212,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760212,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760213,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760213,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760214,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760214,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760215,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760215,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760216,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760216,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760217,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760217,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760218,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760218,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760219,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760219,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760220,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760220,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760221,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        2,
+        14
+      ]
+    },
+    {
+      "seed": 760221,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760222,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760222,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760223,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760223,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760224,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760224,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760225,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760225,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760226,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760226,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760227,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760227,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 20,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760228,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760228,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760229,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760229,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760230,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760230,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760231,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760231,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760232,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760232,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760233,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760233,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760234,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760234,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760235,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760235,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760236,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760236,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 5,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760237,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760237,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760238,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760238,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760239,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760239,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760240,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760240,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760241,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760241,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760242,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        6,
+        14
+      ]
+    },
+    {
+      "seed": 760242,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760243,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760243,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760244,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760244,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760245,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760245,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760246,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760246,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760247,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760247,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760248,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760248,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760249,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760249,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760250,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760250,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760251,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760251,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760252,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760252,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760253,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760253,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760254,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760254,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760255,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760255,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760256,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760256,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760257,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760257,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760258,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760258,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760259,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760259,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760260,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760260,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760261,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760261,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760262,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760262,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760263,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760263,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        5,
+        14
+      ]
+    },
+    {
+      "seed": 760264,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760264,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760265,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760265,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760266,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760266,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760267,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        11,
+        14
+      ]
+    },
+    {
+      "seed": 760267,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760268,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        7,
+        14
+      ]
+    },
+    {
+      "seed": 760268,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760269,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760269,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760270,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760270,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760271,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760271,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760272,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760272,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760273,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760273,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760274,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760274,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760275,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        8
+      ]
+    },
+    {
+      "seed": 760275,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760276,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760276,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760277,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760277,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760278,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        5
+      ]
+    },
+    {
+      "seed": 760278,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        12,
+        14
+      ]
+    },
+    {
+      "seed": 760279,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760279,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        4
+      ]
+    },
+    {
+      "seed": 760280,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760280,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760281,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 18,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760281,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 9,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760282,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        4,
+        14
+      ]
+    },
+    {
+      "seed": 760282,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760283,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        8,
+        14
+      ]
+    },
+    {
+      "seed": 760283,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 17,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760284,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760284,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760285,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760285,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        10,
+        14
+      ]
+    },
+    {
+      "seed": 760286,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        9
+      ]
+    },
+    {
+      "seed": 760286,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760287,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760287,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        13,
+        14
+      ]
+    },
+    {
+      "seed": 760288,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760288,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 16,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760289,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        11
+      ]
+    },
+    {
+      "seed": 760289,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 12,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760290,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 10,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760290,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760291,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 7,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760291,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760292,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760292,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760293,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        3
+      ]
+    },
+    {
+      "seed": 760293,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760294,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760294,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        10
+      ]
+    },
+    {
+      "seed": 760295,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 8,
+      "levels": [
+        14,
+        6
+      ]
+    },
+    {
+      "seed": 760295,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        13
+      ]
+    },
+    {
+      "seed": 760296,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 13,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760296,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760297,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 14,
+      "levels": [
+        14,
+        12
+      ]
+    },
+    {
+      "seed": 760297,
+      "aTeam": 1,
+      "result": "loss",
+      "by": "A",
+      "hands": 15,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760298,
+      "aTeam": 0,
+      "result": "win",
+      "by": "A",
+      "hands": 6,
+      "levels": [
+        14,
+        2
+      ]
+    },
+    {
+      "seed": 760298,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        7
+      ]
+    },
+    {
+      "seed": 760299,
+      "aTeam": 0,
+      "result": "loss",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        14
+      ]
+    },
+    {
+      "seed": 760299,
+      "aTeam": 1,
+      "result": "win",
+      "by": "A",
+      "hands": 11,
+      "levels": [
+        14,
+        11
+      ]
+    }
+  ],
+  "stats": {
+    "a": {
+      "decisions": 283249,
+      "searched": 146721,
+      "switched": 16041,
+      "tooLong": 51132,
+      "worlds": 1322301,
+      "steps": 70941728,
+      "ms": 17877261.30280815,
+      "maxMs": 566.6589639999438
+    }
+  },
+  "seconds": 9173.796
+}

@@ -142,6 +142,19 @@ DanZero and DanZero+, starting from the Phase 6 network
   better than one. All training took 18 core-hours on 4 CPU cores, about
   1/6,000 of DanZero's.
 
+**Step 5: hand guessing and search.** A model that guesses the cards the
+other players hold, and a search that plays each candidate move in guessed
+deals and finishes the hand with the step 4 network
+([ml/SEARCH.md](ml/SEARCH.md)), at about 0.12 seconds per searched move on
+one core, on 600 fresh matches per pairing:
+
+- **Search on top beats the network alone in 75.2% of matches** (71.6% to
+  78.5%).
+- **Against Expert it wins 39.3%** (35.5% to 43.3%), 13.0 points more than
+  the network alone on the same deals (+8.2 to +17.7).
+- **The learned guesses matter:** guessing the hidden hands uniformly instead
+  wins 63.5% against the network, 11.7 points less (+6.8 to +16.7).
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
@@ -156,7 +169,7 @@ The full write-up, with every setting tried and every figure, is in
 | `agents/` | The search agent, the self-play agent, the tournament and the data generators (Node) |
 | `ml/` | Training, analysis and figure scripts (Python) |
 | `models/` | The trained networks, with a model card ([models/README.md](models/README.md)) |
-| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule, our rules checked against OpenGuanDan's recorded play, the fast engine's moves identical to the original's, the whole-match features and training records |
+| `tests/` | Node tests: legal moves only, no peeking at hidden cards, reproducible results, one test per competition rule, our rules checked against OpenGuanDan's recorded play, the fast engine's moves identical to the original's, the whole-match features and training records, hand guessing and search |
 | `data/` | Game-log dataset: 10,000 Expert-vs-Expert hands and every play |
 | `results/`, `figures/` | Every number and figure in the report |
 
@@ -227,7 +240,9 @@ iteration; the trained networks used in the report are `models/selfplay.json`
 
 Training on whole matches, from level 2 until a team passes A with the
 tribute and the Ace stage as in competition, is described in
-[ml/MATCHES.md](ml/MATCHES.md) with the commands to run it.
+[ml/MATCHES.md](ml/MATCHES.md) with the commands to run it. Hand guessing and search on top of it (step 5) are in
+[ml/SEARCH.md](ml/SEARCH.md); `bash ml/run_step5.sh` reruns every step 5
+result.
 
 ## License
 
