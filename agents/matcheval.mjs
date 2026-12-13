@@ -7,7 +7,15 @@
 // pay and return tribute as the web game does), neural2:<weights.json>, or
 // any other agent of agents/tournament.mjs, such as the published
 // single-hand network as neural-pass:models/selfplay-phase6.json: it plays
-// the cards, and pays and returns tribute as the built-in levels do.
+// the cards, and pays and returns tribute as the built-in levels do. Search
+// on top of a network (step 5, agents/netsearch.mjs) is
+// netsearch:weights=<file>,belief=<file>,budget=200,... with the options of
+// DEFAULT_NETSEARCH.
+//
+// --jobs N splits the matches over N processes and joins their rows in seed
+// order; every agent here decides from the position alone, so the result is
+// the same as one process. Agents that keep statistics (netsearch) add them
+// to the output as "stats", summed over the processes.
 //
 // Each match seed is played twice, with A as team 0 and then as team 1, so
 // both sides get the same deals while the play is the same. A match is won
@@ -15,14 +23,18 @@
 // draw). Match seeds start at 700,000 by default: inside the evaluation
 // range (below 1,000,000) and apart from every earlier result's deals.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { pathToFileURL } from "node:url";
+import { execFile } from "node:child_process";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { seeded } from "../game/ai/arena.mjs";
 import { wilson } from "../benchmark/stats.mjs";
 import { defaultReturnChoice } from "../rules/competition.mjs";
 import { playMatch } from "./matchplay.mjs";
 import { loadNet2, makeAgent2 } from "./neural2.mjs";
+import { netSearchFromSpec } from "./netsearch.mjs";
 import { makeAgent } from "./tournament.mjs";
 
 const BUILT_IN = ["easy", "normal", "hard", "expert"];
@@ -31,6 +43,7 @@ export function makeMatchAgent(spec) {
   if (BUILT_IN.includes(spec)) return spec;
   const [kind, path] = spec.split(/:(.*)/s);
   if (kind === "neural2") return makeAgent2(loadNet2(JSON.parse(readFileSync(path, "utf8"))));
+  if (kind === "netsearch") return netSearchFromSpec(path, (f) => JSON.parse(readFileSync(f, "utf8")));
   const play = makeAgent(spec, 1); // throws on an unknown agent
   if (typeof play === "string") return play;
   return {
@@ -59,7 +72,47 @@ export function evaluate(a, b, { matches = 100, first = 700000, ruleset = "offic
       });
     }
   }
-  return { a, b, ruleset, maxHands, first, matches, summary: summarize(rows), rows };
+  const out = { a, b, ruleset, maxHands, first, matches, summary: summarize(rows), rows };
+  const stats = { a: A.stats, b: B.stats };
+  if (stats.a || stats.b) out.stats = stats;
+  return out;
+}
+
+// The same evaluation split over `jobs` processes (consecutive seed ranges).
+export async function evaluateJobs(a, b, { matches = 100, first = 700000, ruleset = "official", maxHands = 80, jobs = 1 } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "matcheval-")),
+    run = promisify(execFile),
+    script = fileURLToPath(import.meta.url),
+    per = Math.ceil(matches / jobs),
+    parts = [];
+  for (let j = 0; j * per < matches; j++) {
+    const n = Math.min(per, matches - j * per),
+      file = join(dir, `part${j}.json`);
+    parts.push(
+      run(process.execPath, [script, a, b, "--matches", String(n), "--first", String(first + j * per),
+        "--ruleset", ruleset, "--max-hands", String(maxHands), "--out", file], { maxBuffer: 1 << 24 }).then(() =>
+        JSON.parse(readFileSync(file, "utf8")),
+      ),
+    );
+  }
+  const results = await Promise.all(parts);
+  rmSync(dir, { recursive: true, force: true });
+  const rows = results.flatMap((r) => r.rows);
+  const out = { a, b, ruleset, maxHands, first, matches, summary: summarize(rows), rows };
+  if (results.some((r) => r.stats)) out.stats = sumStats(results.map((r) => r.stats ?? {}));
+  return out;
+}
+
+function sumStats(list) {
+  const out = {};
+  for (const side of ["a", "b"]) {
+    const parts = list.map((s) => s[side]).filter(Boolean);
+    if (!parts.length) continue;
+    out[side] = {};
+    for (const k of Object.keys(parts[0]))
+      out[side][k] = k.startsWith("max") ? Math.max(...parts.map((x) => x[k])) : parts.reduce((t, x) => t + x[k], 0);
+  }
+  return out;
 }
 
 export function summarize(rows) {
@@ -94,12 +147,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { pos, o } = opts(process.argv.slice(2));
   if (pos.length !== 2) throw Error("Usage: node agents/matcheval.mjs <A> <B> [options]");
   const t0 = Date.now();
-  const out = evaluate(pos[0], pos[1], {
+  const settings = {
     matches: Number(o.matches ?? 100),
     first: Number(o.first ?? 700000),
     ruleset: o.ruleset ?? "official",
     maxHands: Number(o["max-hands"] ?? 80),
-  });
+  };
+  const jobs = Number(o.jobs ?? 1);
+  const out = jobs > 1 ? await evaluateJobs(pos[0], pos[1], { ...settings, jobs }) : evaluate(pos[0], pos[1], settings);
   out.seconds = (Date.now() - t0) / 1000;
   const s = out.summary;
   console.log(
