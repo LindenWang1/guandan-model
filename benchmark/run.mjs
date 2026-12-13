@@ -115,7 +115,8 @@ function runJob(job, file) {
 // Sums one of our seats' SEATSTATS into a running total.
 function addStats(total, s) {
   for (const [k, v] of Object.entries(s)) {
-    if (typeof v === "number") total[k] = (total[k] ?? 0) + v;
+    // A largest value (maxMs) is the largest over seats, not their sum.
+    if (typeof v === "number") total[k] = k.startsWith("max") ? Math.max(total[k] ?? 0, v) : (total[k] ?? 0) + v;
     else if (v && typeof v === "object") addStats((total[k] ??= {}), v);
   }
 }

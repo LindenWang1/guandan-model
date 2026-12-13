@@ -1,0 +1,17 @@
+{
+  "_about": "Step 6: the step 4 network alone (models/match/ppo2.json) against each competition bot, 500 deals each played from both sides (1,000 matches per bot). The first 100 deals are step 4's (benchmark/step4.json) and must give the same results; every deal pairs with the search run (benchmark/step6-search.json). Run with benchmark/run_step6.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai1", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai2", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai3", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai4", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai5", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai6", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai7", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai8", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo2.json", "opponent": "bot:ai9", "seeds": 500 }
+  ]
+}

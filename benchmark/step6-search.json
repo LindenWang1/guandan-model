@@ -1,0 +1,17 @@
+{
+  "_about": "Step 6: the step 5 search (search on the step 4 network with the learned hand-guessing model, the step 5 settings: 600 simulated moves per choice, 2 candidates plus pass, z=1) against each competition bot, 500 deals each played from both sides (1,000 matches per bot), on the step 2 and step 4 seeds so every deal pairs with the network alone (benchmark/step6-network.json). Run with benchmark/run_step6.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai1", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai3", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai4", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai5", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai6", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai7", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai8", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai9", "seeds": 500 }
+  ]
+}

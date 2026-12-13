@@ -12,7 +12,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deck, moves, shuffled, sorted } from "../game/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
-import { tributeCandidates } from "../rules/competition.mjs";
+import { CompetitionGame, RULESETS, tributeCandidates } from "../rules/competition.mjs";
+import { Game as FastGame, chooseAI, moves as fastMoves } from "../fast/dist/engine.js";
 import {
   cardOf,
   codeOf,
@@ -31,7 +32,7 @@ import {
   readRecording,
   replayMatch,
 } from "../benchmark/compare.mjs";
-import { makeSeat } from "../benchmark/seat.mjs";
+import { makeSeat, openGuanDanGame } from "../benchmark/seat.mjs";
 import { wilson } from "../benchmark/stats.mjs";
 import { matchList, summarise } from "../benchmark/run.mjs";
 import { checkLevels, checkResults } from "../benchmark/levels.mjs";
@@ -220,6 +221,107 @@ test("seat: pays a top card as tribute and returns its weakest offered card", ()
   const backList = ["D9", "S3", "HT"].map((c) => ["back", "back", [c]]);
   const b = seat.handle({ type: "act", stage: "back", handCards: codes[0], curRank: "2", actionList: backList });
   assert.equal(backList[b.actIndex][2][0], "S3");
+});
+
+// A hand played in our engine by the hard AI, told to seat 0 as OpenGuanDan
+// would, up to seat 0's first real choice with `cardsLeft` cards or fewer.
+// Returns the notifications so far and that act message, or null if the
+// hand ends first.
+function midHand(seed, cardsLeft) {
+  const random = seeded(seed);
+  const g = new FastGame({ random, manualTribute: true });
+  g.deal();
+  const pass = ["PASS", "PASS", "PASS"];
+  const notes = [{ type: "notify", stage: "beginning", handCards: g.hands[0].map(codeOf), myPos: 0, curRank: "2", selfRank: "2", oppoRank: "2" }];
+  while (g.phase === "playing") {
+    const p = g.turn;
+    if (p === 0 && g.hands[0].length <= cardsLeft && !(g.trick && g.trick.player === 2)) {
+      const lead = !g.trick;
+      const list = lead
+        ? fastMoves(g.hands[0], g.level, null).map(wire)
+        : [pass, ...fastMoves(g.hands[0], g.level, g.trick.move).map(wire)];
+      if (list.length >= 3)
+        return {
+          notes,
+          act: {
+            type: "act",
+            stage: "play",
+            handCards: g.hands[0].map(codeOf),
+            publicInfo: g.hands.map((h) => ({ rest: h.length, playArea: null })),
+            selfRank: "2",
+            oppoRank: "2",
+            curRank: "2",
+            curPos: -1,
+            curAction: null,
+            greaterPos: lead ? -1 : g.trick.player,
+            greaterAction: lead ? null : wire(g.trick.move),
+            actionList: list,
+            indexRange: list.length - 1,
+          },
+        };
+    }
+    const m = chooseAI(g, p, "hard", random);
+    if (m) {
+      g.play(p, m.cards.map((c) => c.id), m.key);
+      notes.push({ type: "notify", stage: "play", curPos: p, curAction: wire(m), greaterPos: p, greaterAction: wire(m) });
+    } else {
+      g.pass(p);
+      notes.push({ type: "notify", stage: "play", curPos: p, curAction: pass, greaterPos: g.trick?.player ?? -1, greaterAction: null });
+    }
+  }
+  return null;
+}
+
+const SEARCH = "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1";
+
+// Seat 0's answers at the given positions, each from a fresh seat.
+function answers(spec, seed, positions) {
+  return positions.map(({ notes, act }) => {
+    const seat = makeSeat(spec, seed);
+    for (const n of notes) seat.handle(n);
+    const r = seat.handle(act);
+    return { index: r.actIndex, stats: seat.stats };
+  });
+}
+
+const positions = [];
+for (let seed = 1; positions.length < 4 && seed < 60; seed++) {
+  const h = midHand(seed, 6);
+  if (h) positions.push(h);
+}
+
+test("seat: netsearch rebuilds the table under OpenGuanDan's rules", () => {
+  const g = openGuanDanGame();
+  assert.ok(g instanceof CompetitionGame);
+  assert.equal(g.rules, RULESETS.openguandan);
+  assert.equal(g.manualTribute, true);
+  assert.deepEqual(g.lastMoves, ["", "", "", ""]);
+});
+
+test("seat: netsearch searches late in a hand and never reads the randomly filled hands", () => {
+  assert.equal(positions.length, 4);
+  // Seats with other seeds fill the unseen hands differently; search deals
+  // its own guesses, so its answers must not change.
+  const runs = [1, 2, 3].map((seed) => answers(SEARCH, seed, positions));
+  for (const run of runs.slice(1)) assert.deepEqual(run.map((r) => r.index), runs[0].map((r) => r.index));
+  let completed = 0;
+  for (const [i, r] of runs[0].entries()) {
+    assert.ok(r.index >= 0 && r.index < positions[i].act.actionList.length);
+    assert.equal(r.stats.match.exact, 1);
+    assert.equal(r.stats.unreadPlays, 0);
+    assert.equal(r.stats.countMismatches, 0);
+    assert.equal(r.stats.search.decisions, 1);
+    completed += r.stats.search.searched - r.stats.search.tooLong;
+  }
+  // With 6 cards or fewer, searches finish within the budget.
+  assert.ok(completed >= 1, `${completed} completed searches`);
+});
+
+test("seat: netsearch with search switched off answers as the network alone", () => {
+  const off = answers(SEARCH + ",maxCards=0", 1, positions);
+  const net = answers("neural2:models/match/ppo2.json", 1, positions);
+  assert.deepEqual(off.map((r) => r.index), net.map((r) => r.index));
+  for (const r of off) assert.equal(r.stats.search.searched, 0);
 });
 
 test("stats: Wilson intervals", () => {

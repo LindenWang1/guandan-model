@@ -27,6 +27,15 @@
 // messages. A returned card is shown to it only if it gave or got the card,
 // as in training (agents/features2.mjs).
 //
+// netsearch:<options> (agents/netsearch.mjs, step 5) is the same network
+// with search on top. It makes the tribute and return choices with the
+// network, as above. For its plays the seat rebuilds the table as a
+// CompetitionGame under OpenGuanDan's rules (rules/competition.mjs), so a hand
+// that ends inside a simulated play-out moves the levels as OpenGuanDan
+// would. Search never looks at the randomly filled hands: it deals its own
+// guesses from what the seat has seen (agents/belief.mjs). Its statistics
+// (searched choices, time per choice) are added to SEATSTATS as "search".
+//
 // On exit the seat writes one line to standard error, "SEATSTATS <json>",
 // counting its decisions and how each move was matched.
 
@@ -38,7 +47,13 @@ import { Game, chooseAI, deck, sorted } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeAgent } from "../agents/tournament.mjs";
 import { loadNet2, makeAgent2 } from "../agents/neural2.mjs";
-import { defaultReturnChoice, defaultTributeChoice, tributeCandidates } from "../rules/competition.mjs";
+import { netSearchFromSpec } from "../agents/netsearch.mjs";
+import {
+  CompetitionGame,
+  defaultReturnChoice,
+  defaultTributeChoice,
+  tributeCandidates,
+} from "../rules/competition.mjs";
 import { cardOf, codeOf, handOf, indexOf, levelOf, moveOf } from "./wire.mjs";
 
 const isPass = (a) => !a || !a[0] || a[0] === "PASS";
@@ -165,7 +180,8 @@ export class SeatState {
 
   // Our engine's view of the table for seat myPos at an "act" message of the
   // play stage. `random` fills the hidden hands. `stats` counts surprises.
-  game(msg, random, stats) {
+  // `make` builds the empty game to fill (plain Game unless given).
+  game(msg, random, stats, make = () => new Game({ manualTribute: true })) {
     const me = this.myPos,
       level = levelOf(msg.curRank);
     // Ids follow deck(): each code has copies 0 and 1. Our hand takes the
@@ -222,7 +238,7 @@ export class SeatState {
     }
     const levels = this.levels(msg);
     const declarer = this.declarerOf(levels, level);
-    const g = new Game({ manualTribute: true });
+    const g = make();
     Object.assign(g, {
       phase: "playing",
       level,
@@ -244,10 +260,16 @@ export class SeatState {
   }
 }
 
+const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
+
+// The empty table a netsearch seat fills: OpenGuanDan's rules, so simulated
+// hands end and move the levels as they do in the benchmark.
+export const openGuanDanGame = () => new CompetitionGame({ ruleset: "openguandan", manualTribute: true });
+
 export function makeSeat(spec, seed) {
-  const whole = spec.startsWith("neural2:")
-    ? makeAgent2(loadNet2(JSON.parse(readFileSync(spec.slice("neural2:".length), "utf8"))))
-    : null;
+  const search = spec.startsWith("netsearch:") ? netSearchFromSpec(spec.slice("netsearch:".length), readJson) : null;
+  const whole = search ?? (spec.startsWith("neural2:") ? makeAgent2(loadNet2(readJson(spec.slice("neural2:".length)))) : null);
+  const make = search ? openGuanDanGame : undefined;
   const agent = whole ? whole.play : makeAgent(spec, seed);
   const aiRandom = seeded(seed ^ 0x9e3779b9);
   const fill = seeded(seed ^ 0x5bd1e995);
@@ -262,6 +284,7 @@ export function makeSeat(spec, seed) {
     unreadPlays: 0,
     countMismatches: 0,
   };
+  if (search) stats.search = search.stats;
   const choose = (g, p) =>
     typeof agent === "function" ? agent(g, p) : chooseAI(g, p, agent, aiRandom);
 
@@ -295,7 +318,7 @@ export function makeSeat(spec, seed) {
     }
     stats.decisions++;
     if (list.length === 1) return 0;
-    const g = state.game(msg, fill, stats);
+    const g = state.game(msg, fill, stats, make);
     let m = choose(g, state.myPos);
     if (!m && !g.trick) {
       stats.leadPass++;
