@@ -1,0 +1,651 @@
+{
+ "bots": [
+  {
+   "bot": "ai1",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai1",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 998,
+    "winRate": 0.998,
+    "ci95": [
+     0.9927371921365079,
+     0.9994513564118793
+    ],
+    "meanHands": 7.264
+   },
+   "published": 90.12,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai1",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 962,
+    "winRate": 0.962,
+    "ci95": [
+     0.9482730796686497,
+     0.9721909954906974
+    ],
+    "meanHands": 9.022
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": -0.036,
+    "ci95": [
+     -0.048,
+     -0.024
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai1",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 945,
+    "winRate": 0.945,
+    "ci95": [
+     0.9290916123226243,
+     0.9575025726252315
+    ],
+    "meanHands": 9.379
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": -0.053,
+    "ci95": [
+     -0.067,
+     -0.04
+    ]
+   }
+  },
+  {
+   "bot": "ai2",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai2",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 762,
+    "winRate": 0.762,
+    "ci95": [
+     0.7346343310291412,
+     0.787360447524428
+    ],
+    "meanHands": 10.639
+   },
+   "published": 82.61,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai2",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 212,
+    "winRate": 0.212,
+    "ci95": [
+     0.1877940523073313,
+     0.2384101605803485
+    ],
+    "meanHands": 10.192
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": -0.55,
+    "ci95": [
+     -0.584,
+     -0.516
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai2",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 145,
+    "winRate": 0.145,
+    "ci95": [
+     0.12453493622851891,
+     0.16818206229622523
+    ],
+    "meanHands": 9.883
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": -0.617,
+    "ci95": [
+     -0.65,
+     -0.584
+    ]
+   }
+  },
+  {
+   "bot": "ai3",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai3",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 993,
+    "winRate": 0.993,
+    "ci95": [
+     0.9856216845342334,
+     0.9966051315990092
+    ],
+    "meanHands": 7.719
+   },
+   "published": 100.0,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai3",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 926,
+    "winRate": 0.926,
+    "ci95": [
+     0.9080945943544141,
+     0.940645007415893
+    ],
+    "meanHands": 9.502
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": -0.067,
+    "ci95": [
+     -0.084,
+     -0.051
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai3",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 781,
+    "winRate": 0.781,
+    "ci95": [
+     0.7543184071059555,
+     0.8055309546251624
+    ],
+    "meanHands": 10.426
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": -0.212,
+    "ci95": [
+     -0.237,
+     -0.187
+    ]
+   }
+  },
+  {
+   "bot": "ai4",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai4",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 998,
+    "winRate": 0.998,
+    "ci95": [
+     0.9927371921365079,
+     0.9994513564118793
+    ],
+    "meanHands": 7.259
+   },
+   "published": 87.45,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai4",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 966,
+    "winRate": 0.966,
+    "ci95": [
+     0.9528648097546889,
+     0.9755686513367737
+    ],
+    "meanHands": 9.034
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": -0.032,
+    "ci95": [
+     -0.044,
+     -0.021
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai4",
+    "deals": 500,
+    "matches": 999,
+    "errors": 1,
+    "wins": 942,
+    "winRate": 0.9429429429429429,
+    "ci95": [
+     0.9267904321726514,
+     0.9557020019163105
+    ],
+    "meanHands": 9.425425425425425
+   },
+   "networkMinusDanzero": {
+    "deals": 499,
+    "points": -0.05511022044088176,
+    "ci95": [
+     -0.06913827655310621,
+     -0.04208416833667335
+    ]
+   }
+  },
+  {
+   "bot": "ai5",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai5",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.428
+   },
+   "published": 100.0,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai5",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.557
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai5",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.757
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "bot": "ai6",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai6",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.084
+   },
+   "published": 100.0,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai6",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.074
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai6",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.087
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "bot": "ai7",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai7",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 994,
+    "winRate": 0.994,
+    "ci95": [
+     0.9869718317581478,
+     0.9972473308581237
+    ],
+    "meanHands": 7.81
+   },
+   "published": 100.0,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai7",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 917,
+    "winRate": 0.917,
+    "ci95": [
+     0.8982635048659464,
+     0.9325449785571007
+    ],
+    "meanHands": 9.894
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": -0.077,
+    "ci95": [
+     -0.095,
+     -0.06
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai7",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 876,
+    "winRate": 0.876,
+    "ci95": [
+     0.8541222509908473,
+     0.8950000266280154
+    ],
+    "meanHands": 10.268
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": -0.118,
+    "ci95": [
+     -0.139,
+     -0.097
+    ]
+   }
+  },
+  {
+   "bot": "ai8",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai8",
+    "deals": 500,
+    "matches": 997,
+    "errors": 3,
+    "wins": 997,
+    "winRate": 1.0,
+    "ci95": [
+     0.9961617708910455,
+     1.0
+    ],
+    "meanHands": 5.614844533600802
+   },
+   "published": 100.0,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai8",
+    "deals": 500,
+    "matches": 994,
+    "errors": 6,
+    "wins": 994,
+    "winRate": 1.0,
+    "ci95": [
+     0.9961502312950253,
+     0.9999999999999999
+    ],
+    "meanHands": 6.06841046277666
+   },
+   "searchMinusDanzero": {
+    "deals": 492,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai8",
+    "deals": 500,
+    "matches": 993,
+    "errors": 7,
+    "wins": 993,
+    "winRate": 1.0,
+    "ci95": [
+     0.9961463693281389,
+     1.0
+    ],
+    "meanHands": 6.395770392749244
+   },
+   "networkMinusDanzero": {
+    "deals": 491,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "bot": "ai9",
+   "danzero": {
+    "agent": "bot:danzero",
+    "opponent": "bot:ai9",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 6.602
+   },
+   "published": null,
+   "search": {
+    "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+    "opponent": "bot:ai9",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 7.336
+   },
+   "searchMinusDanzero": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "network": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai9",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 999,
+    "winRate": 0.999,
+    "ci95": [
+     0.9943574414020421,
+     0.9998234536293739
+    ],
+    "meanHands": 7.638
+   },
+   "networkMinusDanzero": {
+    "deals": 500,
+    "points": -0.001,
+    "ci95": [
+     -0.003,
+     0.0
+    ]
+   }
+  }
+ ],
+ "pooled": {
+  "danzero": {
+   "wins": 8742,
+   "matches": 8997,
+   "winRate": 0.9716572190730244,
+   "ci95": [
+    0.9687638950644731,
+    0.9745498999777729
+   ]
+  },
+  "search": {
+   "wins": 7977,
+   "matches": 8994,
+   "winRate": 0.8869246164109407,
+   "ci95": [
+    0.8828237909949972,
+    0.8909757723938653
+   ]
+  },
+  "network": {
+   "wins": 7681,
+   "matches": 8992,
+   "winRate": 0.8542037366548043,
+   "ci95": [
+    0.8493546951490877,
+    0.8588902479706438
+   ]
+  },
+  "searchMinusDanzero": {
+   "points": -0.08481745325022262,
+   "ci95": [
+    -0.08993766696349065,
+    -0.07980854853072128
+   ]
+  },
+  "networkMinusDanzero": {
+   "points": -0.11759465478841871,
+   "ci95": [
+    -0.12316258351893096,
+    -0.1121380846325167
+   ]
+  }
+ },
+ "headToHead": {
+  "network": {
+   "agent": "neural2:models/match/ppo2.json",
+   "opponent": "bot:danzero",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 22,
+   "winRate": 0.022,
+   "ci95": [
+    0.014572707764791058,
+    0.03308567334739963
+   ],
+   "meanHands": 8.606,
+   "dealsWonBothSides": 0,
+   "dealsLostBothSides": 478,
+   "hands": 8606,
+   "handsWon": 1872
+  },
+  "search": {
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+   "opponent": "bot:danzero",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 40,
+   "winRate": 0.04,
+   "ci95": [
+    0.02951097368545276,
+    0.05400964412125796
+   ],
+   "meanHands": 9.09,
+   "dealsWonBothSides": 0,
+   "dealsLostBothSides": 460,
+   "hands": 9090,
+   "handsWon": 2139
+  },
+  "searchMinusNetwork": {
+   "deals": 500,
+   "points": 0.018,
+   "ci95": [
+    0.003,
+    0.033
+   ]
+  }
+ }
+}
