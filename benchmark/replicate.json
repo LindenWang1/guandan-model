@@ -1,0 +1,98 @@
+{
+  "_about": "Follow-up to step 4: the networks from two more training runs of the step 4 recipe (models/replicate/ppo12.json and ppo13.json, ml/MATCHES.md) against each competition bot, 500 deals each played from both sides (1,000 matches per bot), on the step 6 seeds so every deal pairs with the step 4 network's step 6 run (benchmark/step6-network.json). Run with benchmark/run_replicate.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai1",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai2",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai3",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai4",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai5",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai6",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai7",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai8",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:ai9",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai1",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai2",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai3",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai4",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai5",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai6",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai7",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai8",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:ai9",
+      "seeds": 500
+    }
+  ]
+}

@@ -1,13 +1,14 @@
-"""Independent recheck of the DanZero and search budget tables from the raw match files.
+"""Independent recheck of the DanZero, second-seed and search budget tables from the raw match files.
 
-Written separately from ml/danzero_table.py and ml/budget_table.py, in the
-manner of ml/step6_check.py: counts wins from each match's team result,
-checks run.mjs's own per-pairing summary, solves each Wilson interval from
-its quadratic, recomputes every paired difference on the deals where both
-matches finished, and reruns every bootstrap with another random seed
-(intervals should agree to within about 0.3 points of Monte Carlo noise).
+Written separately from ml/danzero_table.py, ml/replicate_table.py and
+ml/budget_table.py, in the manner of ml/step6_check.py: counts wins from
+each match's team result, checks run.mjs's own per-pairing summary, solves
+each Wilson interval from its quadratic, recomputes every paired difference
+on the deals where both matches finished, and reruns every bootstrap with
+another random seed (intervals should agree to within about 0.3 points of
+Monte Carlo noise).
 
-    python ml/followup_check.py [danzero|budget ...]
+    python ml/followup_check.py [danzero|replicate|budget ...]
 
 Prints every disagreement and exits with status 1 if there is any.
 """
@@ -197,8 +198,52 @@ def budget():
             )
 
 
-for part in sys.argv[1:] or ["danzero", "budget"]:
-    {"danzero": danzero, "budget": budget}[part]()
+def replicate():
+    summ = json.loads(Path(f"{R}/replicate-summary.json").read_text())
+    rows = {r["bot"]: r for r in summ["bots"]}
+    games = {"ppo2": [], "ppo12": [], "ppo13": []}
+    diffs = {"ppo12": [], "ppo13": []}
+    for i in range(1, 10):
+        b = f"ai{i}"
+        base = load(f"{R}/step6/network-{b}.json", "neural2:models/match/ppo2.json")
+        cell(f"step 4 network {b}", base, rows[b]["ppo2"])
+        games["ppo2"].append(per_deal(base))
+        for r in ("ppo12", "ppo13"):
+            res = load(
+                f"{R}/replicate/{r}-{b}.json", f"neural2:models/replicate/{r}.json"
+            )
+            cell(f"{r} {b}", res, rows[b][r])
+            games[r].append(per_deal(res))
+            dv = diff(res, base)
+            check_diff(f"{r} minus step 4 {b}", dv, rows[b][f"{r}MinusPpo2"])
+            diffs[r].append(dv)
+    for a, g in games.items():
+        p = summ["pooled"][a]
+        tot = sum(x.sum(0) for x in g)
+        check(f"pooled {a} wins", tot[0], p["wins"], 0)
+        check(f"pooled {a} matches", tot[1], p["matches"], 0)
+        bs = sum(x[rng.integers(0, len(x), (20000, len(x)))].sum(1) for x in g)
+        check(
+            f"pooled {a} ci (bootstrap)",
+            list(np.percentile(bs[:, 0] / bs[:, 1], [2.5, 97.5])),
+            p["ci95"],
+            0.003,
+        )
+    for a, g in diffs.items():
+        m = sum(2 * len(x) for x in g)
+        e = summ["pooled"][f"{a}MinusPpo2"]
+        check(f"pooled {a} minus step 4", sum(x.sum() for x in g) / m, e["points"])
+        bs = sum(x[rng.integers(0, len(x), (20000, len(x)))].sum(1) for x in g) / m
+        check(
+            f"pooled {a} minus step 4 ci",
+            list(np.percentile(bs, [2.5, 97.5])),
+            e["ci95"],
+            0.003,
+        )
+
+
+for part in sys.argv[1:] or ["danzero", "replicate", "budget"]:
+    {"danzero": danzero, "replicate": replicate, "budget": budget}[part]()
 print("problems:", len(bad))
 for b in bad:
     print(" ", b)
