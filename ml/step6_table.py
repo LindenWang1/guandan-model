@@ -8,7 +8,8 @@ network-aiN.json, written by benchmark/run_step6.sh) and writes
 
 For each bot and agent: wins out of matches played, with a 95% Wilson
 interval. Pooled over the bots: the win rate with a 95% interval from a
-bootstrap over deals within each bot (each bot keeps its number of deals).
+bootstrap over deals within each bot (each bot keeps its number of deals;
+every finished match counts, also one whose partner match on the deal errored).
 The gain from search is paired: on each deal both agents played both sides,
 so the difference is taken deal by deal, and its interval is a bootstrap over
 deals (20,000 resamples, fixed seed), per bot and pooled in the same way.
@@ -57,8 +58,8 @@ def deals(path: str) -> tuple[dict, dict]:
 
 
 def boot_pooled(groups: list[np.ndarray], rng: np.random.Generator) -> np.ndarray:
-    """Bootstrap totals of per-deal values, resampled within each group."""
-    total = np.zeros(REPS)
+    """Bootstrap totals of per-deal values (one column or more), resampled within each group."""
+    total = np.zeros((REPS,) + groups[0].shape[1:])
     for g in groups:
         total += g[rng.integers(0, len(g), (REPS, len(g)))].sum(1)
     return total
@@ -120,7 +121,16 @@ def main() -> None:
                 }
             row[a] = entry
             per_agent[a].append(
-                np.array([sum(p) for p in dl.values() if None not in p], float)
+                np.array(
+                    [
+                        (
+                            sum(w for w in p if w is not None),
+                            sum(w is not None for w in p),
+                        )
+                        for p in dl.values()
+                    ],
+                    float,
+                )
             )
         # Paired gain: deals both agents played without error, both sides.
         ds, dn = data["search"][b][0], data["network"][b][0]
@@ -139,10 +149,10 @@ def main() -> None:
     for a in AGENTS:
         wins = sum(r[a]["wins"] for r in rows)
         n = sum(r[a]["matches"] for r in rows)
+        # Ratio of totals: a deal with one errored match still counts its other match.
         groups = per_agent[a]
-        m = sum(2 * len(g) for g in groups)
-        boots = boot_pooled(groups, rng) / m
-        lo, hi = np.percentile(boots, [2.5, 97.5])
+        boots = boot_pooled(groups, rng)
+        lo, hi = np.percentile(boots[:, 0] / boots[:, 1], [2.5, 97.5])
         pooled[a] = {"wins": wins, "matches": n, "winRate": wins / n, "ci95": [lo, hi]}
     m = sum(2 * len(g) for g in paired)
     boots = boot_pooled(paired, rng) / m
