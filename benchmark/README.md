@@ -48,6 +48,8 @@ action lists and events of seeded random matches, made with
 | `run.mjs` | The one command: builds the match list from a config, runs it over several processes, writes results and the table |
 | `baseline.json` | The step 2 baseline: our four strongest agents against each bot, and a seat check |
 | `step4.json` | Step 4: the whole-match agent `models/match/ppo2.json` against each bot on the baseline's deals, so each result pairs deal by deal with the baseline (`ml/compare.py benchmark`) |
+| `step6-search.json`, `step6-network.json` | Step 6, the fair test: the step 5 search and the step 4 network alone against each bot, 500 deals each played from both sides, on the same seeds, so every deal pairs between the two |
+| `run_step6.sh` | Runs step 6 one agent and bot at a time into `results/benchmark/step6/`, carries on after a stop, then writes the table (`ml/step6_table.py`) |
 | `seatcheck.json` | A larger seat check: the Hard AI on all four seats for 800 more deals |
 | `bots.json` | Where each bot lives and which two client files fill its two seats |
 | `driver.py` | Plays the matches of one job file in OpenGuanDan's table, with each seat a separate process |
@@ -89,6 +91,21 @@ Our agents were not built to choose tribute and return cards. The seats pay
 the first top card in hand order and return the weakest offered card, the
 web game's own choices (`defaultTributeChoice` and `defaultReturnChoice` in
 `rules/competition.mjs`).
+
+A whole-match agent, `neural2:<weights.json>`, makes both choices itself
+and also sees the match as the seat has followed it in the messages: the
+levels, the last hand's result, the tribute and the Ace attempts that
+failed.
+
+The step 5 search, `netsearch:<options>` (the options of
+`agents/netsearch.mjs`), makes the tribute and return choices with its
+network. For its plays the seat rebuilds the table as a `CompetitionGame`
+under OpenGuanDan's rules, so a hand that ends inside a simulated play-out
+moves the levels as OpenGuanDan would. Search deals its own guesses of the
+hidden hands from what the seat has seen and never reads the random fill;
+`tests/benchmark.test.mjs` checks that its answers do not change when the
+fill does. Its statistics (searched choices, time per choice) are added to
+the seat's counts as `search`.
 
 Any spec `agents/tournament.mjs` accepts works; a relative weights path is
 read from the repository root.
@@ -270,3 +287,82 @@ match's levels the same as OpenGuanDan's. Results:
 1-hour pilot's run in
 [results/benchmark/step4-pilot.md](../results/benchmark/step4-pilot.md); the
 analysis is in [ml/MATCHES.md](../ml/MATCHES.md).
+
+### Step 6: the fair test
+
+The step 5 search (`benchmark/step6-search.json`) and the step 4 network on
+its own (`benchmark/step6-network.json`) played every bot on the same 500
+deals, each from both sides: 1,000 matches per bot and agent, 18,000 in all,
+from December 12 to 13, 2026 (22.8 hours on 4 cores; 2.7 hours for the
+network, 20.1 for search), at commit `400a713` with OpenGuanDan at `c3e89f9`
+and the bots at `e816ca3`. The deals start at the baseline's seed, so the
+network's first 100 deals per bot are the step 4 matches; all 1,800 of them
+came out the same, every hand included. `sh benchmark/run_step6.sh` reruns it
+all and writes the table; `python3 ml/step6_check.py` rechecks the table from
+the match files.
+
+Our team's wins out of finished matches, with 95% intervals, and the gain
+from search taken deal by deal:
+
+| Bot | Search | Network alone | Gain from search, points |
+| --- | ---: | ---: | ---: |
+| `ai1` | 962/1,000 = 96.2% (94.8 to 97.2) | 945/1,000 = 94.5% (92.9 to 95.8) | +1.7 (0.0 to +3.4) |
+| `ai2` | 212/1,000 = 21.2% (18.8 to 23.8) | 145/1,000 = 14.5% (12.5 to 16.8) | +6.7 (+3.9 to +9.6) |
+| `ai3` | 926/1,000 = 92.6% (90.8 to 94.1) | 781/1,000 = 78.1% (75.4 to 80.6) | +14.5 (+11.7 to +17.4) |
+| `ai4` | 966/1,000 = 96.6% (95.3 to 97.6) | 942/999 = 94.3% (92.7 to 95.6) | +2.3 (+0.6 to +4.0) |
+| `ai5` | 1,000/1,000 = 100% (99.6 to 100) | 1,000/1,000 = 100% (99.6 to 100) | 0 |
+| `ai6` | 1,000/1,000 = 100% (99.6 to 100) | 1,000/1,000 = 100% (99.6 to 100) | 0 |
+| `ai7` | 917/1,000 = 91.7% (89.8 to 93.3) | 876/1,000 = 87.6% (85.4 to 89.5) | +4.1 (+1.6 to +6.6) |
+| `ai8` | 994/994 = 100% (99.6 to 100) | 993/993 = 100% (99.6 to 100) | 0 |
+| `ai9` | 1,000/1,000 = 100% (99.6 to 100) | 999/1,000 = 99.9% (99.4 to 100) | +0.1 (0.0 to +0.3) |
+| All nine | 7,977/8,994 = 88.7% (88.3 to 89.1) | 7,681/8,992 = 85.4% (85.0 to 85.9) | +3.3 (+2.7 to +3.9) |
+
+The full table and every number behind it are in
+[results/benchmark/step6.md](../results/benchmark/step6.md) and
+[results/benchmark/step6-summary.json](../results/benchmark/step6-summary.json);
+each run's matches are in `results/benchmark/step6/`.
+
+- **Search beats the network alone wherever there was room.** The gain is clear against `ai2`, `ai3`, `ai4` and `ai7`, and
+  largest against `ai3` (+14.5 points). Against `ai5`, `ai6`, `ai8` and
+  `ai9` the network alone already wins every match or all but one.
+- **`ai2` still beats both.** It wins 78.8% of matches against search and
+  85.5% against the network alone.
+- **How search spent its time.** Search ran on 1,666,746 of the search
+  seats' 2,091,423 plays (79.7%; the others had only one candidate). A
+  searched choice took 150 ms on average and at most 1.5 seconds.
+  On 35.9% of searched choices 4 guessed deals did not fit in the budget
+  (long hands early on), so the network's choice stood, as designed; search
+  changed the network's choice on 11.4%.
+- **Fourteen matches ended in an error inside the bots' own code** and count
+  for neither side: 13 inside `ai8` (7 with the network, 6 with search; the
+  `client3.py`/`client4.py` line 278 crash described above) and 1 inside
+  `ai4`, which returns tribute from a bomb with `for key, value in
+  bomb_info:` over a dict (`action.py`, line 1304, `choose_in_bomb`) and so
+  fails whenever it has to. The bots run unchanged. Counting all 14 as
+  losses would give 88.6% for search and 85.3% for the network alone.
+- **Our seats read every move correctly.** All 4,232,195 plays by our seats
+  were found in OpenGuanDan's action list (6 of them under its reading of
+  the same cards), and every card count agreed with the platform's. `levels.mjs`
+  found the levels of all 17,986 finished matches the same as OpenGuanDan's.
+- **The results replay.** Every match is set by its seeds; search counts its
+  budget in simulated moves, not seconds, so the load on the machine does
+  not change its choices. Eight search matches against `ai2` and `ai3`,
+  played again four at a time, came out the same move for move.
+
+What could make these numbers wrong:
+
+- **Time per move is not fixed.** The plan said a fixed time per move; the
+  budget is fixed in simulated moves instead (600 per choice), so that
+  results do not depend on the machine's load. The time a searched choice
+  took varied from bot to bot (139 to 222 ms on average) because our seats
+  and the bots shared 4 cores.
+- **The pooled interval covers these nine bots only.** It resamples deals
+  within each bot, so it measures the luck of the deals, not the choice of
+  bots; over another set of opponents the average would differ.
+- **The deals are not new to the network.** Its first 100 deals per bot
+  are the step 4 matches. Nothing was chosen on them: search's settings come
+  from step 5 against Expert in our own simulator, and the network was
+  trained on self-play.
+- **The bots' crashes.** Fourteen matches are left out. Their deals are
+  spread over the run, and counting them as losses changes the totals by
+  0.1 points.

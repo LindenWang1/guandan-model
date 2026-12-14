@@ -1,0 +1,3 @@
+| Our agent | Opponent | Matches | Our wins | Win rate | 95% interval | Errors |
+|---|---|---:|---:|---:|---|---:|
+| neural2:models/match/ppo2.json | bot:ai5 | 1000 | 1000 | 100.0% | 99.6% to 100.0% | 0 |

@@ -217,3 +217,15 @@ About 18 core-hours on the 4-core cloud machine: 1.1 for the training
 positions, about 1.1 for three trainings of the hand-guessing model, and
 15.4 for the three evaluations (search is about 60 times slower per match
 than the network alone). No GPU was used.
+
+## Against the competition's bots (step 6)
+
+The same search, with the same settings, then played the nine bots of the
+DanZero competition on OpenGuanDan, 1,000 matches per bot, with the network
+alone on the same deals ([benchmark/README.md](../benchmark/README.md),
+Step 6). It won 88.7 % of 8,994 finished matches (88.3 to 89.1) against
+85.4 % for the network alone, a gain of 3.3 points (+2.7 to +3.9), and the
+gain was clear against the four bots that were not already beaten every
+time (largest against `ai3`, +14.5 points). `ai2` still won 78.8 % of its
+matches against search. A searched choice took 150 ms on average there,
+with search running on 80 % of choices.

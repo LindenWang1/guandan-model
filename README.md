@@ -155,6 +155,21 @@ one core, on 600 fresh matches per pairing:
 - **The learned guesses matter:** guessing the hidden hands uniformly instead
   wins 63.5% against the network, 11.7 points less (+6.8 to +16.7).
 
+**Step 6: the fair test against the competition's bots.** The step 5 search
+and the step 4 network alone each played the nine DanZero competition bots
+on OpenGuanDan on the same 500 deals per bot, each from both sides (18,000
+matches, [benchmark/README.md](benchmark/README.md)):
+
+- **Search wins 88.7% of 8,994 finished matches** (88.3% to 89.1%), the
+  network alone 85.4% of 8,992 (85.0% to 85.9%): search adds 3.3 points
+  (+2.7 to +3.9), and up to 14.5 points against a single bot (`ai3`).
+- **`ai2` is still the strongest bot:** it wins 78.8% of matches against
+  search and 85.5% against the network alone. Four bots lose every match,
+  or all but one, to both.
+- Every number was recomputed from the match files by a separate script,
+  and 14 matches that crashed inside the bots' own code (`ai8` and `ai4`)
+  count for neither side.
+
 The full write-up, with every setting tried and every figure, is in
 [REPORT.md](REPORT.md).
 
@@ -242,7 +257,10 @@ Training on whole matches, from level 2 until a team passes A with the
 tribute and the Ace stage as in competition, is described in
 [ml/MATCHES.md](ml/MATCHES.md) with the commands to run it. Hand guessing and search on top of it (step 5) are in
 [ml/SEARCH.md](ml/SEARCH.md); `bash ml/run_step5.sh` reruns every step 5
-result.
+result. The fair test against the competition's bots (step 6) is
+`sh benchmark/run_step6.sh` (about 23 hours on 4 cores; it carries on where
+it stopped), and `python3 ml/step6_check.py` rechecks its table from the
+match files.
 
 ## License
 
