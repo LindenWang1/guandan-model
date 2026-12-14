@@ -62,6 +62,8 @@ action lists and events of seeded random matches, made with
 | `run_danzero.sh` | Runs `danzero.json` one pairing at a time into `results/benchmark/danzero/`, carries on after a stop |
 | `budget.json` | Follow-up: search with 2 and 4 times its budget (1,200 and 2,400 simulated moves) against `ai2` and `ai3`, on the step 6 seeds |
 | `run_budget.sh` | Runs `budget.json` into `results/benchmark/budget/`, then writes the table (`ml/budget_table.py`) |
+| `replicate.json` | Follow-up to step 4: the networks of two more training runs of the step 4 recipe against each bot, on the step 6 seeds |
+| `run_replicate.sh` | Runs `replicate.json` one network and bot at a time into `results/benchmark/replicate/`, carries on after a stop, then writes the table (`ml/replicate_table.py`) |
 | `trace.mjs`, `trace.py` | Plays a config's matches with every choice recorded (the cards held, the play to beat and the play chosen), for `ml/loss_study.py`; the matches are the same as `run.mjs` plays |
 | `seatcheck.json` | A larger seat check: the Hard AI on all four seats for 800 more deals |
 | `bots.json` | Where each bot lives and which two client files fill its two seats |
@@ -490,6 +492,26 @@ What could make these numbers wrong:
   (the `client3.py`/`client4.py` line 278 crash of step 6) and count for
   neither side; counted as DanZero losses they would lower its total by
   0.03 points.
+
+### Follow-up: a second training seed
+
+Two more networks trained with the step 4 recipe and new seeds
+(`models/replicate/ppo12.json` and `ppo13.json`; how they were trained and
+chosen is in `ml/MATCHES.md`, "A second seed") played the nine bots on the
+step 6 deals, 1,000 matches per bot (`benchmark/replicate.json`,
+`sh benchmark/run_replicate.sh`), from 2:01 PM to 9:06 PM UTC on December
+14, 2026. `python3 ml/replicate_table.py` writes the table
+(`results/benchmark/replicate.md`); `python3 ml/followup_check.py replicate`
+rechecks it from the match files (0 problems).
+
+| | Step 4 network | Seed 12 | Seed 13 |
+| --- | ---: | ---: | ---: |
+| All nine bots | 7,681/8,992 = 85.4% | 7,697/8,996 = 85.6% | 7,783/8,996 = 86.5% |
+| Minus the step 4 network, paired by deal | | +0.1 (-0.5 to +0.8) | +1.1 (+0.4 to +1.7) |
+| `ai2` | 14.5% | 14.2% | 18.5% |
+
+Both replicates play the bots as well as the step 4 network, so its step 6
+result is not a lucky seed; all three lose to `ai2` most of the time.
 
 ### Follow-up: why our agents lose to `ai2`
 

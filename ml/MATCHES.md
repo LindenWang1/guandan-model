@@ -158,6 +158,31 @@ same Node code plays it in `matcheval.mjs`, the tournament and OpenGuanDan.
     # the published network over whole matches, for comparison
     node agents/matcheval.mjs neural-pass:models/selfplay-phase6.json expert --matches 100
 
+The commands above use the scripts' defaults, which are not the settings
+behind `models/match/dmc.json` and `ppo2.json`. These are, every setting
+written out (the seed and the run's own folder aside). The DMC run ended
+after 668 iterations and the PPO run after 2,807 (at its 3-hour limit);
+`--max-iters` gives those lengths on any machine.
+
+    # dmc.json: self-play DMC from the published network (seed 4)
+    python ml/train_match.py --run runs/r1self --max-iters 668 --hours 100 --actors 2 --matches 8 \
+        --ruleset official --max-hands 80 --buffer 300000 --steps 100 --batch 1024 --lr 1e-5 \
+        --hidden 512,256,128 --match-weight 1.0 --discount 0.9 --eps-start 0.05 --eps-end 0.01 \
+        --eps-decay-iters 100 --mix 0.0 --opponents hard,expert --checkpoint-every 10 --threads 1 \
+        --init-v1 models/selfplay-phase6.json --partner-pass --seed 4
+    python ml/average2.py --out runs/dmc-avg.json runs/r1self/checkpoints/iter_00050.json ... iter_00660.json  # every 10th, 62 networks
+
+    # ppo2.json: PPO from that average (seed 7); ppo2.json is checkpoints/iter_02000.json,
+    # the checkpoint chosen on the selection matches (below)
+    python ml/train_ppo.py --run runs/ppo2 --init runs/dmc-avg.json --max-iters 2807 --hours 100 \
+        --actors 2 --matches 4 --ruleset official --max-hands 80 --temperature 0.1 --top-k 2 \
+        --match-weight 1.0 --gamma 0.999 --lam 0.95 --clip 0.2 --entropy 0.01 --epochs 3 \
+        --minibatch 256 --lr 3e-05 --value-lr 0.0003 --checkpoint-every 10 --threads 1 --seed 7
+
+Averaging the 62 checkpoints of the DMC run gives `models/match/dmc.json`
+exactly (the weights are identical; only the note of which files were
+averaged differs).
+
     # the difference between two agents on the same deals
     python ml/compare.py matches results/match/ppo2-vs-expert.json results/match/phase6-vs-expert.json
 
@@ -247,6 +272,100 @@ pairs with the baseline's agents (`results/benchmark/step4.md`).
   `benchmark/levels.mjs` rebuilt every other match's levels with no
   difference from OpenGuanDan's. The pilot's run is kept as
   `results/benchmark/step4-pilot.json`.
+
+### A second seed
+
+To check that the final agent was not a lucky run, the whole recipe was run
+again with new seeds, with every setting as above (December 13 to 14, 2026):
+
+- **DMC, seed 11:** `train_match.py` exactly as for `dmc.json` with
+  `--seed 11`, then the same average of its 62 checkpoints, kept as
+  `models/replicate/dmc11.json`.
+- **PPO, seed 12, from the new DMC network:** `train_ppo.py` exactly as for
+  `ppo2.json` with `--init models/replicate/dmc11.json --seed 12`, kept as
+  `models/replicate/ppo12.json`.
+- **PPO, seed 13, from the original DMC network:** the same with
+  `--init models/match/dmc.json --seed 13`, kept as
+  `models/replicate/ppo13.json`. Between them, the two runs separate the
+  luck of the DMC stage from the luck of the PPO stage.
+
+Each PPO run was chosen exactly as `ppo2.json` was: its checkpoints every
+400 iterations and its end played 200 selection matches against Expert; the
+best two played 400 more, and the higher total over 600 was kept. Iteration
+2,800 won in both runs (28.0 % and 34.3 % on the selection matches). The
+selection matches are in `results/match/replicate/selection/`; the
+checkpoints they name were not kept, only the two picks.
+
+| Selection matches against Expert | 400 | 800 | 1,200 | 1,600 | 2,000 | 2,400 | 2,800 | End |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PPO seed 12 | 22.5 % | 19.0 % | 26.5 % | 24.5 % | 27.0 % | 29.5 % | 30.5 % | 24.5 % |
+| PPO seed 13 | 18.5 % | 21.5 % | 22.0 % | 28.5 % | 29.0 % | 25.0 % | 33.0 % | 29.5 % |
+
+On the fresh deals (720,000 to 720,299, both sides, 600 matches per
+pairing; files in `results/match/replicate/`), with differences paired by
+deal against the original:
+
+| Agent | vs Hard | vs Expert | Difference from the original vs Expert | Head to head with `ppo2.json` |
+| --- | --- | --- | --- | --- |
+| DMC seed 11 | 82.5 % (79.3 to 85.3) | 11.5 % (9.2 to 14.3) | -3.0 from `dmc.json` (-6.7 to +0.5) | |
+| PPO seed 12 | 90.0 % (87.3 to 92.2) | 29.7 % (26.2 to 33.4) | +3.3 (-1.7 to +8.3) | 322 of 600, 53.7 % (49.7 to 57.6) |
+| PPO seed 13 | 93.7 % (91.4 to 95.4) | 29.8 % (26.3 to 33.6) | +3.5 (-1.5 to +8.3) | 349 of 600, 58.2 % (54.2 to 62.0) |
+| Original, `ppo2.json` | 92.3 % (89.9 to 94.2) | 26.3 % (23.0 to 30.0) | | |
+
+- **The recipe reproduces.** Both new PPO agents score as well as the
+  original against Expert and Hard; no difference is clear of zero. The
+  original was not a lucky seed, and if anything sits a little below the
+  two replicates.
+- **Most of the luck is in the PPO stage.** The new DMC network scores
+  slightly below the original against Expert (-3.0 points, within noise),
+  yet the PPO run from it reaches the same level.
+- **A pick's selection score can run a few points high.** From iteration
+  1,200 on, the checkpoints scored 22 % to 33 % on the selection matches.
+  Seed 13's pick scored 34.3 % there and 29.8 % on fresh deals; seed 12's
+  scored 28.0 % and 29.7 %, and the original's 27.7 % and 26.3 %. This is
+  why every reported figure comes from deals no choice was made on.
+
+Against the nine competition bots, on the step 6 deals (500 deals each
+played from both sides, 1,000 matches per bot; `benchmark/replicate.json`,
+run with `benchmark/run_replicate.sh`), with differences paired by deal
+against the original's step 6 run (`results/benchmark/step6/network-*.json`).
+Table: `results/benchmark/replicate.md`; every number:
+`results/benchmark/replicate-summary.json`.
+
+| Bot | Original, `ppo2.json` | PPO seed 12 | Seed 12 minus original, points | PPO seed 13 | Seed 13 minus original, points |
+| --- | --- | --- | --- | --- | --- |
+| ai1 | 94.5 % | 94.9 % | +0.4 (-1.4 to +2.2) | 95.6 % | +1.1 (-0.8 to +3.0) |
+| ai2 | 14.5 % | 14.2 % | -0.3 (-3.3 to +2.5) | 18.5 % | +4.0 (+1.1 to +6.9) |
+| ai3 | 78.1 % | 79.0 % | +0.9 (-2.4 to +4.2) | 80.0 % | +1.9 (-1.5 to +5.2) |
+| ai4 | 94.3 % | 95.0 % | +0.7 (-1.2 to +2.6) | 95.4 % | +1.1 (-0.8 to +3.0) |
+| ai5 | 100 % | 100 % | 0 | 100 % | 0 |
+| ai6 | 100 % | 100 % | 0 | 100 % | 0 |
+| ai7 | 87.6 % | 87.2 % | -0.4 (-3.2 to +2.4) | 89.4 % | +1.8 (-0.8 to +4.4) |
+| ai8 | 993 of 993 | 996 of 996 | 0 | 996 of 996 | 0 |
+| ai9 | 99.9 % | 99.8 % | -0.1 (-0.5 to +0.2) | 99.8 % | -0.1 (-0.5 to +0.2) |
+| All nine | 85.4 % (84.9 to 85.9) | 85.6 % (85.1 to 86.0) | +0.1 (-0.5 to +0.8) | 86.5 % (86.0 to 87.0) | +1.1 (+0.4 to +1.7) |
+
+- **The bots agree.** Seed 12 matches the original on every bot, within a
+  point. Seed 13 is slightly stronger overall (+1.1 points, an interval clear
+  of zero), mostly from ai2 (+4.0). That is the only one of the 14 per-bot
+  differences that are not fixed at 100 % whose interval excludes zero; with
+  14 such comparisons, one is about what chance alone gives, so it is a hint
+  rather than a finding.
+- **The weakness against ai2 belongs to the recipe, not the seed.** All three
+  networks win only 14 % to 19 % against ai2 (`results/benchmark/loss-study.md`
+  explains how ai2 plays differently).
+- **Errors.** 4 of the 1,000 matches against ai8 stopped with a crash inside
+  ai8's own code for each replicate, as in step 6 (7 for the original); they
+  are left out, as there. No other match errored.
+- **Checks.** `ml/replicate_table.py` builds the table and refuses a file
+  that holds another network; `python3 ml/followup_check.py replicate`
+  rebuilds every number independently from the match files (0 problems).
+  The first two files (seed 12 against ai1 and ai2) record commit `281b812`
+  and the rest `c9d989d`, as the code was pushed between them; the changes
+  between the two only add DanZero's seat. 30 of the matches (the first 3
+  deals from both sides of seed 12 against ai1, ai2 and ai8 and seed 13
+  against ai3 and ai7) were played again from a fresh copy of `c9d989d` and
+  came out identical, hand for hand.
 
 ## Compute
 

@@ -1,0 +1,596 @@
+{
+ "bots": [
+  {
+   "bot": "ai1",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai1",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 945,
+    "winRate": 0.945,
+    "ci95": [
+     0.9290916123226243,
+     0.9575025726252315
+    ],
+    "meanHands": 9.379
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai1",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 949,
+    "winRate": 0.949,
+    "ci95": [
+     0.9335645136552383,
+     0.9609990572247332
+    ],
+    "meanHands": 9.594
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": 0.004,
+    "ci95": [
+     -0.014,
+     0.022
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai1",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 956,
+    "winRate": 0.956,
+    "ci95": [
+     0.9414482108495923,
+     0.9670617854115815
+    ],
+    "meanHands": 9.44
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": 0.011,
+    "ci95": [
+     -0.008,
+     0.03
+    ]
+   }
+  },
+  {
+   "bot": "ai2",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai2",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 145,
+    "winRate": 0.145,
+    "ci95": [
+     0.12453493622851891,
+     0.16818206229622523
+    ],
+    "meanHands": 9.883
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai2",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 142,
+    "winRate": 0.142,
+    "ci95": [
+     0.12173404205455421,
+     0.16500591702110326
+    ],
+    "meanHands": 10.013
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": -0.003,
+    "ci95": [
+     -0.033,
+     0.025
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai2",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 185,
+    "winRate": 0.185,
+    "ci95": [
+     0.16215480378454947,
+     0.2102560540613503
+    ],
+    "meanHands": 10.136
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": 0.04,
+    "ci95": [
+     0.011,
+     0.069
+    ]
+   }
+  },
+  {
+   "bot": "ai3",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai3",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 781,
+    "winRate": 0.781,
+    "ci95": [
+     0.7543184071059555,
+     0.8055309546251624
+    ],
+    "meanHands": 10.426
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai3",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 790,
+    "winRate": 0.79,
+    "ci95": [
+     0.7636693994520037,
+     0.8141110806263744
+    ],
+    "meanHands": 10.405
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": 0.009,
+    "ci95": [
+     -0.024,
+     0.042
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai3",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 800,
+    "winRate": 0.8,
+    "ci95": [
+     0.7740810353518655,
+     0.8236229095568015
+    ],
+    "meanHands": 10.214
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": 0.019,
+    "ci95": [
+     -0.015,
+     0.052
+    ]
+   }
+  },
+  {
+   "bot": "ai4",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai4",
+    "deals": 500,
+    "matches": 999,
+    "errors": 1,
+    "wins": 942,
+    "winRate": 0.9429429429429429,
+    "ci95": [
+     0.9267904321726514,
+     0.9557020019163105
+    ],
+    "meanHands": 9.425425425425425
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai4",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 950,
+    "winRate": 0.95,
+    "ci95": [
+     0.9346861797557492,
+     0.9618697376072513
+    ],
+    "meanHands": 9.545
+   },
+   "ppo12MinusPpo2": {
+    "deals": 499,
+    "points": 0.0070140280561122245,
+    "ci95": [
+     -0.012024048096192385,
+     0.026052104208416832
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai4",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 954,
+    "winRate": 0.954,
+    "ci95": [
+     0.9391877960583809,
+     0.9653375072367351
+    ],
+    "meanHands": 9.426
+   },
+   "ppo13MinusPpo2": {
+    "deals": 499,
+    "points": 0.011022044088176353,
+    "ci95": [
+     -0.008016032064128256,
+     0.03006012024048096
+    ]
+   }
+  },
+  {
+   "bot": "ai5",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai5",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.757
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai5",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.8
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai5",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.788
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "bot": "ai6",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai6",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.087
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai6",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.087
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai6",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 1000,
+    "winRate": 1.0,
+    "ci95": [
+     0.996173241514445,
+     1.0
+    ],
+    "meanHands": 5.079
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "bot": "ai7",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai7",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 876,
+    "winRate": 0.876,
+    "ci95": [
+     0.8541222509908473,
+     0.8950000266280154
+    ],
+    "meanHands": 10.268
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai7",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 872,
+    "winRate": 0.872,
+    "ci95": [
+     0.8498604138497563,
+     0.8912924778369906
+    ],
+    "meanHands": 10.384
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": -0.004,
+    "ci95": [
+     -0.032,
+     0.024
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai7",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 894,
+    "winRate": 0.894,
+    "ci95": [
+     0.8733895811764342,
+     0.9115949331369485
+    ],
+    "meanHands": 10.265
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": 0.018,
+    "ci95": [
+     -0.008,
+     0.044
+    ]
+   }
+  },
+  {
+   "bot": "ai8",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai8",
+    "deals": 500,
+    "matches": 993,
+    "errors": 7,
+    "wins": 993,
+    "winRate": 1.0,
+    "ci95": [
+     0.9961463693281389,
+     1.0
+    ],
+    "meanHands": 6.395770392749244
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai8",
+    "deals": 500,
+    "matches": 996,
+    "errors": 4,
+    "wins": 996,
+    "winRate": 1.0,
+    "ci95": [
+     0.9961579320533226,
+     0.9999999999999999
+    ],
+    "meanHands": 6.38855421686747
+   },
+   "ppo12MinusPpo2": {
+    "deals": 490,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai8",
+    "deals": 500,
+    "matches": 996,
+    "errors": 4,
+    "wins": 996,
+    "winRate": 1.0,
+    "ci95": [
+     0.9961579320533226,
+     0.9999999999999999
+    ],
+    "meanHands": 6.304216867469879
+   },
+   "ppo13MinusPpo2": {
+    "deals": 492,
+    "points": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "bot": "ai9",
+   "ppo2": {
+    "agent": "neural2:models/match/ppo2.json",
+    "opponent": "bot:ai9",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 999,
+    "winRate": 0.999,
+    "ci95": [
+     0.9943574414020421,
+     0.9998234536293739
+    ],
+    "meanHands": 7.638
+   },
+   "ppo12": {
+    "agent": "neural2:models/replicate/ppo12.json",
+    "opponent": "bot:ai9",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 998,
+    "winRate": 0.998,
+    "ci95": [
+     0.9927371921365079,
+     0.9994513564118793
+    ],
+    "meanHands": 7.708
+   },
+   "ppo12MinusPpo2": {
+    "deals": 500,
+    "points": -0.001,
+    "ci95": [
+     -0.005,
+     0.002
+    ]
+   },
+   "ppo13": {
+    "agent": "neural2:models/replicate/ppo13.json",
+    "opponent": "bot:ai9",
+    "deals": 500,
+    "matches": 1000,
+    "errors": 0,
+    "wins": 998,
+    "winRate": 0.998,
+    "ci95": [
+     0.9927371921365079,
+     0.9994513564118793
+    ],
+    "meanHands": 7.759
+   },
+   "ppo13MinusPpo2": {
+    "deals": 500,
+    "points": -0.001,
+    "ci95": [
+     -0.005,
+     0.002
+    ]
+   }
+  }
+ ],
+ "pooled": {
+  "ppo2": {
+   "wins": 7681,
+   "matches": 8992,
+   "winRate": 0.8542037366548043,
+   "ci95": [
+    0.8494217081850534,
+    0.8589857651245552
+   ]
+  },
+  "ppo12": {
+   "wins": 7697,
+   "matches": 8996,
+   "winRate": 0.8556024899955536,
+   "ci95": [
+    0.8509834426047339,
+    0.8602401601067379
+   ]
+  },
+  "ppo13": {
+   "wins": 7783,
+   "matches": 8996,
+   "winRate": 0.8651622943530458,
+   "ci95": [
+    0.8604935526900844,
+    0.8698310360160071
+   ]
+  },
+  "ppo12MinusPpo2": {
+   "points": 0.0013366005791935842,
+   "ci95": [
+    -0.005235018935174872,
+    0.00790822009356204
+   ]
+  },
+  "ppo13MinusPpo2": {
+   "points": 0.010910710309507904,
+   "ci95": [
+    0.00445335114673792,
+    0.01736806947227789
+   ]
+  }
+ }
+}
