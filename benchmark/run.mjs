@@ -33,33 +33,45 @@ const ROOT = resolve(HERE, "..");
 
 export const pairingName = (p) => `${p.agent} vs ${p.opponent}`;
 
-// The four seats of one match. Our agent sits at seats 0 and 2 on side A
-// and at seats 1 and 3 on side B.
-export function seatsFor(pairing, side, matchSeed, { cache, bots }) {
-  const ours = (spec, k) => ({
-    cmd: ["node", join(HERE, "seat.mjs"), "--agent", spec, "--seed", String(matchSeed * 4 + k)],
-  });
-  const opponent = (k, i) => {
-    const o = pairing.opponent;
-    if (o.startsWith("agent:")) return ours(o.slice(6), k);
-    if (!o.startsWith("bot:")) throw Error(`Unknown opponent ${o}`);
-    const bot = bots[o.slice(4)];
-    if (!bot) throw Error(`No bot ${o}`);
-    const dir = join(cache, "guandan_mcc", bot.dir);
-    return {
-      cmd: [
-        "python3", "-I", join(HERE, "bothost.py"),
-        "--dir", dir, "--client", bot.clients[i],
-        "--name", `client${k}`, "--seed", String(matchSeed * 4 + k),
-      ],
-      copy: (bot.copy ?? []).map((f) => join(dir, f)),
-    };
+// One competition bot's seat: its client file `i` (0 or 1) at seat k. A bot
+// lives in guandan_mcc unless bots.json names another repository; a bot
+// with a `model` is DanZero's network, whose weights the host loads.
+function botSeat(name, k, i, matchSeed, { cache, bots }) {
+  const bot = bots[name];
+  if (!bot || name.startsWith("_")) throw Error(`No bot ${name}`);
+  const repo = join(cache, bot.repo ?? "guandan_mcc");
+  const dir = join(repo, bot.dir);
+  return {
+    cmd: [
+      "python3", "-I", join(HERE, "bothost.py"),
+      "--dir", dir, "--client", bot.clients[i],
+      "--name", `client${k}`, "--seed", String(matchSeed * 4 + k),
+      ...(bot.model ? ["--model", join(repo, bot.model)] : []),
+    ],
+    copy: (bot.copy ?? []).map((f) => join(dir, f)),
   };
+}
+
+// The four seats of one match. Our agent sits at seats 0 and 2 on side A
+// and at seats 1 and 3 on side B. "Our agent" may also be a bot
+// ("bot:<name>"), to test a published agent against the others.
+export function seatsFor(pairing, side, matchSeed, env) {
+  const seat = (spec, k, i) => {
+    if (spec.startsWith("bot:")) return botSeat(spec.slice(4), k, i, matchSeed, env);
+    return { cmd: ["node", join(HERE, "seat.mjs"), "--agent", spec, "--seed", String(matchSeed * 4 + k)] };
+  };
+  const opponent = pairing.opponent;
+  if (!opponent.startsWith("agent:") && !opponent.startsWith("bot:")) throw Error(`Unknown opponent ${opponent}`);
   const seats = [];
   const ourSeats = side === "A" ? [0, 2] : [1, 3];
   let i = 0;
+  let j = 0;
   for (let k = 0; k < 4; k++)
-    seats.push(ourSeats.includes(k) ? ours(pairing.agent, k) : opponent(k, i++));
+    seats.push(
+      ourSeats.includes(k)
+        ? seat(pairing.agent, k, j++)
+        : seat(opponent.startsWith("agent:") ? opponent.slice(6) : opponent, k, i++),
+    );
   return seats;
 }
 
@@ -240,6 +252,9 @@ async function main() {
       repository: commitOf(ROOT),
       OpenGuanDan: commitOf(join(cache, "OpenGuanDan")),
       guandan_mcc: commitOf(join(cache, "guandan_mcc")),
+      ...(config.pairings.some((p) => [p.agent, p.opponent].some((x) => bots[x.replace(/^bot:/, "")]?.repo === "Danzero_plus")) && {
+        Danzero_plus: commitOf(join(cache, "Danzero_plus")),
+      }),
       node: process.version,
       python: execFileSync("python3", ["--version"]).toString().trim(),
     },

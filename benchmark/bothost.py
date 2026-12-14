@@ -19,8 +19,11 @@ files to the working directory.
 
 import argparse
 import importlib.util
+import inspect
+import io
 import json
 import os
+import pickle
 import random
 import sys
 import types
@@ -62,6 +65,115 @@ def install_ws4py_stub():
     sys.modules.update(
         {"ws4py": ws4py, "ws4py.client": client, "ws4py.client.threadedclient": threaded}
     )
+
+
+# DanZero's network. Its evaluation client (DanZero+ code, wintest/danzero)
+# sends each state over ZeroMQ, serialised with pyarrow, to a TensorFlow
+# process that loads the weights from q_network.ckpt and answers with the
+# index of the highest-valued action. This host keeps the client unchanged
+# and replaces that process with the same network in numpy, so neither
+# TensorFlow, ZeroMQ nor pyarrow is needed. The network (wintest/danzero/
+# model.py) is a multilayer perceptron, 567 inputs, five tanh layers of 512
+# and one linear output, the weights saved in TensorFlow's order: kernel
+# (inputs x outputs), then bias, layer by layer.
+class SafeWeights(pickle.Unpickler):
+    """Reads a pickled list of numpy arrays and refuses anything else, so a
+    downloaded weights file cannot run code when it is loaded."""
+
+    ALLOWED = {
+        ("numpy.core.multiarray", "_reconstruct"),
+        ("numpy._core.multiarray", "_reconstruct"),
+        ("numpy", "ndarray"),
+        ("numpy", "dtype"),
+    }
+
+    def find_class(self, module, name):
+        if (module, name) not in self.ALLOWED:
+            raise pickle.UnpicklingError("refused {}.{} in a weights file".format(module, name))
+        import numpy
+
+        if name == "_reconstruct":
+            return numpy._core.multiarray._reconstruct
+        return getattr(numpy, name)
+
+
+def load_weights(path):
+    import numpy
+
+    with open(path, "rb") as f:
+        weights = SafeWeights(io.BytesIO(f.read())).load()
+    shapes = [w.shape for w in weights]
+    expected = [(567, 512), (512,)] + [(512, 512), (512,)] * 4 + [(512, 1), (1,)]
+    if shapes != expected or any(w.dtype != numpy.float32 for w in weights):
+        raise ValueError("unexpected weights in {}: {}".format(path, shapes))
+    return weights
+
+
+class DMCNetwork:
+    """DanZero's value network: the score of each legal action, one row each."""
+
+    def __init__(self, weights):
+        self.layers = list(zip(weights[0::2], weights[1::2]))
+
+    def values(self, x):
+        import numpy
+
+        h = numpy.asarray(x, dtype=numpy.float32)
+        for i, (kernel, bias) in enumerate(self.layers):
+            h = h @ kernel + bias
+            if i < len(self.layers) - 1:
+                h = numpy.tanh(h)
+        return h
+
+    def choose(self, state):
+        # As the published player (wintest/danzero/actor.py): the first
+        # action with the largest value.
+        import numpy
+
+        return int(numpy.argmax(self.values(state["x_batch"])))
+
+
+def install_network_stubs(network):
+    """Stand-ins for zmq and pyarrow that answer the client's request with
+    the network's choice, in the same process."""
+
+    class Socket:
+        def __init__(self):
+            self.answer = None
+
+        def connect(self, address):
+            pass
+
+        def send(self, state):
+            self.answer = network.choose(state)
+
+        def recv(self):
+            answer, self.answer = self.answer, None
+            if answer is None:
+                raise RuntimeError("the client asked for an answer it never requested")
+            return answer
+
+    class Context:
+        linger = 0
+
+        def socket(self, kind):
+            return Socket()
+
+    zmq = types.ModuleType("zmq")
+    zmq.Context = Context
+    zmq.REQ, zmq.REP = 3, 4
+
+    class Buffer:
+        def __init__(self, value):
+            self.value = value
+
+        def to_buffer(self):
+            return self.value
+
+    pyarrow = types.ModuleType("pyarrow")
+    pyarrow.serialize = Buffer
+    pyarrow.deserialize = lambda value: value
+    sys.modules.update({"zmq": zmq, "pyarrow": pyarrow})
 
 
 # Fixes for imports that fail in the published code, each documented in
@@ -156,7 +268,14 @@ def main():
     parser.add_argument("--client", required=True, help="its client file, inside --dir")
     parser.add_argument("--name", default="client0", help="name passed in the client's URL")
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--model", help="DanZero's weights file, for its network's client")
     args = parser.parse_args()
+    if args.model:
+        # One thread for the network's matrix products: the benchmark runs
+        # several seats at once, and one thread gives the same sums on any
+        # machine. Set before numpy is first imported.
+        for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+            os.environ[var] = "1"
 
     protocol = os.fdopen(os.dup(sys.stdout.fileno()), "w", buffering=1)
     sys.stdout = sys.stderr
@@ -168,7 +287,16 @@ def main():
     except ImportError:
         pass
     install_ws4py_stub()
-    client = load_client(os.path.abspath(args.dir), args.client)("ws://127.0.0.1:23456/game/" + args.name)
+    if args.model:
+        install_network_stubs(DMCNetwork(load_weights(args.model)))
+    cls = load_client(os.path.abspath(args.dir), args.client)
+    url = "ws://127.0.0.1:23456/game/" + args.name
+    if len(inspect.signature(cls.__init__).parameters) == 3:
+        # DanZero's client also takes its command-line arguments (the
+        # address of its network process, which the stubs above replace).
+        client = cls(url, argparse.Namespace(ip="127.0.0.1", action_port=6000))
+    else:
+        client = cls(url)
 
     for line in sys.stdin:
         if not line.strip():
