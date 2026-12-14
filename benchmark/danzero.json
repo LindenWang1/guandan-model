@@ -1,0 +1,19 @@
+{
+  "_about": "Follow-up to step 6: DanZero's published network (DanZero+'s code, submit-paper/Danzero_plus, wintest/danzero) against each competition bot, and the step 4 network and the step 5 search against DanZero, 500 deals each played from both sides (1,000 matches per pairing), on the step 6 seeds so every deal pairs with step 6. Run with benchmark/run_danzero.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    {"agent": "bot:danzero", "opponent": "bot:ai1", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai2", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai3", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai4", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai5", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai6", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai7", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai8", "seeds": 500},
+    {"agent": "bot:danzero", "opponent": "bot:ai9", "seeds": 500},
+    {"agent": "neural2:models/match/ppo2.json", "opponent": "bot:danzero", "seeds": 500},
+    {"agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:danzero", "seeds": 500}
+  ]
+}

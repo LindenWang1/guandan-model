@@ -1,0 +1,12 @@
+{
+  "_about": "Follow-up to step 6: the step 5 search with 2 and 4 times its budget of simulated moves (1,200 and 2,400 instead of 600; everything else as in step 5) against ai2 and ai3, the two bots where search gained most or lost most, 500 deals each played from both sides, on the step 6 seeds so every deal pairs with budget 600 (benchmark/step6-search.json) and with the network alone. Run with benchmark/run_budget.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=1200,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=1200,candidates=2,z=1", "opponent": "bot:ai3", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=2400,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 500 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=2400,candidates=2,z=1", "opponent": "bot:ai3", "seeds": 500 }
+  ]
+}
