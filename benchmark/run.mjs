@@ -4,7 +4,7 @@
 //   sh benchmark/fetch.sh                  # once: OpenGuanDan and the bots
 //   node benchmark/run.mjs [--config benchmark/baseline.json]
 //       [--cache .cache/benchmark] [--jobs 4] [--out results/benchmark/baseline.json]
-//       [--only <text>]
+//       [--only <text>] [--resume]
 //
 // A config lists pairings: one of our agents (any spec agents/tournament.mjs
 // accepts) against an opponent, "bot:<name>" for a competition bot in
@@ -20,7 +20,7 @@
 // over --jobs processes. Every match is fully determined by its seeds, so a
 // rerun gives the same results.
 
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawn, execFileSync } from "node:child_process";
@@ -97,7 +97,28 @@ export function matchList(config, env) {
   return list;
 }
 
-function runJob(job, file) {
+// The results already saved in a --resume file: one JSON line per finished
+// match, as the driver gave it. Only lines for matches still in the list
+// count, a match saved twice counts once, and a last line cut off by a stop
+// is ignored, so that match is played again.
+export function savedResults(file, matches) {
+  if (!existsSync(file)) return [];
+  const wanted = new Set(matches.map((m) => m.id));
+  const byId = new Map();
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    let r;
+    try {
+      r = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (r && wanted.has(r.id) && !byId.has(r.id)) byId.set(r.id, r);
+  }
+  return [...byId.values()];
+}
+
+function runJob(job, file, save) {
   writeFileSync(file, JSON.stringify(job));
   return new Promise((done, fail) => {
     const child = spawn("python3", ["-I", join(HERE, "driver.py"), file], {
@@ -115,6 +136,7 @@ function runJob(job, file) {
         if (!line.trim()) continue;
         const r = JSON.parse(line);
         results.push(r);
+        save?.(r);
         process.stderr.write(`${r.error ? "ERROR " : ""}${r.id}${r.error ? `: ${r.error}` : ""}\n`);
       }
     });
@@ -217,6 +239,12 @@ async function main() {
       jobs: { type: "string", default: "4" },
       out: { type: "string", default: join(ROOT, "results/benchmark/baseline.json") },
       only: { type: "string" },
+      // Save each finished match to <out without .json>.partial.jsonl and,
+      // when started again after a stop, play only the matches not saved
+      // there. Every match is fixed by its seeds, so the results are the same
+      // as one unbroken run, if the code and config have not changed in
+      // between; "minutes" then counts the last start only.
+      resume: { type: "boolean", default: false },
     },
   });
   const config = JSON.parse(readFileSync(values.config, "utf8"));
@@ -224,22 +252,35 @@ async function main() {
   const cache = resolve(values.cache);
   const bots = JSON.parse(readFileSync(join(HERE, "bots.json"), "utf8"));
   const matches = matchList(config, { cache, bots });
+  const partial = values.out.replace(/\.json$/, "") + ".partial.jsonl";
+  const saved = values.resume ? savedResults(partial, matches) : [];
+  const done = new Set(saved.map((r) => r.id));
+  const todo = matches.filter((m) => !done.has(m.id));
+  let save;
+  if (values.resume) {
+    mkdirSync(dirname(partial), { recursive: true });
+    // A line cut off by a stop gets its end, so the next result starts afresh.
+    const text = existsSync(partial) ? readFileSync(partial, "utf8") : "";
+    if (text && !text.endsWith("\n")) appendFileSync(partial, "\n");
+    save = (r) => appendFileSync(partial, JSON.stringify(r) + "\n");
+    if (saved.length) process.stderr.write(`resuming: ${saved.length} of ${matches.length} matches saved in ${partial}\n`);
+  }
   const jobs = Math.max(1, Number(values.jobs));
   const temp = mkdtempSync(join(tmpdir(), "guandan-benchmark-"));
   const t0 = Date.now();
   let results;
   try {
     const chunks = Array.from({ length: jobs }, () => []);
-    matches.forEach((m, i) => chunks[i % jobs].push({ id: m.id, seed: m.seed, seats: m.seats }));
+    todo.forEach((m, i) => chunks[i % jobs].push({ id: m.id, seed: m.seed, seats: m.seats }));
     const base = {
       ogd: join(cache, "OpenGuanDan", "guandan-java"),
       maxHands: config.maxHands ?? 500,
       timeout: config.timeout ?? 900,
     };
     const parts = await Promise.all(
-      chunks.filter((c) => c.length).map((c, i) => runJob({ ...base, matches: c }, join(temp, `job${i}.json`))),
+      chunks.filter((c) => c.length).map((c, i) => runJob({ ...base, matches: c }, join(temp, `job${i}.json`), save)),
     );
-    results = parts.flat();
+    results = [...saved, ...parts.flat()];
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
@@ -259,6 +300,7 @@ async function main() {
       python: execFileSync("python3", ["--version"]).toString().trim(),
     },
     minutes: (Date.now() - t0) / 60000,
+    ...(saved.length && { resumedWith: saved.length }),
     summary,
     matches: results.map((r) => {
       const { seats, ...rest } = r;
@@ -268,6 +310,7 @@ async function main() {
   mkdirSync(dirname(values.out), { recursive: true });
   writeFileSync(values.out, JSON.stringify(out, null, 1) + "\n");
   writeFileSync(values.out.replace(/\.json$/, ".md"), table(summary));
+  if (values.resume) rmSync(partial, { force: true });
   process.stdout.write(table(summary));
 }
 

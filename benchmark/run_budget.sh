@@ -9,8 +9,9 @@
 #
 # Each budget and bot is its own run and file in results/benchmark/budget/,
 # and a file that already exists is kept, so the script can be started again
-# after a stop. Every match is fixed by its seeds. Run it alone on the
-# machine: the time per searched choice is part of the result.
+# after a stop; a run that was stopped part way resumes from the matches it
+# saved (run.mjs --resume). Every match is fixed by its seeds. Run it alone
+# on the machine: the time per searched choice is part of the result.
 set -e
 cd "$(dirname "$0")/.."
 JOBS="${JOBS:-4}"
@@ -25,7 +26,7 @@ for budget in 1200 2400; do
     fi
     echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) start budget $budget $bot"
     node benchmark/run.mjs --config benchmark/budget.json --only "budget=$budget,candidates=2,z=1 vs bot:$bot" \
-      --jobs "$JOBS" --out "$OUT/unfinished-search$budget-$bot.json"
+      --jobs "$JOBS" --resume --out "$OUT/unfinished-search$budget-$bot.json"
     mv "$OUT/unfinished-search$budget-$bot.json" "$file"
     mv "$OUT/unfinished-search$budget-$bot.md" "$OUT/search$budget-$bot.md"
     echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) done budget $budget $bot"

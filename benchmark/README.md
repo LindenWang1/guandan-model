@@ -16,7 +16,12 @@ versions and the summary) and `results/benchmark/baseline.md` (the table).
 sets the number of parallel matches (default 4) and `--config` takes another
 pairing list. Every match is fixed by its seeds, so a rerun gives the same
 results; this was checked by running the same matches twice and comparing
-every match record.
+every match record. For a long run, `--resume` saves each finished match to
+a `.partial.jsonl` file beside `--out` and, when started again after a stop
+(the cloud workspace restarts now and then), plays only the matches not yet
+saved; the file is removed once the run is written. A run stopped by force
+after 5 of 12 matches and resumed gave every match record and the summary
+exactly as one unbroken run.
 
 Needs Node 22, Python 3 with numpy (one bot imports it) and Java 8 or later
 (OpenGuanDan's move generator).

@@ -34,7 +34,7 @@ import {
 } from "../benchmark/compare.mjs";
 import { makeSeat, openGuanDanGame } from "../benchmark/seat.mjs";
 import { wilson } from "../benchmark/stats.mjs";
-import { matchList, summarise } from "../benchmark/run.mjs";
+import { matchList, savedResults, summarise } from "../benchmark/run.mjs";
 import { checkLevels, checkResults } from "../benchmark/levels.mjs";
 
 const fixture = (name) => fileURLToPath(new URL(`../benchmark/fixtures/${name}`, import.meta.url));
@@ -377,6 +377,25 @@ test("run: wins are counted for our team on each side, with the seat check for m
   assert.ok(!a.seatCheck);
   assert.equal(a.seconds, 30);
   assert.deepEqual([b.seatCheck.matches, b.seatCheck.team0Wins], [2, 1]);
+});
+
+test("run: a resumed run keeps each saved match once and drops a line cut off by a stop", () => {
+  const config = { seed: 0, pairings: [{ agent: "hard", opponent: "agent:expert", seeds: 2 }] };
+  const list = matchList(config, { cache: "/c", bots: {} });
+  const dir = mkdtempSync(join(tmpdir(), "resume-test-"));
+  try {
+    const file = join(dir, "run.partial.jsonl");
+    assert.deepEqual(savedResults(file, list), []);
+    const line = (id, winner) => JSON.stringify({ id, winner, hands: [1], resets: 0, seconds: [1] });
+    // Saved out of order, one match twice, one not in the list, a blank line
+    // and a last line cut off.
+    const lines = [line(list[2].id, 1), line(list[0].id, 0), line(list[0].id, 1), line("other | seed 9 | side A", 0)];
+    writeFileSync(file, [...lines, "", `{"id":"${list[1].id}`].join("\n"));
+    const saved = savedResults(file, list);
+    assert.deepEqual(saved.map((r) => [r.id, r.winner]), [[list[2].id, 1], [list[0].id, 0]]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("bothost: hosts a bot written against the competition's client and relays its answers", () => {

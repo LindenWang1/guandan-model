@@ -7,3 +7,5 @@ __pycache__/
 data/*.moves.csv
 # Outside projects the benchmark downloads (benchmark/fetch.sh).
 .cache/
+# Matches saved by an unfinished benchmark run (benchmark/run.mjs --resume).
+*.partial.jsonl
