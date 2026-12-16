@@ -8,6 +8,10 @@ on the deals where both matches finished, and reruns every bootstrap with
 another random seed (intervals should agree to within about 0.3 points of
 Monte Carlo noise).
 
+For the search budget it also checks that every match of the timing run
+(results/benchmark/budget/timing.json) equals the same match in the full
+runs, field for field apart from the time taken.
+
     python ml/followup_check.py [danzero|replicate|budget ...]
 
 Prints every disagreement and exits with status 1 if there is any.
@@ -196,6 +200,29 @@ def budget():
                 diff(res, load(f"{R}/step6/search-{b}.json")),
                 r["minus600"],
             )
+    # The timing run replays the first 20 deals of each budget against ai2;
+    # every match must equal the same match in the full runs, field for field
+    # apart from the time taken.
+    timing = json.loads(Path(f"{R}/budget/timing.json").read_text())
+    full = {}
+    for k, path in (
+        (600, f"{R}/step6/search-ai2.json"),
+        (1200, f"{R}/budget/search1200-ai2.json"),
+        (2400, f"{R}/budget/search2400-ai2.json"),
+    ):
+        for m in json.loads(Path(path).read_text())["matches"]:
+            full[(k, m["id"])] = m
+    for m in timing["matches"]:
+        k = int(m["id"].split("budget=")[1].split(",")[0])
+        f = full.get((k, m["id"]))
+        if f is None:
+            bad.append(f"timing {m['id']}: not in the full run")
+            continue
+        for key in set(m) | set(f):
+            if key != "seconds" and m.get(key) != f.get(key):
+                bad.append(f"timing {m['id']} {key}: {m.get(key)} vs {f.get(key)}")
+    if len(timing["matches"]) != 120:
+        bad.append(f"timing: {len(timing['matches'])} matches, expected 120")
 
 
 def replicate():

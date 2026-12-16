@@ -1,0 +1,226 @@
+{
+ "rows": [
+  {
+   "bot": "ai2",
+   "budget": null,
+   "agent": "neural2:models/match/ppo2.json",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 145,
+   "winRate": 0.145,
+   "ci95": [
+    0.12453493622851891,
+    0.16818206229622523
+   ],
+   "meanHands": 9.883,
+   "minus600": {
+    "deals": 500,
+    "points": -0.067,
+    "ci95": [
+     -0.096,
+     -0.039
+    ]
+   }
+  },
+  {
+   "bot": "ai2",
+   "budget": 600,
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 212,
+   "winRate": 0.212,
+   "ci95": [
+    0.1877940523073313,
+    0.2384101605803485
+   ],
+   "meanHands": 10.192,
+   "search": {
+    "choices": 249807,
+    "searched": 200074,
+    "searchedShare": 0.8009143058441116,
+    "stoppedEarlyShare": 0.3788648200165939,
+    "switchedShare": 0.10815498265641713,
+    "msPerSearched": 145.6689231439822,
+    "maxMs": 797.633971
+   }
+  },
+  {
+   "bot": "ai2",
+   "budget": 1200,
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=1200,candidates=2,z=1",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 192,
+   "winRate": 0.192,
+   "ci95": [
+    0.16878484731114135,
+    0.21757243591596065
+   ],
+   "meanHands": 10.268,
+   "minus600": {
+    "deals": 500,
+    "points": -0.02,
+    "ci95": [
+     -0.051,
+     0.011
+    ]
+   },
+   "search": {
+    "choices": 255064,
+    "searched": 205293,
+    "searchedShare": 0.8048685820029483,
+    "stoppedEarlyShare": 0.0034974402439440213,
+    "switchedShare": 0.19297297033995314,
+    "msPerSearched": 430.1962620479852,
+    "maxMs": 1665.6089619999984
+   }
+  },
+  {
+   "bot": "ai2",
+   "budget": 2400,
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=2400,candidates=2,z=1",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 281,
+   "winRate": 0.281,
+   "ci95": [
+    0.25401977830646655,
+    0.3096563419102067
+   ],
+   "meanHands": 10.527,
+   "minus600": {
+    "deals": 500,
+    "points": 0.069,
+    "ci95": [
+     0.034,
+     0.103
+    ]
+   },
+   "search": {
+    "choices": 262903,
+    "searched": 211472,
+    "searchedShare": 0.8043727154121482,
+    "stoppedEarlyShare": 0.0,
+    "switchedShare": 0.18832753272300826,
+    "msPerSearched": 789.4146089290598,
+    "maxMs": 3927.3161859999964
+   }
+  },
+  {
+   "bot": "ai3",
+   "budget": null,
+   "agent": "neural2:models/match/ppo2.json",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 781,
+   "winRate": 0.781,
+   "ci95": [
+    0.7543184071059555,
+    0.8055309546251624
+   ],
+   "meanHands": 10.426,
+   "minus600": {
+    "deals": 500,
+    "points": -0.145,
+    "ci95": [
+     -0.174,
+     -0.116
+    ]
+   }
+  },
+  {
+   "bot": "ai3",
+   "budget": 600,
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 926,
+   "winRate": 0.926,
+   "ci95": [
+    0.9080945943544141,
+    0.940645007415893
+   ],
+   "meanHands": 9.502,
+   "search": {
+    "choices": 245391,
+    "searched": 209561,
+    "searchedShare": 0.8539881250738617,
+    "stoppedEarlyShare": 0.3266542915905154,
+    "switchedShare": 0.11436288240655465,
+    "msPerSearched": 138.87495210938053,
+    "maxMs": 1029.535922
+   }
+  },
+  {
+   "bot": "ai3",
+   "budget": 1200,
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=1200,candidates=2,z=1",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 953,
+   "winRate": 0.953,
+   "ci95": [
+    0.9380600619184716,
+    0.9644728948936154
+   ],
+   "meanHands": 9.165,
+   "minus600": {
+    "deals": 500,
+    "points": 0.027,
+    "ci95": [
+     0.008,
+     0.046
+    ]
+   },
+   "search": {
+    "choices": 242002,
+    "searched": 206855,
+    "searchedShare": 0.8547656630936934,
+    "stoppedEarlyShare": 0.002330134635372604,
+    "switchedShare": 0.19083415919363805,
+    "msPerSearched": 421.6200600292673,
+    "maxMs": 1777.943112
+   }
+  },
+  {
+   "bot": "ai3",
+   "budget": 2400,
+   "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=2400,candidates=2,z=1",
+   "deals": 500,
+   "matches": 1000,
+   "errors": 0,
+   "wins": 976,
+   "winRate": 0.976,
+   "ci95": [
+    0.9645370943883885,
+    0.9838198315333629
+   ],
+   "meanHands": 8.709,
+   "minus600": {
+    "deals": 500,
+    "points": 0.05,
+    "ci95": [
+     0.032,
+     0.068
+    ]
+   },
+   "search": {
+    "choices": 230810,
+    "searched": 196821,
+    "searchedShare": 0.8527403492049738,
+    "stoppedEarlyShare": 0.0,
+    "switchedShare": 0.19156492447452253,
+    "msPerSearched": 588.9480640983031,
+    "maxMs": 2401.298579000002
+   }
+  }
+ ]
+}

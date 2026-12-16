@@ -1,0 +1,11 @@
+{
+  "_about": "Timing check for the search budget follow-up: budgets 600, 1,200 and 2,400 against ai2 on the first 20 step 6 deals, each played from both sides, in one run of four matches at a time on one machine with nothing else running, so the time per searched choice of the three budgets can be compared fairly. Every match is fixed by its seeds, so its result must equal the same match in results/benchmark/step6/search-ai2.json and results/benchmark/budget/search{1200,2400}-ai2.json.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=600,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 20 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=1200,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 20 },
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=2400,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 20 }
+  ]
+}

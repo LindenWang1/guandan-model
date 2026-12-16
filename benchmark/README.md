@@ -67,6 +67,7 @@ action lists and events of seeded random matches, made with
 | `run_danzero.sh` | Runs `danzero.json` one pairing at a time into `results/benchmark/danzero/`, carries on after a stop |
 | `budget.json` | Follow-up: search with 2 and 4 times its budget (1,200 and 2,400 simulated moves) against `ai2` and `ai3`, on the step 6 seeds |
 | `run_budget.sh` | Runs `budget.json` into `results/benchmark/budget/`, then writes the table (`ml/budget_table.py`) |
+| `budget-timing.json` | Follow-up: the first 20 deals of each budget against `ai2` again, in one run on one machine, to compare the time per move fairly |
 | `replicate.json` | Follow-up to step 4: the networks of two more training runs of the step 4 recipe against each bot, on the step 6 seeds |
 | `run_replicate.sh` | Runs `replicate.json` one network and bot at a time into `results/benchmark/replicate/`, carries on after a stop, then writes the table (`ml/replicate_table.py`) |
 | `trace.mjs`, `trace.py` | Plays a config's matches with every choice recorded (the cards held, the play to beat and the play chosen), for `ml/loss_study.py`; the matches are the same as `run.mjs` plays |
@@ -579,3 +580,83 @@ What could make these findings wrong:
   against `ai2` or a change in the network's rewards.
 - **Search's sample is smaller.** Its 200 matches give intervals 2 to 3
   times wider than the network's.
+
+### Follow-up: a bigger search budget
+
+Step 6 fixed search at 600 simulated moves per choice. To see whether more
+search helps, the same search with 2 and 4 times that budget (1,200 and
+2,400; everything else as in step 5) played `ai2` and `ai3`, the bots where
+search gained least and most over the network alone in step 6, on the step 6
+deals: 500 deals per bot, each played from both sides, so every match pairs
+with the same deal at budget 600 and with the network alone
+(`benchmark/budget.json`, `sh benchmark/run_budget.sh`). The games ran from
+9:11 PM UTC on December 14 to 12:06 PM UTC on December 16, 2026, four
+matches at a time. `python3 ml/budget_table.py` writes the table
+([results/benchmark/budget.md](../results/benchmark/budget.md),
+[results/benchmark/budget-summary.json](../results/benchmark/budget-summary.json));
+`python3 ml/followup_check.py budget` rechecks it from the match files
+(0 problems). Intervals are 95% Wilson intervals for wins and a bootstrap
+over deals for differences. No match ended in an error. All four match files
+record the code at commit d8baa07; 24 of their matches (deals 21 to 23 of
+each pairing, both sides) played again from a fresh clone of that commit
+came out the same, field for field apart from the time taken.
+
+| Bot | Network alone | Budget 600 (step 6) | 1,200 | 2,400 |
+| --- | ---: | ---: | ---: | ---: |
+| `ai2` | 145/1,000 = 14.5% | 212/1,000 = 21.2% | 192/1,000 = 19.2% | 281/1,000 = 28.1% |
+| `ai3` | 781/1,000 = 78.1% | 926/1,000 = 92.6% | 953/1,000 = 95.3% | 976/1,000 = 97.6% |
+
+Differences on the same deals, in points:
+
+| Bot | 1,200 minus 600 | 2,400 minus 600 | 2,400 minus 1,200 | 2,400 minus network alone |
+| --- | ---: | ---: | ---: | ---: |
+| `ai2` | -2.0 (-5.1 to +1.1) | +6.9 (+3.4 to +10.3) | +8.9 (+5.6 to +12.2) | +13.6 (+10.4 to +16.8) |
+| `ai3` | +2.7 (+0.8 to +4.6) | +5.0 (+3.2 to +6.8) | +2.3 (+0.8 to +3.9) | +19.5 (+17.0 to +22.1) |
+
+The first two columns are from the table; the last two use the same
+bootstrap (20,000 resamples over deals, seed 1) run separately.
+
+- **Four times the budget helps against both bots.** Against `ai3` each
+  doubling adds 2 to 3 points, to 97.6%. Against `ai2`, 2,400 moves win
+  28.1%, 6.9 points more than 600, but `ai2` still wins most matches
+  (DanZero's published network wins 76.2% against it on the same deals).
+- **Against `ai2`, 1,200 moves did no better than 600.** The difference,
+  -2.0 points, has an interval that includes zero, so it may be chance. One
+  possible cause: at 600, 4 guessed deals did not fit in the budget on 33
+  to 38% of searched choices (long hands early on), so the network's choice stood;
+  at 1,200 they fit on all but 0.2 to 0.3%, so search now decides those early
+  choices too, from about 16 guessed deals on average instead of the 26 at
+  2,400. That is a guess; these runs do not test it.
+- **Search changes the network's choice more often with more budget**, on
+  19% of searched choices at 1,200 and 2,400 against 11% at 600; of the
+  searches that completed, the share is 17 to 19% at every budget.
+- **Time per move.** The full runs moved between two machines (below), so
+  their times are not comparable. To compare them fairly, the first 20 deals
+  of each budget against `ai2` were played again in one run, four matches at
+  a time on one machine (Xeon at 2.30 GHz, 4 cores) with nothing else
+  running (`node benchmark/run.mjs --config benchmark/budget-timing.json
+  --out results/benchmark/budget/timing.json`;
+  [results/benchmark/budget/timing.md](../results/benchmark/budget/timing.md)).
+  A searched choice took 121 ms at 600, 328 ms at 1,200 and 653 ms at 2,400
+  on average, and at most 0.5, 1.0 and 1.8 seconds. The time at 600 is low
+  partly because 38% of its searches stop after one guessed deal. All 120
+  matches came out the same as in the full runs, field for field apart from
+  the time taken (`followup_check.py budget` checks this).
+
+What could make these results wrong:
+
+- **The machine changed and restarted during the runs.** The 1,200 runs
+  and the first 765 matches of 2,400 against `ai2` ran on a Xeon at 2.10 GHz;
+  the rest ran on one at 2.30 GHz after the machine restarted at about 1:00 AM
+  UTC on December 16, and it restarted again at about 5:35 AM. `run.mjs
+  --resume` kept the finished matches each time (`resumedWith` in the match
+  files: 765 for 2,400 against `ai2`, 249 for 2,400 against `ai3`). Results do
+  not depend on the machine: the budget counts simulated moves, not time, and
+  the timing run reproduced 120 matches exactly. Only the times do. Before
+  `--resume` existed, a restart at about 12:15 AM UTC on December 15 stopped
+  the 1,200 run against `ai2`, which was then played again from the start.
+- **Two bots only.** `ai2` and `ai3` were chosen as the extremes; the other
+  seven bots were not played at the bigger budgets.
+- **The last check of the 1,200 dip is missing.** Whether searching early
+  choices on few guessed deals hurts against `ai2` would need a run at 1,200
+  that keeps the 600 rule for those choices.
