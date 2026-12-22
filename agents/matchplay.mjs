@@ -8,7 +8,10 @@
 // --max-hands hands), under a ruleset of rules/competition.mjs, with the
 // network choosing every play, tribute card and return in all four seats
 // (epsilon-random exploration). With --mix, that share of matches puts a
-// built-in AI on the second team (its choices are not recorded).
+// built-in AI on the second team (its choices are not recorded): a level of
+// the web game (hard, expert) or danzero, DanZero's published network
+// (agents/dzsearch.mjs makeDanZeroAgent, its weights read from the
+// benchmark cache).
 //
 // One record per real choice (SAMPLE_BYTES bytes, little-endian):
 //   state   STATE_DIM bytes   features version 2, round(value * 255)
@@ -40,6 +43,8 @@ import { seeded } from "../game/ai/arena.mjs";
 import { CompetitionGame, defaultReturnChoice, matchResult } from "../rules/competition.mjs";
 import { ACTION_DIM, STATE_DIM } from "./features2.mjs";
 import { loadNet2, makeAgent2 } from "./neural2.mjs";
+import { cardNum } from "./danzero.mjs";
+import { makeDanZeroAgent, startDzServer } from "./dzsearch.mjs";
 
 export const SAMPLE_BYTES = STATE_DIM + ACTION_DIM + 1 + 4 + 4 + 2;
 export const PPO_HEADER_BYTES = 2 + 2 + 4 + 1 + 1 + 1 + 4 + 4 + 4;
@@ -85,6 +90,9 @@ export function playMatch(seed, teams, { ruleset = "official", maxHands = 80, ai
     const before = [...g.levels];
     g.deal();
     hands++;
+    // Every play and pass of the hand, for agents that keep the platform's
+    // record of the hand (agents/danzero.mjs).
+    g.dzEvents = [];
     let steps = 0;
     while (g.phase === "playing" && steps++ < 3000) {
       const p = g.turn,
@@ -97,6 +105,7 @@ export function playMatch(seed, teams, { ruleset = "official", maxHands = 80, ai
           m.key,
         );
       else g.pass(p);
+      g.dzEvents.push({ pos: p, nums: m ? m.cards.map(cardNum) : [] });
     }
     if (!["round-over", "game-over"].includes(g.phase))
       throw Error(`Hand did not finish: match ${seed}, hand ${hands}`);
@@ -159,6 +168,10 @@ export function runActor(a) {
   const record = [];
   const temperature = a.temperature === undefined ? null : Number(a.temperature);
   const self = makeAgent2(net, { epsilon, temperature, random: rand, record });
+  const dz = opponents.includes("danzero")
+    ? makeDanZeroAgent(startDzServer({ model: a["danzero-model"] ?? ".cache/benchmark/Danzero_plus/wintest/danzero/q_network.ckpt" }), seeded(seed0 ^ 0x27d4eb2f))
+    : null;
+  const opponentOf = (name) => (name === "danzero" ? dz : name);
   const chunks = [];
   let samples = 0,
     hands = 0,
@@ -170,7 +183,7 @@ export function runActor(a) {
     const seed = seed0 + i,
       vsBuiltIn = rand() < mix,
       opponent = opponents[Math.floor(rand() * opponents.length)];
-    const teams = vsBuiltIn ? [self, opponent] : [self, self];
+    const teams = vsBuiltIn ? [self, opponentOf(opponent)] : [self, self];
     const perHand = []; // [{ start, end, value: [team 0's, team 1's] }]
     let start = 0;
     record.length = 0;
@@ -214,6 +227,7 @@ export function runActor(a) {
   }
   const data = Buffer.concat(chunks);
   if (a.out) writeFileSync(a.out, data);
+  dz?.server.close();
   return {
     summary: {
       matches,

@@ -44,7 +44,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seeded } from "../game/ai/arena.mjs";
 import { beliefProbs, constraints, loadBelief, sampleLearned, sampleUniform } from "./belief.mjs";
-import { DZ_STATE_DIM, actionFeatures, events, legalActions, recordPlay, stateFeatures } from "./danzero.mjs";
+import { DZ_STATE_DIM, actionFeatures, backIndex, cardNum, events, legalActions, recordPlay, stateFeatures } from "./danzero.mjs";
+import { codeOf } from "../benchmark/wire.mjs";
 import { handValue } from "./matchplay.mjs";
 import { positionSeed, simulation } from "./netsearch.mjs";
 
@@ -230,6 +231,37 @@ export function makeDzSearch(server, belief, options = {}) {
   play.label = "dzsearch";
   play.stats = stats;
   return { play, stats };
+}
+
+// DanZero's published network as an opponent inside our engine, without
+// search (agents/matchplay.mjs --opponents danzero): its plays are the
+// network's choice over every legal action, valued in numpy by `server`; it
+// pays the first tribute card offered (the client pays the first unless it
+// is the level's heart, which our candidates never include) and returns
+// tribute by the client's rule (backIndex), its random draws from `random`.
+// The game must keep g.dzEvents, as agents/matchplay.mjs does.
+export function makeDanZeroAgent(server, random) {
+  const RANKS = ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"];
+  const play = (g, p) => {
+    const options = legalActions(g, p);
+    if (options.length <= 1) return options[0] ?? null;
+    const [v] = server.values([{ state: stateFeatures(g, p), actions: options.map(actionFeatures) }]);
+    return options[argmax(v)];
+  };
+  const tributeChoice = (g, p, options) => options[0];
+  const returnChoice = (g, p, options) => {
+    const msg = {
+      curRank: RANKS[g.level],
+      handCards: g.hands[p].map(codeOf),
+      actionList: options.map((c) => ["back", codeOf(c)[1], [codeOf(c)]]),
+    };
+    const tributeResult = (g.tributes ?? [])
+      .filter((t) => t.kind === "pay")
+      .map((t) => [t.from, t.to, codeOf(t.card)]);
+    const i = backIndex(msg, p, tributeResult, (n) => Math.floor(random() * n));
+    return options[i >= 0 ? i : 0];
+  };
+  return { play, tributeChoice, returnChoice, server };
 }
 
 // "belief=models/match/belief.json,worlds=16,candidates=2"; the network comes

@@ -154,6 +154,13 @@ def main() -> None:
     ap.add_argument("--checkpoint-every", type=int, default=10)
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--proposal", type=Path, default=None,
+                    help="the DMC network that proposes options (default: --init itself); to go on "
+                         "training a PPO policy such as models/match/ppo2.json, give its own proposal network")
+    ap.add_argument("--mix", type=float, default=0.0,
+                    help="share of matches against an opponent from --opponents (its choices are not learned from)")
+    ap.add_argument("--opponents", default="hard,expert",
+                    help="opponents for --mix: hard, expert or danzero (DanZero's published network)")
     args = ap.parse_args()
     if not 0 <= args.seed < 100 or args.actors > 10 or args.matches > 100 or args.max_iters > 5_000:
         raise SystemExit("seed 0-99, at most 10 actors, 100 matches each, 5,000 iterations")
@@ -169,7 +176,7 @@ def main() -> None:
     policy = import_json(args.init)
     if (policy.state_dim, policy.action_dim) != (state_dim, action_dim):
         raise SystemExit("--init network does not match the current features")
-    proposal = json.loads(Path(args.init).read_text())
+    proposal = json.loads(Path(args.proposal or args.init).read_text())
     proposal.pop("proposal", None)
     proposal.pop("top_k", None)
     extra = {"proposal": proposal, "top_k": args.top_k} if args.top_k > 0 else {}
@@ -199,6 +206,7 @@ def main() -> None:
                    "--matches", str(args.matches), "--seed", str(seed),
                    "--temperature", str(args.temperature), "--epsilon", "0",
                    "--ruleset", args.ruleset, "--max-hands", str(args.max_hands),
+                   "--mix", str(args.mix), "--opponents", args.opponents,
                    "--out", str(out)]
             procs.append((subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True), out))
         parts, wins = [], 0
