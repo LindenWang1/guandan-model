@@ -1,0 +1,9 @@
+{
+  "_about": "Follow-up to the search budget test: search at 1,200 simulated moves per choice that keeps budget 600's rule for which choices to search (gate=600: when the first guessed deal shows that 4 deals would cost more than 600 moves, the network's pick stands). It separates, as far as one setting can, the two things that changed together between budgets 600 and 1,200: more moves per searched choice, and searching the early choices of a hand. (A choice whose first deal passes the test but whose later deals are long can still stop below 4 deals at 600 and be searched at 1,200, so the searched choices are close to, not exactly, budget 600's.) 500 deals against ai2, each played from both sides, on the step 6 seeds. Run with benchmark/run_budget_gate.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "agent": "netsearch:weights=models/match/ppo2.json,belief=models/match/belief.json,sampler=learned,budget=1200,gate=600,candidates=2,z=1", "opponent": "bot:ai2", "seeds": 500 }
+  ]
+}

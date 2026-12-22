@@ -54,6 +54,12 @@ export const DEFAULT_NETSEARCH = Object.freeze({
   z: 1, // ...and this many standard errors of the paired difference
   maxCards: 27, // search only with this many cards or fewer in hand
   seed: 0,
+  // When the first deal shows that minWorlds deals would cost more than this
+  // many simulated moves, the network's pick stands; 0 means the budget
+  // itself. budget=1200,gate=600 applies budget 600's test to the first deal
+  // (so the early choices of a long hand stay unsearched, as at 600) and
+  // spends up to 1,200 moves on the choices it does search.
+  gate: 0,
 });
 
 // A playable copy of the game with the given hands and no logging. Keeps the
@@ -193,7 +199,7 @@ export function makeNetSearch(net, belief, options = {}) {
       worlds++;
       // At the first deal's cost, minWorlds deals would not fit the budget:
       // stop now rather than spend the budget on deals that are not used.
-      if (worlds === 1 && steps * cfg.minWorlds > cfg.budget) break;
+      if (worlds === 1 && steps * cfg.minWorlds > (cfg.gate || cfg.budget)) break;
     }
     // The budget could not fit minWorlds deals (early in a long hand): too
     // few to trust, so the network's pick stands.
