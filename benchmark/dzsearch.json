@@ -1,0 +1,11 @@
+{
+  "_about": "Search on top of DanZero's published network (agents/dzsearch.mjs) against DanZero itself and against ai2, on the step 6 seeds so every deal pairs with the DanZero follow-up. Settings fixed before any scored game, from timing alone on deals used for nothing else (seeds from 20264000 and the profile in benchmark/README.md): 16 guessed deals per searched choice from the step 5 hand-guessing model, DanZero's top 2 actions plus passing, z = 1 as in step 5, searching with 20 cards or fewer in hand. The first pairing is the control: the same agent with one candidate and no pass never searches, so it should play exactly as DanZero (about 50% against it). Run with benchmark/run_dzsearch.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 3600,
+  "pairings": [
+    { "agent": "dzsearch:belief=models/match/belief.json,worlds=16,candidates=1,pass=0,maxCards=20", "opponent": "bot:danzero", "seeds": 250 },
+    { "agent": "dzsearch:belief=models/match/belief.json,worlds=16,candidates=2,pass=1,maxCards=20", "opponent": "bot:danzero", "seeds": 500 },
+    { "agent": "dzsearch:belief=models/match/belief.json,worlds=16,candidates=2,pass=1,maxCards=20", "opponent": "bot:ai2", "seeds": 250 }
+  ]
+}

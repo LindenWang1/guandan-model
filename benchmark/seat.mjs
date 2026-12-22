@@ -36,6 +36,16 @@
 // guesses from what the seat has seen (agents/belief.mjs). Its statistics
 // (searched choices, time per choice) are added to SEATSTATS as "search".
 //
+// danzero-port (agents/danzero.mjs) is DanZero's published network played
+// from our engine's state: its plays are the network's values over
+// OpenGuanDan's own action list, and its tribute and return follow DanZero's
+// client's fixed rules on the messages, so it plays as bot:danzero does
+// (benchmark/dzparity.mjs checks the state, the values and the choices on
+// traces of bot:danzero), apart from the return cards that DanZero's client
+// draws at random, which here follow the same rule with other random draws.
+// dzsearch:<options> (agents/dzsearch.mjs) is that network with search on
+// top; it pays and returns tribute as danzero-port does. Its statistics are added to SEATSTATS as "search".
+//
 // On exit the seat writes one line to standard error, "SEATSTATS <json>",
 // counting its decisions and how each move was matched.
 
@@ -48,6 +58,16 @@ import { seeded } from "../game/ai/arena.mjs";
 import { makeAgent } from "../agents/tournament.mjs";
 import { loadNet2, makeAgent2 } from "../agents/neural2.mjs";
 import { netSearchFromSpec } from "../agents/netsearch.mjs";
+import {
+  backIndex,
+  card2array,
+  dzValues,
+  loadDanZero,
+  platformNums,
+  stateFeatures,
+  tributeIndex,
+} from "../agents/danzero.mjs";
+import { dzSearchFromSpec } from "../agents/dzsearch.mjs";
 import {
   CompetitionGame,
   defaultReturnChoice,
@@ -266,7 +286,95 @@ const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
 // hands end and move the levels as they do in the benchmark.
 export const openGuanDanGame = () => new CompetitionGame({ ruleset: "openguandan", manualTribute: true });
 
+// DanZero's rank characters for a level given as a number or a string.
+const RANK_CHARS = ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"];
+const rankChar = (r) => (typeof r === "number" ? RANK_CHARS[r] : r);
+
+// A seat for DanZero's network (danzero-port) or search on it (dzsearch:...).
+function makeDanZeroSeat(spec, seed) {
+  const search = spec.startsWith("dzsearch:") ? dzSearchFromSpec(spec.slice("dzsearch:".length), readJson) : null;
+  // The network in Node, for DanZero's own choice over the platform's list
+  // (danzero-port's every play, and the reading dzsearch plays when it keeps
+  // DanZero's cards).
+  const portNet = loadDanZero(readJson(".cache/benchmark/danzero-net.json"));
+  const fill = seeded(seed ^ 0x5bd1e995);
+  const draw = seeded(seed ^ 0x27d4eb2f);
+  const randint = (n) => Math.floor(draw() * n);
+  const state = new SeatState();
+  let tributeResult = [];
+  let announced = []; // this hand's plays and passes, for the network's record
+  const stats = {
+    agent: spec,
+    decisions: 0,
+    tribute: 0,
+    back: 0,
+    match: { exact: 0, "same-cards": 0, overlap: 0, none: 0 },
+    leadPass: 0,
+    unreadPlays: 0,
+    countMismatches: 0,
+  };
+  if (search) stats.search = search.stats;
+  function act(msg) {
+    const list = msg.actionList;
+    const m = { ...msg, curRank: rankChar(msg.curRank) };
+    if (msg.stage === "tribute") {
+      stats.tribute++;
+      return Math.min(tributeIndex(m), list.length - 1);
+    }
+    if (msg.stage === "back") {
+      stats.back++;
+      const i = backIndex(m, state.myPos, tributeResult, randint);
+      return i >= 0 ? i : 0;
+    }
+    stats.decisions++;
+    if (list.length === 1) return 0;
+    if (!search) {
+      // DanZero's choice over the platform's own list, in its order.
+      const g = state.game(msg, fill, stats);
+      g.dzEvents = announced.slice();
+      const v = dzValues(portNet, stateFeatures(g, state.myPos), list.map((a) => card2array(platformNums(a))));
+      let best = 0;
+      for (let k = 1; k < v.length; k++) if (v[k] > v[best]) best = k;
+      stats.match.exact++;
+      return best;
+    }
+    const g = state.game(msg, fill, stats, openGuanDanGame);
+    g.dzEvents = announced.slice();
+    const mv = search.play(g, state.myPos);
+    // When search keeps DanZero's cards, play DanZero's own reading of them:
+    // the first platform action with the highest value (a card set can be,
+    // say, a full house or a bomb, and the platform lists both).
+    const v = dzValues(portNet, stateFeatures(g, state.myPos), list.map((a) => card2array(platformNums(a))));
+    let best = 0;
+    for (let k = 1; k < v.length; k++) if (v[k] > v[best]) best = k;
+    const cardsOf = (a) => (a[0] === "PASS" ? "PASS" : [...a[2]].sort().join(","));
+    const mine = mv ? mv.cards.map(codeOf).sort().join(",") : "PASS";
+    if (mine === cardsOf(list[best])) {
+      stats.match.exact++;
+      stats.keptDanZero = (stats.keptDanZero ?? 0) + 1;
+      return best;
+    }
+    const r = indexOf(list, mv);
+    stats.match[r.how]++;
+    if (r.index >= 0) return r.index;
+    const i = list.findIndex((a) => a[0] !== "PASS");
+    return i >= 0 ? i : 0;
+  }
+  return {
+    stats,
+    state,
+    handle(msg) {
+      state.observe(msg);
+      if (msg.type === "notify" && msg.stage === "tribute") tributeResult = msg.result;
+      if (msg.type === "notify" && msg.stage === "beginning") announced = [];
+      if (msg.type === "notify" && msg.stage === "play") announced.push({ pos: msg.curPos, nums: platformNums(msg.curAction) });
+      return msg.type === "act" ? { actIndex: act(msg) } : {};
+    },
+  };
+}
+
 export function makeSeat(spec, seed) {
+  if (spec === "danzero-port" || spec.startsWith("dzsearch:")) return makeDanZeroSeat(spec, seed);
   const search = spec.startsWith("netsearch:") ? netSearchFromSpec(spec.slice("netsearch:".length), readJson) : null;
   const whole = search ?? (spec.startsWith("neural2:") ? makeAgent2(loadNet2(readJson(spec.slice("neural2:".length)))) : null);
   const make = search ? openGuanDanGame : undefined;

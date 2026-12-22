@@ -130,7 +130,25 @@ class DMCNetwork:
         # action with the largest value.
         import numpy
 
-        return int(numpy.argmax(self.values(state["x_batch"])))
+        values = self.values(state["x_batch"])
+        choice = int(numpy.argmax(values))
+        if TRACE is not None:
+            TRACE.write(json.dumps({
+                "decision": {
+                    "x": state["x_no_action"].tolist(),
+                    "actions": state["legal_actions"],
+                    "values": values[:, 0].tolist(),
+                    "choice": choice,
+                }
+            }) + "\n")
+        return choice
+
+
+# With BOTHOST_TRACE set to a directory, the DanZero host writes every
+# message it receives and every decision of the network (the state without
+# the action, each legal action's cards and value, and the choice) to
+# <dir>/danzero-<name>-<seed>.jsonl, for tests/danzero.test.mjs. Off by default.
+TRACE = None
 
 
 def install_network_stubs(network):
@@ -289,6 +307,10 @@ def main():
     install_ws4py_stub()
     if args.model:
         install_network_stubs(DMCNetwork(load_weights(args.model)))
+        trace_dir = os.environ.get("BOTHOST_TRACE")
+        if trace_dir:
+            global TRACE
+            TRACE = open(os.path.join(trace_dir, "danzero-{}-{}.jsonl".format(args.name, args.seed)), "w")
     cls = load_client(os.path.abspath(args.dir), args.client)
     url = "ws://127.0.0.1:23456/game/" + args.name
     if len(inspect.signature(cls.__init__).parameters) == 3:
@@ -302,6 +324,8 @@ def main():
         if not line.strip():
             continue
         message = json.loads(line)
+        if TRACE is not None:
+            TRACE.write(json.dumps({"message": message}) + "\n")
         client._sent.clear()
         client.received_message(json.dumps(platform_message(message)))
         if message.get("type") == "act":
