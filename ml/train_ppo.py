@@ -192,7 +192,7 @@ def main() -> None:
     with open(log_path, "w", newline="") as f:
         csv.writer(f).writerow(["iteration", "matches", "choices", "seconds", "policy_loss",
                                 "value_loss", "entropy", "approx_kl", "clip_frac",
-                                "team0_match_wins"])
+                                "team0_match_wins", "versus"])
     t_start = time.time()
     matches_done = 0
     for it in range(args.max_iters):
@@ -209,7 +209,7 @@ def main() -> None:
                    "--mix", str(args.mix), "--opponents", args.opponents,
                    "--out", str(out)]
             procs.append((subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True), out))
-        parts, wins = [], 0
+        parts, wins, versus = [], 0, {}
         for w, (p, out) in enumerate(procs):
             stdout, _ = p.communicate()
             if p.returncode != 0:
@@ -217,6 +217,10 @@ def main() -> None:
             stats = json.loads(stdout.strip().splitlines()[-1])
             matches_done += stats["matches"]
             wins += stats["team0Wins"]
+            for name, v in stats.get("versus", {}).items():
+                tot = versus.setdefault(name, [0, 0])
+                tot[0] += v["wins"]
+                tot[1] += v["matches"]
             heads, states, options, offsets = read_ppo(out, state_dim, action_dim)
             heads["index"] += w * args.matches  # matches of different actors stay apart
             parts.append((heads, states, options, offsets))
@@ -271,7 +275,8 @@ def main() -> None:
             csv.writer(f).writerow([it + 1, matches_done, n, round(time.time() - t_start, 1),
                                     round(np.mean(p_losses), 5), round(np.mean(v_losses), 5),
                                     round(np.mean(ents), 4), round(np.mean(kls), 5),
-                                    round(np.mean(clips), 4), wins])
+                                    round(np.mean(clips), 4), wins,
+                                    " ".join(f"{k}:{w}/{m}" for k, (w, m) in sorted(versus.items()))])
     print("done", matches_done, flush=True)
 
 

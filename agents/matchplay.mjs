@@ -178,6 +178,7 @@ export function runActor(a) {
     team0 = 0,
     draws = 0,
     finished = 0;
+  const versus = {}; // opponent -> { matches, wins } over the matches with --mix
   const t0 = Date.now();
   for (let i = 0; i < matches; i++) {
     const seed = seed0 + i,
@@ -198,6 +199,11 @@ export function runActor(a) {
     });
     hands += result.hands;
     if (result.winner === 0) team0++;
+    if (vsBuiltIn) {
+      const v = (versus[opponent] ??= { matches: 0, wins: 0 });
+      v.matches++;
+      if (result.winner === 0) v.wins++;
+    }
     if (result.winner === null) draws++;
     if (result.by === "A") finished++;
     if (temperature) {
@@ -234,6 +240,7 @@ export function runActor(a) {
       hands,
       samples,
       team0Wins: team0,
+      versus,
       draws,
       finished,
       seconds: (Date.now() - t0) / 1000,
