@@ -26,7 +26,21 @@ Loop, repeated every iteration:
     python ml/train_ppo.py --run runs/ppo --init runs/match/latest.json --hours 5
 
 Actor seeds are 1,500,000,000 + seed * 5,000,000 + iteration * 1,000 +
-actor * 100 + match, apart from every other seed range in this project.
+actor * 100 + match. With the seeds used so far (all below 50) they stay
+apart from every other seed range in this project; ml/train_match.py from
+seed 50 and ml/train_dmc.py from seed 14 would reach into them. A run of up
+to 5,000 iterations stays within its own seed's range. A longer run takes the
+ranges of the seeds after its own as well (a run of 28,070 iterations with
+--seed 70 takes those of seeds 70 to 75), so it must use a seed from 50 to
+99, and no other run may use the seeds it takes.
+
+Every --state-every iterations, and after its last iteration (but not when
+--hours stops it), the run saves everything it needs to go on (both
+networks, both optimizers and the random state) to state.pt. --resume goes
+on from there, and the run then plays and learns exactly as if it had never
+stopped.
+
+    python ml/train_ppo.py --run runs/ppo --init runs/match/latest.json --resume
 """
 
 from __future__ import annotations
@@ -34,6 +48,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -161,18 +176,40 @@ def main() -> None:
                     help="share of matches against an opponent from --opponents (its choices are not learned from)")
     ap.add_argument("--opponents", default="hard,expert",
                     help="opponents for --mix: hard, expert or danzero (DanZero's published network)")
+    ap.add_argument("--state-every", type=int, default=50,
+                    help="iterations between saves of the run's full state (state.pt), for --resume")
+    ap.add_argument("--resume", action="store_true",
+                    help="go on from the run's state.pt; every setting but --max-iters, --hours and "
+                         "--resume must be the same as when the run started")
     args = ap.parse_args()
-    if not 0 <= args.seed < 100 or args.actors > 10 or args.matches > 100 or args.max_iters > 5_000:
-        raise SystemExit("seed 0-99, at most 10 actors, 100 matches each, 5,000 iterations")
+    if not 0 <= args.seed < 100 or args.actors > 10 or args.matches > 100:
+        raise SystemExit("seed 0-99, at most 10 actors, 100 matches each")
+    if args.max_iters > 5_000 and not (args.seed >= 50 and args.seed * 5_000 + args.max_iters <= 500_000):
+        raise SystemExit("a run of more than 5,000 iterations needs a seed from 50 to 99 whose "
+                         "ranges it can take: seed * 5,000 + iterations must be at most 500,000")
 
     state_dim, action_dim = feature_dims()
     torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
     rng = np.random.default_rng(args.seed)
     run = args.run
+    state_path = run / "state.pt"
+    loose = ("max_iters", "hours", "resume")
+    if args.resume:
+        if not state_path.exists():
+            raise SystemExit(f"--resume: {state_path} does not exist")
+        started = json.loads((run / "config.json").read_text())
+        now = json.loads(json.dumps(vars(args), default=str))
+        changed = sorted(k for k in set(started) | set(now)
+                         if k not in loose and started.get(k) != now.get(k))
+        if changed:
+            raise SystemExit(f"--resume: settings differ from the run's config.json: {', '.join(changed)}")
+    elif state_path.exists():
+        raise SystemExit(f"{state_path} exists: give --resume to go on, or use a new --run")
     (run / "checkpoints").mkdir(parents=True, exist_ok=True)
     (run / "tmp").mkdir(exist_ok=True)
-    (run / "config.json").write_text(json.dumps(vars(args), default=str, indent=2))
+    if not args.resume:
+        (run / "config.json").write_text(json.dumps(vars(args), default=str, indent=2))
     policy = import_json(args.init)
     if (policy.state_dim, policy.action_dim) != (state_dim, action_dim):
         raise SystemExit("--init network does not match the current features")
@@ -187,15 +224,34 @@ def main() -> None:
     opt_p = torch.optim.Adam(policy.parameters(), lr=args.lr)
     opt_v = torch.optim.Adam(value.parameters(), lr=args.value_lr)
     latest = run / "latest.json"
-    export_json(policy, latest, {"iteration": 0, "stage": "ppo"}, extra)
     log_path = run / "train_log.csv"
-    with open(log_path, "w", newline="") as f:
-        csv.writer(f).writerow(["iteration", "matches", "choices", "seconds", "policy_loss",
-                                "value_loss", "entropy", "approx_kl", "clip_frac",
-                                "team0_match_wins", "versus"])
-    t_start = time.time()
-    matches_done = 0
-    for it in range(args.max_iters):
+    first, matches_done, elapsed = 0, 0, 0.0
+    if args.resume:
+        state = torch.load(state_path, weights_only=True)
+        policy.load_state_dict(state["policy"])
+        value.load_state_dict(state["value"])
+        opt_p.load_state_dict(state["opt_p"])
+        opt_v.load_state_dict(state["opt_v"])
+        rng.bit_generator.state = state["numpy_rng"]
+        torch.set_rng_state(state["torch_rng"])
+        first, matches_done, elapsed = state["iteration"], state["matches"], state["seconds"]
+        # keep the log's rows up to the saved iteration, and drop any played after it
+        with open(log_path, newline="") as f:
+            rows = f.readlines()
+        with open(log_path, "w", newline="") as f:
+            f.writelines(rows[:first + 1])
+        export_json(policy, latest, {"iteration": first, "stage": "ppo",
+                                     "temperature": args.temperature} if first else
+                    {"iteration": 0, "stage": "ppo"}, extra)
+        print(f"resumed at iteration {first}", flush=True)
+    else:
+        export_json(policy, latest, {"iteration": 0, "stage": "ppo"}, extra)
+        with open(log_path, "w", newline="") as f:
+            csv.writer(f).writerow(["iteration", "matches", "choices", "seconds", "policy_loss",
+                                    "value_loss", "entropy", "approx_kl", "clip_frac",
+                                    "team0_match_wins", "versus"])
+    t_start = time.time() - elapsed
+    for it in range(first, args.max_iters):
         if time.time() - t_start > args.hours * 3600:
             break
         procs = []
@@ -277,6 +333,15 @@ def main() -> None:
                                     round(np.mean(ents), 4), round(np.mean(kls), 5),
                                     round(np.mean(clips), 4), wins,
                                     " ".join(f"{k}:{w}/{m}" for k, (w, m) in sorted(versus.items()))])
+        if (it + 1) % args.state_every == 0 or it + 1 == args.max_iters:
+            tmp = state_path.with_suffix(".tmp")
+            torch.save({"iteration": it + 1, "matches": matches_done,
+                        "seconds": time.time() - t_start,
+                        "policy": policy.state_dict(), "value": value.state_dict(),
+                        "opt_p": opt_p.state_dict(), "opt_v": opt_v.state_dict(),
+                        "numpy_rng": rng.bit_generator.state,
+                        "torch_rng": torch.get_rng_state()}, tmp)
+            os.replace(tmp, state_path)
     print("done", matches_done, flush=True)
 
 
