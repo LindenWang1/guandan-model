@@ -1,0 +1,78 @@
+{
+  "_about": "Step 8 of the analysis round, as pre-registered (step8-preregistration.md in the review notes): the step 4 PPO recipe run 10 times as long (runs/ppo-10x, 28,070 iterations, seed 70). Its final network (models/match/ppo-10x.json), iteration 14,030 and iteration 2,000 against ai2, ai3, ai7 and DanZero, 500 deals each played from both sides, on the step 6 seeds so every match pairs with the step 4 networks (results/benchmark/step6/network-*, results/benchmark/danzero/network-danzero.json, results/benchmark/replicate/); and the replicate step 4 networks ppo12.json and ppo13.json against DanZero on the same deals. Run with benchmark/run_step8_eval.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    {
+      "agent": "neural2:models/match/ppo-10x.json",
+      "opponent": "bot:ai3",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x.json",
+      "opponent": "bot:ai7",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x.json",
+      "opponent": "bot:danzero",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x.json",
+      "opponent": "bot:ai2",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i14030.json",
+      "opponent": "bot:ai3",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i14030.json",
+      "opponent": "bot:ai7",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i14030.json",
+      "opponent": "bot:danzero",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i14030.json",
+      "opponent": "bot:ai2",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i2000.json",
+      "opponent": "bot:ai3",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i2000.json",
+      "opponent": "bot:ai7",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i2000.json",
+      "opponent": "bot:danzero",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/match/ppo-10x-i2000.json",
+      "opponent": "bot:ai2",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo12.json",
+      "opponent": "bot:danzero",
+      "seeds": 500
+    },
+    {
+      "agent": "neural2:models/replicate/ppo13.json",
+      "opponent": "bot:danzero",
+      "seeds": 500
+    }
+  ]
+}
