@@ -1,0 +1,16 @@
+{
+  "_about": "Step 6 of the analysis round: the two training runs' final networks alone, scored as pre-registered (step6-preregistration.md in the review notes): models/match/ppo-dz.json (step 4 policy trained on with half its matches against DanZero and Expert) and models/match/ppo-dz-control.json (the same run playing only itself), against DanZero, ai2, ai3 and ai7, 500 deals each played from both sides, on the step 6 seeds so every match pairs with the step 4 network (results/benchmark/step6/network-*, results/benchmark/danzero/network-danzero.json). Run with benchmark/run_training_eval.sh.",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "agent": "neural2:models/match/ppo-dz.json", "opponent": "bot:danzero", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz-control.json", "opponent": "bot:danzero", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz.json", "opponent": "bot:ai3", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz-control.json", "opponent": "bot:ai3", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz.json", "opponent": "bot:ai7", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz-control.json", "opponent": "bot:ai7", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz.json", "opponent": "bot:ai2", "seeds": 500 },
+    { "agent": "neural2:models/match/ppo-dz-control.json", "opponent": "bot:ai2", "seeds": 500 }
+  ]
+}
