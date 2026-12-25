@@ -12,20 +12,38 @@ national AI competition, and DanZero, the published network.
 
 ## What we found
 
-@@HEADLINE@@
+**Search wins, when it guesses the hidden hands well.** The strongest agent built
+here without DanZero's network is the game's own hand-tuned Expert with a search on top: once 20 cards or
+fewer are left, it deals the hidden cards many times with a trained
+hand-guessing model, plays its best moves out in each deal, and keeps the move
+that does best. It wins 84.4% of matches against the three hardest competition
+bots, 8.9 points more than the earlier search, and beats the strongest of them,
+`ai2`, in 57.2%. Networks that taught themselves on 4 processor cores reach
+68.8%. DanZero, trained for 30 days on 160 CPUs, is still well ahead of both,
+but now loses 26.2% of its matches to the search, up from 7.4%.
 
-@@TABLE@@
+| Agent | Hard bots | DanZero |
+| --- | --- | --- |
+| DanZero, the published network | 91.6% (90.8 to 92.5) | (itself) |
+| **Endgame search 2**: Expert, thinking ahead over learned guesses of the hidden hands* | 84.4% (82.9 to 85.9) | 26.2% (22.5 to 30.2) |
+| Endgame search, as first scored | 74.5% (73.5 to 75.5) | 7.4% (5.9 to 9.2) |
+| Expert with its planned tribute return* | 71.5% (69.7 to 73.3) | 7.0% (5.1 to 9.6) |
+| Self-play network, trained 10 times as long | 68.8% (67.6 to 69.9) | 6.6% (5.2 to 8.3) |
+| Search on the self-play network | 68.5% (67.4 to 69.6) | 4.0% (3.0 to 5.4) |
+| Expert, as first scored | 65.0% (63.8 to 66.3) | 3.9% (2.9 to 5.3) |
+| Self-play network (step 4) | 60.1% (58.8 to 61.3) | 2.2% (1.5 to 3.3) |
 
 Whole matches on OpenGuanDan, the competition's open simulator: 500 deals per
-opponent, each played from both sides. The hard bots are `ai2`, `ai3` and `ai7`
+opponent, each played from both sides. Rows marked * played the first 250 of
+those deals. The hard bots are `ai2`, `ai3` and `ai7`
 pooled; the other six lose nearly every match to every agent or nearly repeat
 one another. Intervals are 95% and cover the luck of the deals. Every agent
 and opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
 
 - **Search over a hand-written AI beats every network trained here, and good
-  guesses make it work.** In tuning,
-  the endgame search gained 0.65 levels per hand on Expert with hands dealt by a
-  model trained to guess them, and 0.33 with uniform guesses
+  guesses make it work.** In tuning, the endgame search gained 0.65 levels per
+  hand on Expert with hands dealt by a model trained to guess them, and 0.33 with
+  uniform guesses
   ([results/tuning/search2/summary.md](results/tuning/search2/summary.md)). Step 5
   found the same for search on a network: 75% against 64%
   ([ml/SEARCH.md](ml/SEARCH.md)).

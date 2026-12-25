@@ -1055,7 +1055,19 @@ match here ([search2-preregistration.md](search2-preregistration.md)).
 500 matches per opponent, on the first 250 step 6 deals, against the published
 endgame search on the same deals:
 
-@@S2TABLE@@
+| Opponent | Endgame search 2 | Published search, same deals | Difference, points |
+| --- | --- | --- | --- |
+| `ai2`, `ai3` and `ai7`, the planned main comparison | 84.4% | 75.5% | +8.9 (+6.9 to +10.9) |
+| `ai2` | 286 of 500 = 57.2% (52.8 to 61.5) | 35.8% | +21.4 (+16.0 to +26.8) |
+| `ai3` | 489 of 500 = 97.8% (96.1 to 98.8) | 94.6% | +3.2 (+1.0 to +5.4), not clear on its own |
+| `ai7` | 491 of 500 = 98.2% (96.6 to 99.1) | 96.2% | +2.0 (0.0 to +4.2), not clear on its own |
+| DanZero | 131 of 500 = 26.2% (22.5 to 30.2) | 7.4% | +18.8 (+14.8 to +22.8) |
+
+The main comparison is a gain by the rule fixed in advance. It is the first agent
+here without DanZero's network to beat `ai2`, the strongest rule-based bot. DanZero
+itself wins 91.9% on the three bots on these deals, 7.5 points more. Against Expert
+with the planned return, the search alone adds 12.9 points (+10.7 to +15.1) on the
+three bots and 19.2 on DanZero (+15.0 to +23.4).
 
 What this does not say: which of the changes matters on these opponents. The
 tuning run points to the guessed hands, and Expert's own gain from the
@@ -1068,4 +1080,5 @@ A reviewer who took no part in the work looked for a leak or an unfair setup
 and found none: changing the random fill of the hidden hands in the seat
 changed no match, DanZero ran from the same files as before without an error,
 and replayed matches came out the same. On 36 deals from seeds never used, the
-new search won 19 of 72 matches against DanZero (26.4%).
+new search won 19 of 72 matches against DanZero (26.4%;
+`results/benchmark/search2/fresh-check.jsonl`).
