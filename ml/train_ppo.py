@@ -144,6 +144,13 @@ def log_probs(policy, s, options, offsets, picks, temperature):
     return chosen, entropy
 
 
+def policy_loss(new_logp, old_logp, advantage, clip: float):
+    """The clipped PPO objective, negated: a step down it makes choices with a
+    positive advantage likelier, until their probability has moved by `clip`."""
+    ratio = torch.exp(new_logp - old_logp)
+    return -torch.min(ratio * advantage, ratio.clamp(1 - clip, 1 + clip) * advantage).mean()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", type=Path, required=True)
@@ -308,7 +315,7 @@ def main() -> None:
                 new_logp, ent = log_probs(policy, s, o, local, picks[idx], args.temperature)
                 ratio = torch.exp(new_logp - old_logp[idx])
                 a = adv_t[idx]
-                p_loss = -torch.min(ratio * a, ratio.clamp(1 - args.clip, 1 + args.clip) * a).mean()
+                p_loss = policy_loss(new_logp, old_logp[idx], a, args.clip)
                 loss = p_loss - args.entropy * ent.mean()
                 opt_p.zero_grad()
                 loss.backward()

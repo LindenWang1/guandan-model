@@ -1,0 +1,9 @@
+# The versions the review of December 25, 2026 ran with (Python 3.13). Every table and check
+# regenerates exactly with them. ml/requirements.txt gives the oldest versions that should work.
+matplotlib==3.11.2
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.10.0
+scipy==1.18.1
+statsmodels==0.15.0
+torch==2.16.0

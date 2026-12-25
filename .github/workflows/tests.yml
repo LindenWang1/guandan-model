@@ -1,5 +1,7 @@
-# Runs on every push and pull request: the agents' tests in Node, then the
-# check that Node and PyTorch compute the same move scores.
+# Runs on every push and pull request: the agents' tests in Node, the training
+# and statistics tests in Python, the checks that Node and PyTorch compute the
+# same scores, and a rebuild of the benchmark tables from the match files,
+# which must give the committed tables again.
 name: tests
 
 on:
@@ -7,7 +9,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  agents:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,10 +17,23 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: node agents/tournament.mjs search expert --deals 4 --workers 2   # quick search smoke test
+
+  analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r ml/requirements.txt
+          python-version: "3.13"
+      - run: pip install torch==$(sed -n 's/^torch==//p' ml/requirements-lock.txt) --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r ml/requirements-lock.txt
+      - run: python -m unittest discover -s tests/python
       - run: python ml/check_parity.py
-      - run: node agents/tournament.mjs search expert --deals 4 --workers 2   # quick search smoke test
+      - run: python ml/check_parity2.py
+      - run: python ml/step6_check.py
+      - run: sh ml/rebuild_tables.sh
+      - run: git diff --exit-code -- results
