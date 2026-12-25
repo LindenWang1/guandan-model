@@ -232,7 +232,7 @@ agents are paired by deal with a bootstrap over the 300 deal sequences
   too few to show a trend.
   *Corrected December 25, 2026:* this said that training had levelled off.
   It had not: both runs of "A second seed" climb over the same stretch (by
-  4.1 and 5.1 points per 1,000 iterations, 2.8 and 3.6 standard errors), and
+  3.0 and 4.8 points per 1,000 iterations, 2.3 and 3.7 standard errors), and
   a run 10 times as long won 49.3 % against Expert ("Longer training").
 - **Expert is still stronger:** the final agent wins about a quarter of
   whole matches against it.

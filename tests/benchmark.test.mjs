@@ -34,7 +34,7 @@ import {
 } from "../benchmark/compare.mjs";
 import { makeSeat, openGuanDanGame } from "../benchmark/seat.mjs";
 import { wilson } from "../benchmark/stats.mjs";
-import { matchList, savedResults, summarise } from "../benchmark/run.mjs";
+import { matchList, savedResults, savedStarts, summarise } from "../benchmark/run.mjs";
 import { checkLevels, checkResults } from "../benchmark/levels.mjs";
 
 const fixture = (name) => fileURLToPath(new URL(`../benchmark/fixtures/${name}`, import.meta.url));
@@ -401,6 +401,10 @@ test("run: a resumed run keeps each saved match once and drops a line cut off by
     writeFileSync(file, [...lines, "", `{"id":"${list[1].id}`].join("\n"));
     const saved = savedResults(file, list);
     assert.deepEqual(saved.map((r) => [r.id, r.winner]), [[list[2].id, 1], [list[0].id, 0]]);
+    // Each start is kept beside the matches, unless its line was cut off.
+    writeFileSync(file, ['{"started":"x","software":{"repository":"a"}}', lines[1], '{"started":"y","softw'].join("\n"));
+    assert.deepEqual(savedStarts(file).map((s) => s.software.repository), ["a"]);
+    assert.equal(savedResults(file, list).length, 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

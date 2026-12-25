@@ -9,6 +9,10 @@
 # so the script carries on after a stop. Every match is fixed by its seeds.
 set -e
 cd "$(dirname "$0")/.."
+if [ $# -ne 2 ] || [ ! -f "$1" ]; then
+  echo "usage: sh benchmark/run_arms.sh CONFIG.json RESULTS_FOLDER" >&2
+  exit 1
+fi
 CONFIG=$1 OUT=$2
 JOBS="${JOBS:-4}"
 mkdir -p "$OUT"

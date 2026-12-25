@@ -410,7 +410,7 @@ The self-play network is `neural-pass:models/selfplay-phase6.json`.
   the line repaired in a scratch copy it won 49 of 157 hands against Hard,
   where it had won 1 of 91, and still lost all 16 matches. The bots are run as
   published. `ai1` and `ai4` give nearly the same results.
-- **Search is our strongest agent** here, then Expert. Search is the only
+- **Search was our strongest agent** at this step, then Expert. Search is the only
   agent whose interval against `ai2` reaches above 50%, but at 40 matches
   that interval is wide.
 - **Two matches ended in an error, both inside `ai8`'s own code** (Hard,
@@ -820,8 +820,8 @@ pairing, from December 22 to 24, 2026.
 | Step 6 search (budget 600) | 4.0% | 68.5% | 21.2% | 92.6% | 91.7% | 88.7% |
 | Network alone (step 4) | 2.2% | 60.1% | 14.5% | 78.1% | 87.6% | 85.4% |
 
-- **The endgame search over Expert is the best of our agents that played
-  all three hard bots:** 74.5% (73.4 to 75.6), 6.0 points above the step 6
+- **The endgame search over Expert was the best of our agents that played
+  all three hard bots, until "Endgame search 2" (below):** 74.5% (73.4 to 75.6), 6.0 points above the step 6
   search (+4.4 to +7.6) and 9.5 above Expert (+7.9 to +11.1). Against `ai2`
   it wins 33.5%, 12.3 points above the step 6 search (+8.6 to +15.9) and 5.4
   above the budget 2,400 search (+1.5 to +9.2). Against DanZero it wins 7.4%
@@ -938,7 +938,7 @@ than 600 moves.
 
 - **It wins 230 of 1,000 against `ai2`, 23.0% (20.5 to 25.7):** +1.8 points
   over budget 600 (-1.5 to +5.0, no clear difference), +3.8 over plain
-  1,200 (+0.6 to +7.0), -5.1 against 2,400 (-8.5 to -1.7) and +8.5 over the
+  1,200 (+0.6 to +7.0, not clear once all comparisons are counted), -5.1 against 2,400 (-8.5 to -1.7) and +8.5 over the
   network alone (+5.4 to +11.6).
 - **So the extra moves on the choices budget 600 already searches gave no
   clear gain;** they changed the pick on 10.5% of searched choices, against
@@ -995,10 +995,11 @@ and `ppo13.json`. `python3 ml/step8_analysis.py` computes every comparison
 - **With no search, it shows no clear difference from the step 6 search**
   (search at budget 600 on `ppo2.json`) on the hard bots pooled (+0.3, -1.3 to
   +1.9), scores higher against DanZero (+2.6, +0.7 to +4.6, not clear once
-  all comparisons are counted together, below) and behind on `ai3` (-4.5, -7.0 to
+  all comparisons are counted together, in [claims.md](../results/benchmark/claims.md)) and behind on `ai3` (-4.5, -7.0 to
   -2.0); on `ai2` (+3.3, -0.2 to +6.8) and `ai7` (+2.0, -0.3 to +4.3) there is
-  no clear difference. The endgame search over Expert is still clearly the
-  best of our agents on the hard bots, 5.7 points above the final network
+  no clear difference. The endgame search over Expert was then still clearly the
+  best of our agents on the hard bots (its successor, "Endgame search 2", is
+  below), 5.7 points above the final network
   (+4.2 to +7.3), but not clearly ahead of it against DanZero (+0.8, -1.4 to
   +3.0).
 - **In our own engine the gain looks larger.** On step 4's 600 test matches
@@ -1063,6 +1064,10 @@ endgame search on the same deals:
 | `ai7` | 491 of 500 = 98.2% (96.6 to 99.1) | 96.2% | +2.0 (0.0 to +4.2), not clear on its own |
 | DanZero | 131 of 500 = 26.2% (22.5 to 30.2) | 7.4% | +18.8 (+14.8 to +22.8) |
 
+"Not clear" means that the difference could be chance once all the comparisons
+made on these deals are counted together, even if its own interval is above 0
+([claims.md](../results/benchmark/claims.md)).
+
 The main comparison is a gain by the rule fixed in advance. It is the first agent
 here without DanZero's network to beat `ai2`, the strongest rule-based bot. DanZero
 itself wins 91.9% on the three bots on these deals, 7.5 points more. Against Expert
@@ -1079,6 +1084,6 @@ engine.)
 A reviewer who took no part in the work looked for a leak or an unfair setup
 and found none: changing the random fill of the hidden hands in the seat
 changed no match, DanZero ran from the same files as before without an error,
-and replayed matches came out the same. On 36 deals from seeds never used, the
-new search won 19 of 72 matches against DanZero (26.4%;
+and replayed matches came out the same. On 36 deals from seeds never used (20262002 to 20263115), the
+new search won 19 of 72 matches against DanZero (26.4%, 17.6 to 37.6;
 `results/benchmark/search2/fresh-check.jsonl`).

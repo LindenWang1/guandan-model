@@ -53,7 +53,8 @@ not levelled off; 200 matches per checkpoint were too few to see the climb
 **5. The networks' losses to DanZero are not only a matter of training time.**
 Every PPO network can only play one of the two moves that a weak earlier
 network ranks highest, which no document said was a limit. DanZero itself,
-held to those two moves, wins 12.5% against DanZero
+held to those two moves and their other limits, wins 12.5% against DanZero
+(46.0% with the other limits alone)
 ([ml/MATCHES.md](ml/MATCHES.md), "The two-move limit").
 
 ## A weakened opponent
@@ -102,7 +103,8 @@ than chance allows on 300 matches (72.3% against 75.7% for learned guesses,
   vary equally from run to run; if the longer one varies about 10% more, the interval
   reaches 0.
 - **Many comparisons on the same 500 deals.** Tested together (Holm), the main
-  differences between agents stay clear. These do not: search on DanZero's
+  differences between agents stay clear. Among those that do not
+  ([claims.md](results/benchmark/claims.md) marks every one): search on DanZero's
   network against `ai2` (+5.0), the 10-times run ahead of the network search
   against DanZero (+2.6), search over the network alone against DanZero
   (+1.8), budget 1,200 over 600 against `ai3` (+2.7), and the opponent pool's

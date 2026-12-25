@@ -226,11 +226,11 @@ fit the machine's time limit, `ml/run_tribute_fact.sh`):
 | Search against the network alone | As recorded, same deals | With the fact | Difference, paired |
 | --- | --- | --- | --- |
 | Learned guessing | 227 of 300 = 75.7 % | 217 of 300 = 72.3 % | −3.3 points (−10.3 to +3.7) |
-| Uniform guessing | 193 of 300 = 64.3 % | 190 of 300 = 63.3 % | −1.0 points (−8.3 to +6.0) |
+| Uniform guessing | 193 of 300 = 64.3 % | 190 of 300 = 63.3 % | −1.0 points (−8.3 to +6.3) |
 
 Neither moved by more than chance allows, so impossible hands did not visibly
 hurt this search, and the recorded results stand. Learned guessing is still
-ahead of uniform guessing with the fact in both: +9.0 points (+2.0 to +15.7),
+ahead of uniform guessing with the fact in both: +9.0 points (+2.0 to +16.0),
 against +11.3 (+4.3 to +18.3) as recorded on the same deals. At this size, an
 effect of a few points either way would not show.
 

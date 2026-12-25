@@ -17,7 +17,7 @@ here without DanZero's network is the game's own hand-tuned Expert with a search
 fewer are left, it deals the hidden cards many times with a trained
 hand-guessing model, plays its best moves out in each deal, and keeps the move
 that does best. It wins 84.4% of matches against the three hardest competition
-bots, 8.9 points more than the earlier search, and beats the strongest of them,
+bots, 8.9 points more than the earlier search on the same deals (75.5%), and beats the strongest of them,
 `ai2`, in 57.2%. Networks that taught themselves on 4 processor cores reach
 68.8%. DanZero, trained for 30 days on 160 CPUs, is still well ahead of both,
 but now loses 26.2% of its matches to the search, up from 7.4%.
@@ -55,7 +55,8 @@ and opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
   moves and the networks' other limits, wins 12.5% against DanZero, and 46.0%
   with the other limits alone ([ml/MATCHES.md](ml/MATCHES.md)).
 - **Small rules matter.** Handing back a planned tribute card instead of the
-  weakest one adds 6.9 points to Expert (+4.6 to +9.3). The first whole-match
+  weakest one adds 6.9 points to Expert (+4.6 to +9.3; 71.5% against 64.6% on the
+  same deals). The first whole-match
   results left it out ([CORRECTIONS.md](CORRECTIONS.md)).
 - **Search improves DanZero too:** on top of its network it wins 60.0% against
   DanZero (56.9 to 63.0).
@@ -136,7 +137,7 @@ The work was numbered as it was done, so older documents say "Phase" and "step".
 
 ## Quick Start
 
-Requirements: Node 22 or newer, Python 3.11 or newer.
+Requirements: Node 22 or newer, Python 3.12 or newer.
 
 ```bash
 npm test                                           # rules, agents and recorded games

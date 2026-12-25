@@ -34,16 +34,19 @@ def interval(diff: np.ndarray, n: int) -> tuple[float, float, float]:
 
 def matches(a_path: str, b_path: str) -> None:
     da, db = json.load(open(a_path)), json.load(open(b_path))
-    if da["b"] != db["b"]:
+    # Expert with its planned tribute return stands beside Expert on purpose.
+    if da["b"].removesuffix("-planned") != db["b"].removesuffix("-planned"):
         raise SystemExit(f"different opponents: {da['b']} and {db['b']}")
     wa = {(r["seed"], r["aTeam"]): r["result"] == "win" for r in da["rows"]}
     wb = {(r["seed"], r["aTeam"]): r["result"] == "win" for r in db["rows"]}
+    seeds = sorted({s for s, t in wa if {(s, 0), (s, 1)} <= set(wa) & set(wb)})
+    if not seeds:
+        raise SystemExit("the two files share no matches")
     if set(wa) != set(wb):
-        raise SystemExit("the two files did not play the same matches")
-    seeds = sorted({s for s, _ in wa})
+        print(f"only the {len(seeds)} deals both files played")
     diff = np.array([sum(wa[(s, t)] - wb[(s, t)] for t in (0, 1)) for s in seeds], float)
     est, lo, hi = interval(diff, 2 * len(seeds))
-    print(f"{da['a']} minus {db['a']} against {da['b']}: {100 * est:+.1f} points "
+    print(f"{da['a']} minus {db['a']} against {da['b']}{'' if da['b'] == db['b'] else ' and ' + db['b']}: {100 * est:+.1f} points "
           f"({100 * lo:+.1f} to {100 * hi:+.1f}), {2 * len(seeds)} matches each")
 
 

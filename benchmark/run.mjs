@@ -292,13 +292,20 @@ function softwareOf(config, { cache, bots }) {
 
 const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 
-// The software of each earlier start of a resumed run.
-function savedStarts(file) {
+// The software of each earlier start of a resumed run; a line cut off by a
+// stop is left out.
+export function savedStarts(file) {
   if (!existsSync(file)) return [];
   return readFileSync(file, "utf8")
     .split("\n")
     .filter((l) => l.startsWith('{"started":'))
-    .map((l) => JSON.parse(l));
+    .flatMap((l) => {
+      try {
+        return [JSON.parse(l)];
+      } catch {
+        return [];
+      }
+    });
 }
 
 async function main() {

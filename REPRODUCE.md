@@ -1,6 +1,6 @@
 # Reproducing the results
 
-Requirements: Node 22 or newer, Python 3.11 or newer, and for the OpenGuanDan
+Requirements: Node 22 or newer, Python 3.12 or newer, and for the OpenGuanDan
 benchmark Java 8 or newer. Work in an activated environment, since the scripts
 call `python3`:
 
