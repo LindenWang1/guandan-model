@@ -7,6 +7,12 @@ result and figure at that tag is unchanged from commit `a7e64ea` (Report: Write
 Up Phase 6); this file and a pointer to it in the README are the only
 additions.
 
+*Note, December 25, 2026:* a review found no wrong number below, but three of
+the conclusions say more than their numbers show (the learning rate, what the
+deal decides, and calibration, which holds overall but not early in a hand).
+[CORRECTIONS.md](CORRECTIONS.md) has them. The tag was never pushed to GitHub;
+the commit it names is `1c27b90`, so use `git checkout 1c27b90` below.
+
 Work after the talk builds on this tag and goes in later commits. It does not
 change any number below. To return to this state:
 

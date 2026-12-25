@@ -162,6 +162,9 @@ signal (p = 0.06). Out of sample (5-fold cross-validation) the model ranks the w
 correctly with an AUC of 0.70 ± 0.01 and picks the winner in 65% of hands
 (McFadden pseudo-R² 0.10).
 
+*Note, December 25, 2026:* the 65% is a lower bound on what the deal decides,
+not a measure of it; see [CORRECTIONS.md](CORRECTIONS.md), 3.
+
 So the deal matters (a team whose two hands need 7 or more fewer plays than
 the opponents' wins 70% to 80% of the time) but leaves most of the outcome to
 the play. That is why the agent comparisons need hundreds of duplicate deals:
@@ -533,6 +536,9 @@ Phase 2 was designed after seeing the Phase 1 results, so these results are
 exploratory; they do not replace the pre-registered tests in Section 6.4.
 
 ### 6.7 Phase 3: What Made Retraining Work?
+
+*Note, December 25, 2026:* the smaller learning rate is not the whole gain; see
+[CORRECTIONS.md](CORRECTIONS.md), 2.
 
 The gentle Phase 2 runs changed two things from Phase 1 training at once:
 the smaller learning rate and 30% of hands against Hard or Expert. Phase 3
@@ -946,6 +952,9 @@ seed and training deals (v4a and v6a), and scored the same way:
 
 ![How small should the learning rate be?](figures/p6_learning_rate.png)
 
+*Note, December 25, 2026:* later in training the slower rate was ahead, so this
+is open; see [CORRECTIONS.md](CORRECTIONS.md), 1.
+
 - **The gain from smaller steps has levelled off.** Halving the rate again
   changed the score by +0.02 levels per hand over the two seeds, and that
   interval covers 0, as does each seed's; in the terms PHASE6.md set, the
@@ -996,6 +1005,12 @@ it does not replace the pre-registered tests in Section 6.4.
   engine as the website and could become playable opponents there.
 
 ## Limitations
+
+*Added December 25, 2026:* this report covers the talk's results and is kept as
+it was, with notes where a later review corrected a conclusion
+([CORRECTIONS.md](CORRECTIONS.md)). The whole-match work since is in
+[ml/MATCHES.md](ml/MATCHES.md), [ml/SEARCH.md](ml/SEARCH.md) and
+[benchmark/README.md](benchmark/README.md).
 
 - **Small training budget.** The self-play agent trained for 5 hours on 3 CPU
   cores (15 core-hours), against roughly 115,000 core-hours plus a GPU for

@@ -72,7 +72,7 @@ passing to a partner who is winning the trick (`"partner_pass": true`).
 
 | File | How it was made | Layers |
 | --- | --- | --- |
-| `match/start.json` | The Phase 6 network's card play unchanged (`ml/dmc2.py`, `from_version1`); its tribute and return choices untrained | 1021 → 256 → 128 → 64 → 1 |
+| `match/start.json` | The Phase 6 network's card play unchanged (`ml/dmc2.py`, `from_version1`); its return choices untrained (it always pays tribute by the fixed rule) | 1021 → 256 → 128 → 64 → 1 |
 | `match/dmc.json` | DMC on whole matches from `start.json` at 1×10⁻⁵, self-play, seed 4; the mean of checkpoints 50 to 660 | as above |
 | `match/ppo1.json` | 1-hour PPO pilot, seed 6, iteration 780; proposal: the mean of the same DMC run's checkpoints 50 to 300 | policy and proposal as above |
 | `match/ppo2.json` | 3-hour PPO run from `dmc.json`, seed 7, iteration 2000, chosen over 600 selection matches; its fixed proposal is `dmc.json`, which offers its best 2 moves at each choice | policy and proposal as above |
@@ -88,8 +88,24 @@ on, each played from both sides (600 matches), with 95 % intervals:
 | `match/ppo1.json` | 92.2 % (89.7 to 94.1) | 22.8 % (19.7 to 26.4) |
 | `match/ppo2.json` | 92.3 % (89.9 to 94.2) | 26.3 % (23.0 to 30.0) |
 
-`match/ppo2.json` is the strongest. Sources: `results/match/` and
-`results/benchmark/step4.md`.
+Later networks, all from the same recipe unless noted:
+
+| File | How it was made | vs Expert | Hard bots |
+| --- | --- | --- | --- |
+| `replicate/ppo12.json` | The recipe again, DMC seed 11 (`replicate/dmc11.json`) and PPO seed 12 | 29.7 % | 60.1 % |
+| `replicate/ppo13.json` | The recipe again, PPO seed 13 from `dmc.json` | 29.8 % | 62.6 % |
+| `match/ppo-10x.json` | Ten times as long: 28,070 iterations, seed 70, its final network | 49.3 % | 68.8 % |
+| `match/ppo-10x-i14030.json`, `match/ppo-10x-i2000.json` | The same run at iterations 14,030 and 2,000 | (i2000) 32.2 % | 66.0 %, 60.8 % |
+| `match/ppo-dz.json` | `ppo2.json` trained on for 2,807 iterations, half its matches against DanZero and Expert | not played | 59.4 % |
+| `match/ppo-dz-control.json` | The same, self-play only | not played | 61.3 % |
+@@MODELROWS@@
+Hard bots: `ai2`, `ai3` and `ai7` pooled on OpenGuanDan, 3,000 matches
+(`results/benchmark/scorecard.md`); `ppo2.json` wins 60.1 % there. Every
+network here plays only moves its proposal network ranks in its best 2
+(`ml/MATCHES.md`, "The two-move limit").
+
+@@STRONGEST@@ Sources: `results/match/` and
+`results/benchmark/`.
 
 ```bash
 node agents/matcheval.mjs neural2:models/match/ppo2.json expert --matches 100

@@ -28,12 +28,15 @@ Needs Node 22, Python 3 with numpy (one bot imports it) and Java 8 or later
 
 ## Outside code
 
-No code or weights from these projects are copied into this repository.
-`fetch.sh` downloads them into `.cache/benchmark` (ignored by git) and
-checks the commit. `agents/danzero.mjs` reimplements in Node what
-DanZero's client (`client0.py`) computes (its state and action encoding and
-its fixed tribute and return rules), written to match it decision for
-decision, and `fixtures/danzero-back.json` records the client's choices on
+No weights or files from these projects are in this repository, but one file
+is a translation of outside code. `fetch.sh` downloads them into `.cache/benchmark` (ignored by git) and
+checks the commit. `agents/danzero.mjs` is a port to Node of what
+DanZero's client computes (its state and action encoding and its fixed
+tribute and return rules), translated function by function to match it
+decision for decision. The same functions are published under the Apache
+License 2.0 in guandan_mcc (`rl-frame/actor_ppo/` and `rl-frame/wintest/my/`, at the commit
+below), whose license and notice are in
+[THIRD_PARTY.md](../THIRD_PARTY.md); and `fixtures/danzero-back.json` records the client's choices on
 random hands: its output, not its code.
 
 | Project | Commit | License | Used for |
@@ -333,8 +336,11 @@ PYTHONHASHSEED=0 python3 -I benchmark/capture.py \
 ## Method
 
 - **Both sides of every deal.** Each pairing plays each table seed twice:
-  our agent at seats 0 and 2, then at seats 1 and 3. With the same seed the
-  first deal is the same, so the teams swap cards and seats. Every pairing
+  our agent at seats 0 and 2, then at seats 1 and 3. The table draws only
+  the shuffles and the first leader from its seed, so with the same seed hand
+  n is dealt the same, seat by seat, whatever was played before it; hands
+  differ only through the levels and the tribute. So the teams swap cards and
+  seats. Every pairing
   uses the same seeds.
 - **Win rate.** The share of matches our team wins, with a Wilson 95%
   interval. The results also give, per seed, whether our agent won both
@@ -383,7 +389,13 @@ The self-play network is `neural-pass:models/selfplay-phase6.json`.
   thinking by all four seats, against about 2 seconds for most bots.
   `ai3` is second: Hard wins only 33% against it.
 - **`ai5`, `ai6` and `ai8` lose every match**, and `ai9` nearly every one,
-  to all four agents. `ai1` and `ai4` give nearly the same results.
+  to all four agents. `ai5` is broken in its published code: `active.py` line
+  97 raises an error on every lead with a choice, `action.py` catches it, and
+  the bot plays the first move listed (434 of 434 leads watched). Danzero_plus
+  ships the same line, so DanZero's paper most likely met the same bug. With
+  the line repaired in a scratch copy it won 49 of 157 hands against Hard,
+  where it had won 1 of 91, and still lost all 16 matches. The bots are run as
+  published. `ai1` and `ai4` give nearly the same results.
 - **Search is our strongest agent** here, then Expert. Search is the only
   agent whose interval against `ai2` reaches above 50%, but at 40 matches
   that interval is wide.
@@ -460,7 +472,8 @@ The full table and every number behind it are in
 [results/benchmark/step6-summary.json](../results/benchmark/step6-summary.json);
 each run's matches are in `results/benchmark/step6/`.
 
-- **Search beats the network alone wherever there was room.** The gain is clear against `ai2`, `ai3`, `ai4` and `ai7`, and
+- **Search beats the network alone against four of the five bots with room to
+  gain.** The gain is clear against `ai2`, `ai3`, `ai4` and `ai7`, and
   largest against `ai3` (+14.5 points). Against `ai5`, `ai6`, `ai8` and
   `ai9` the network alone already wins every match or all but one.
 - **`ai2` still beats both.** It wins 78.8% of matches against search and
@@ -556,12 +569,20 @@ each run's matches are in `results/benchmark/danzero/`.
   better than the paper says (99.8% against 90.12% and 87.45%). The paper
   plays 1,000 games per bot without saying whether a game is a whole match,
   does not say which bot is which baseline, and some of its cells do not add
-  up to 100%; and DanZero+'s copies of the bots carry small fixes. Any of
+  up to 100%; and DanZero+'s copies of the bots carry small fixes. The rules
+  may differ too: the platform's document says a match is won only by finishing
+  first and second at A, sends a side back to 2 after two failures, and calls 50
+  resets a draw, where OpenGuanDan also accepts first and third, waits for the
+  fourth failure and names a winner. The last hand was won first and third
+  in 20% of our DanZero matches against `ai2` and in 11% against `ai1` and
+  `ai4`. DanZero's
+  own training code accepts that too, so which rule the platform applies is not
+  known. Any of
   these could account for the difference.
 - **`ai1` and `ai4` are nearly the same program.** They carry the same
   author's header, and their `action.py` files differ mostly in logging and
   comments. In step 6, the network's matches against them came out the same,
-  every hand included, on 899 of 1,000 deals (search: 911); no other two
+  every hand included, on 899 of 1,000 matches (search: 911); no other two
   bots share more than 26. The nine bots are in effect eight opponents.
 - **The network file is DanZero's own, run with numpy** (see "DanZero as a
   seat" above); the checks there found its choices identical to the same
@@ -601,7 +622,9 @@ rechecks it from the match files (0 problems).
 | `ai2` | 14.5% | 14.2% | 18.5% |
 
 Both replicates play the bots as well as the step 4 network, so its step 6
-result is not a lucky seed; all three lose to `ai2` most of the time.
+result is not a lucky seed. Seeds do differ, though: on `ai2`, `ai3` and
+`ai7` pooled the three score 60.1%, 60.1% and 62.6%. All three lose to `ai2`
+most of the time.
 
 ### Follow-up: why our agents lose to `ai2`
 
@@ -875,7 +898,9 @@ network is its run's final one.
 | Trained against itself (control) | 3.1% | 16.1% | 79.1% | 88.6% |
 | Step 4 network | 2.2% | 14.5% | 78.1% | 87.6% |
 
-- **The opponent pool gets no credit:** on `ai2`, `ai3` and `ai7` pooled it
+- **The opponent pool gets no credit** (and neither run could play a move
+  outside the DMC network's two best, a limit found later: ml/MATCHES.md, "The
+  two-move limit")**:** on `ai2`, `ai3` and `ai7` pooled it
   scores 1.9 points below the control (-3.7 to -0.1), all of it on `ai3`
   (-5.6). Against DanZero it gained nothing, though it played 5,526 training
   matches against it. Both runs' settings and training logs are in
@@ -944,7 +969,7 @@ and `ppo13.json`. `python3 ml/step8_analysis.py` computes every comparison
   (+6.2 to +11.4), +9.1 on `ai3` (+6.7 to +11.4) and +5.6 on `ai7` (+3.8 to
   +7.5). Against DanZero it is +3.8 (+2.3 to +5.4), but the final network
   still loses 93.4% of its matches there.
-- **A lucky seed does not explain it.** At iteration 2,000, the length of
+- **An unusual start does not explain it.** At iteration 2,000, the length of
   `ppo2.json`'s training, the run is level with the step 4 networks (-0.1,
   -1.5 to +1.3), and the final network is 7.9 points above it (+6.3 to
   +9.6). With one long run, how much a different seed would gain is not
@@ -953,9 +978,10 @@ and `ppo13.json`. `python3 ml/step8_analysis.py` computes every comparison
   iteration 2,000 (+3.5 to +6.8), and the final network 2.8 above iteration
   14,030 (+1.2 to +4.4, a comparison added after the run). Single
   checkpoints of a run can differ by a few points.
-- **With no search, it now matches the step 6 search** (search at budget 600
-  on `ppo2.json`) on the hard bots pooled (+0.3, -1.3 to +1.9), is ahead of it
-  against DanZero (+2.6, +0.7 to +4.6) and behind on `ai3` (-4.5, -7.0 to
+- **With no search, it shows no clear difference from the step 6 search**
+  (search at budget 600 on `ppo2.json`) on the hard bots pooled (+0.3, -1.3 to
+  +1.9), scores higher against DanZero (+2.6, +0.7 to +4.6, not clear once
+  all comparisons are counted together, below) and behind on `ai3` (-4.5, -7.0 to
   -2.0); on `ai2` (+3.3, -0.2 to +6.8) and `ai7` (+2.0, -0.3 to +4.3) there is
   no clear difference. The endgame search over Expert is still clearly the
   best of our agents on the hard bots, 5.7 points above the final network
@@ -969,7 +995,9 @@ and `ppo13.json`. `python3 ml/step8_analysis.py` computes every comparison
   replicates won 53.7% and 58.2%. That gain, 20.7 points over the mean of
   the step 4 networks against Expert, is about 2.6 times the 7.8 on
   OpenGuanDan; training and this test share our engine and rules, so it
-  overstates the general gain.
+  overstates the general gain. Part of the ratio is only the
+  scale: points shrink near 0% and 100%. In Elo the gains are about 154
+  against Expert and 96 to 121 on the three bots.
 - **Training made its play more decided:** the policy's entropy fell from
   0.58 at the start to 0.11 at the end. Its self-play matches stayed even,
   as they must with the same network on both sides: 4.0 of each

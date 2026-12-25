@@ -40,6 +40,15 @@ number of cards; a card paid or returned in the tribute is shown to all
 until it is played; and when the tribute is resisted, the resisting side
 holds both Big Jokers. Both samplers keep all of these.
 
+*Added December 25, 2026.* One certain fact was missed. A tribute is the
+payer's highest card that is not wild, so whoever paid a King holds no Ace, no
+level card but a wild one and no joker, apart from a card handed back to it.
+In whole matches this applies at about 3 positions in 10, and there 46 % of
+the uniform sampler's deals and 25 % of the learned sampler's broke it (the
+real deal never did). `tributeTop=1` now keeps to it. It is off by default so
+that the results below, which are what the agent as described scored, replay
+exactly; what the fix changes is under "With the missing fact".
+
 - **Uniform sampler.** Places the known cards first, then the Big Jokers
   restricted to the resisting seats, then shuffles the rest into the room
   left in each hand. Every deal consistent with the facts is possible.
@@ -70,6 +79,10 @@ scored on the test positions once.
 | --- | --- |
 | Uniform guess (the exact chance of each split given the room in each hand) | 1.246 |
 | Hand-guessing model | 1.010 (19 % lower) |
+
+That is on positions from the players it was trained on. On DanZero playing
+itself (930 positions) it does less well: 13.8 % below the uniform guess, and
+where it says 97 % it is right 90 % of the time.
 
 Its calibration error is 1.0 %: when it says 30 %, about 30 % happens. It is
 slightly overconfident between 50 % and 80 % (it says 64.5 % on average in
@@ -114,10 +127,11 @@ tuned on game results.
 
 ## Checks
 
-- `tests/belief.test.mjs` (10 tests): the passes rebuilt from the plays match
+- `tests/belief.test.mjs` (13 tests): the passes rebuilt from the plays match
   the real passes in whole matches; the state and the answer agree on which
-  cards are hidden; sampled deals keep every certain fact, including after a
-  resisted tribute; the uniform sampler gives each seat its fair share
+  cards are hidden; sampled deals keep the facts above, including after a
+  resisted tribute, and with `tributeTop` no payer is dealt a card above its
+  tribute; the uniform sampler gives each seat its fair share
   (6,000 deals, within 4 standard errors); a saved model loads and gives
   valid probabilities; training records have the stated size and reproduce
   from their seed; search with one candidate plays exactly as the network;
@@ -157,8 +171,10 @@ Search options (`key=value`, comma separated): `weights`, `belief`,
 
 ## Results
 
-All on deal sequences used for nothing else before, each played twice with
-the teams swapped (600 matches), with 95 % intervals. Differences are paired
+Each deal sequence is played twice with the teams swapped (600 matches), with
+95 % intervals. Sequences 760,000 to 760,299 were used for nothing else before;
+the matches against Expert reuse step 4's test sequences, so that the two
+pair, and nothing was tuned on either. Differences are paired
 by deal sequence (`ml/compare.py`, bootstrap over sequences).
 
 | Matchup | Search wins | Network alone | Difference |
@@ -190,7 +206,9 @@ are on one core of the 4-core cloud machine, with every core busy.
 | vs Expert | 50 % of 280,026 | 133 ms | 621 ms | 35 % | 11.1 % |
 
 A choice is not searched when there is one legal option or the pass rule
-applies. When a search runs to the end it uses about 13 guessed deals. A
+applies. When a search runs to the end it uses about 13 guessed deals on
+average, but short endgames pull that up: the median is 7 and the most common
+number 5 (287 searches checked), so many choices rest on few deals. A
 whole match with search on one side took about 31 seconds of one core.
 
 ## What could make these results wrong
@@ -200,12 +218,13 @@ whole match with search on one side took about 31 seconds of one core.
   checks that search makes exactly the same choices.
 - **Settings tuned on the scoring deals.** None were: the settings were
   fixed and written in the project log before any scored game, from timing
-  on separate deals, and every scored deal sequence was new.
+  on separate deals. The Expert matches reuse step 4's test sequences.
 - **The deal decides.** Every deal sequence is played from both sides, and
   differences are paired by sequence.
 - **Flattering opponent.** Against the network itself the play-outs model
-  the opponent exactly. The Expert result shows a gain of the same size
-  against an opponent the play-outs do not model.
+  the opponent exactly. Against Expert, which they do not model, the gain
+  is about half as large: 13.0 points, or about 100 Elo, against 25.2 points
+  over even, or about 190.
 - **Faster machine, better result.** The budget is counted in moves, so the
   same command gives the same moves on any machine; only the times change.
 - **A bug in the evaluation split over processes.** A test checks that a
@@ -225,7 +244,8 @@ DanZero competition on OpenGuanDan, 1,000 matches per bot, with the network
 alone on the same deals ([benchmark/README.md](../benchmark/README.md),
 Step 6). It won 88.7 % of 8,994 finished matches (88.3 to 89.1) against
 85.4 % for the network alone, a gain of 3.3 points (+2.7 to +3.9), and the
-gain was clear against the four bots that were not already beaten every
-time (largest against `ai3`, +14.5 points). `ai2` still won 78.8 % of its
+gain was clear against four of the five bots that were not already beaten
+every time (largest against `ai3`, +14.5 points; `ai1`, +1.7, 0.0 to +3.4,
+is the fifth). `ai2` still won 78.8 % of its
 matches against search. A searched choice took 150 ms on average there,
 with search running on 80 % of choices.

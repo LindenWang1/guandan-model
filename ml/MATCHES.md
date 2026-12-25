@@ -5,8 +5,8 @@ level 2 with no tribute, and a hand's result was all that counted. A
 competition match is different. It runs from level 2 until a team passes A,
 the loser of each hand pays tribute, and how a hand is won (first and second
 place, or first and last) decides how many levels a team climbs. An agent
-that only knows single hands plays the tribute at random, cannot tell the
-Ace stage from any other hand, and does not know that conceding a level now
+that only knows single hands cannot choose its tribute and return cards (a fixed
+rule does), cannot tell the Ace stage from any other hand, and does not know that conceding a level now
 can matter less than reaching A later.
 
 This step adds an agent that is trained on whole matches. It follows the two
@@ -15,7 +15,7 @@ published Guandan agents:
 - DanZero (Lu et al., 2022, arXiv 2210.17087): Deep Monte Carlo (DMC)
   self-play, where a network scores each legal action by the result that
   followed it.
-- DanZero+ (Lu et al., 2023, arXiv 2312.02561): PPO on top of a trained DMC
+- DanZero+ (Zhao et al., 2023, arXiv 2312.02561): PPO on top of a trained DMC
   network, which proposes its best k actions at each choice and the policy
   chooses among them. k = 2 did best in their tests (55.13 % against the DMC
   agent it started from; 42.30 % with k = 3 and 38.45 % with k = 5).
@@ -25,7 +25,7 @@ published Guandan agents:
 | File | What it does |
 | --- | --- |
 | `agents/features2.mjs` | Features version 2: the version 1 state (376 numbers) plus the match (36), the tribute and the cards it shows to be in other hands (54), finishing places (16) and the last 12 plays (396), 878 in all. An action is the version 1 action plus two flags, 143 numbers, so the same network can choose the card to return and, when cards tie, the card to pay as tribute. |
-| `agents/neural2.mjs` | Plays a version 2 network: every play, the tribute card on ties, and the return. Greedy, epsilon-random or sampled with a temperature. Optionally restricted to the top k options of a second "proposal" network (the DanZero+ setup). A network saved with `"partner_pass": true` passes whenever its partner is winning the trick, as the published agent (`neural-pass`) and every built-in level do. |
+| `agents/neural2.mjs` | Plays a version 2 network: every play and the return (tied tribute cards differ only in suit, which its inputs do not show, so it always pays the first of them, as the fixed rule does). Greedy, epsilon-random or sampled with a temperature. Optionally restricted to the top k options of a second "proposal" network (the DanZero+ setup). A network saved with `"partner_pass": true` passes whenever its partner is winning the trick, as the published agent (`neural-pass`) and every built-in level do. |
 | `agents/matchplay.mjs` | Self-play actor. Plays whole matches under a ruleset of `rules/competition.mjs` and writes one training record per choice. Optionally plays a share of matches against a built-in AI. `handValue` gives a hand's result (below). |
 | `agents/matcheval.mjs` | Whole-match evaluation. Each deal sequence is played twice with the teams swapped (duplicate matches), and the win rate comes with a 95 % Wilson interval. Plays version 2 networks, the built-in AIs and every agent of `agents/tournament.mjs`, such as the published network as `neural-pass:models/selfplay-phase6.json`. |
 | `ml/dmc2.py` | The version 2 network (default hidden layers 512, 256, 128), the record reader, the training target, JSON export and import, and `from_version1`, which starts a version 2 network from a published version 1 network. |
@@ -34,7 +34,7 @@ published Guandan agents:
 | `ml/train_ppo.py` | PPO after DMC, with a separate value network and generalised advantage estimation per team and match. |
 | `ml/compare.py` | Compares two agents deal by deal, from two whole-match evaluations against the same opponent or from two OpenGuanDan benchmark results, with a 95 % interval from a bootstrap over deals. |
 | `ml/check_parity2.py` | Checks that Node and PyTorch give the same scores for the same network on 120 positions from whole matches (plays, passes, tribute and returns), and that a network started from a version 1 network scores every play exactly as that network does. |
-| `benchmark/seat.mjs` | The OpenGuanDan seat now follows the match (levels, the last hand, failed Ace attempts and the tribute) so a version 2 agent sees the same state there as in training, and it lets a version 2 agent choose its tribute and return. |
+| `benchmark/seat.mjs` | The OpenGuanDan seat now follows the match (levels, the last hand, failed Ace attempts and the tribute) so a version 2 agent sees the same state there as in training, and it lets a version 2 agent choose its return. The networks ignore failed Ace attempts: the official rules they trained under have no such count, so its weights are all still 0. |
 
 The record layouts are written out at the top of `agents/matchplay.mjs`, and
 `ml/dmc2.py` and `ml/train_ppo.py` read exactly those layouts.
@@ -127,7 +127,7 @@ same Node code plays it in `matcheval.mjs`, the tournament and OpenGuanDan.
 - A version 2 agent played 8 matches on OpenGuanDan against `agent:hard`
   and the `ai1` competition bot: 0 errors, the seat's moves matched the
   platform's every time (492 and 846 choices), and the agent chose its own
-  tribute and return cards.
+  return cards (its tribute choices are always the fixed rule's).
 - `ml/compare.py`: gives exactly the paired differences and intervals of
   two separate scripts written during this step, for every comparison
   reported below.
@@ -204,32 +204,36 @@ agents are paired by deal with a bootstrap over the 300 deal sequences
 | Agent | File | vs Hard | vs Expert |
 | --- | --- | --- | --- |
 | Published (Phase 6, single hands) | `models/selfplay-phase6.json` as `neural-pass` | 77.8 % (74.3 to 81.0) | 9.5 % (7.4 to 12.1) |
-| Start (published play, network tribute and return) | `models/match/start.json` | 81.7 % (78.4 to 84.6) | 14.7 % (12.1 to 17.7) |
+| Start (published play, network return) | `models/match/start.json` | 81.7 % (78.4 to 84.6) | 14.7 % (12.1 to 17.7) |
 | DMC on whole matches | `models/match/dmc.json` | 85.0 % (81.9 to 87.6) | 14.5 % (11.9 to 17.5) |
 | PPO, 1-hour pilot | `models/match/ppo1.json` | 92.2 % (89.7 to 94.1) | 22.8 % (19.7 to 26.4) |
 | **PPO, 3-hour run** | `models/match/ppo2.json` | **92.3 % (89.9 to 94.2)** | **26.3 % (23.0 to 30.0)** |
 
-- **PPO is what helps.** Against Expert the final agent scores 16.8 points
+- **Most of the gain is PPO's.** Against Expert the final agent scores 16.8 points
   more than the published network on the same deals (+12.3 to +21.3) and
   11.8 more than the DMC network it started from (+7.0 to +16.5). It beats
   the published network head to head in 464 of 600 matches (77.3 %,
   73.8 to 80.5).
 - **Whole-match DMC on its own did not help against Expert:** the DMC
-  network scores the same as the start (-0.2 points, -4.0 to +3.8), though
-  it gains against Hard (+3.3, -0.8 to +7.7). Its value is as the fixed
-  proposal network for PPO.
-- **Letting the network choose the tribute and return already helps:** the
-  start plays its cards exactly as the published network does, with the
-  same pass rule, but chooses its tribute and return cards with the network
-  instead of a fixed rule, and scores 5.2 points more against Expert
+  network shows no gain on the start there (-0.2 points, -4.0 to +3.8) and
+  no clear one against Hard (+3.3, -0.8 to +7.7). Its use is as the fixed
+  proposal network for PPO, which also limits what PPO can learn ("The
+  two-move limit", below).
+- **Letting the network choose the card it returns already helps:** the
+  start plays its cards and pays tribute exactly as the published network
+  does, with the same pass rule, but chooses the card it hands back with the
+  network instead of a fixed rule, and scores 5.2 points more against Expert
   (+1.8 to +8.7).
 - **The longer PPO run was not clearly better than the 1-hour pilot:**
   +3.5 points against Expert (-1.5 to +8.3) and +0.2 against Hard
   (-2.8 to +3.2); head to head it wins 316 of 600 (52.7 %, 48.7 to
   56.6). Its checkpoints from iteration 400 to its last (2,807) scored
-  between 21.5 % and 27.5 % against Expert on the selection matches with no
-  trend, so three times the training levelled off rather than kept
-  climbing.
+  between 21.5 % and 27.5 % against Expert on 200 selection matches each,
+  too few to show a trend.
+  *Corrected December 25, 2026:* this said that training had levelled off.
+  It had not: both runs of "A second seed" climb over the same stretch (by
+  4.1 and 5.1 points per 1,000 iterations, 2.8 and 3.6 standard errors), and
+  a run 10 times as long won 49.3 % against Expert ("Longer training").
 - **Expert is still stronger:** the final agent wins about a quarter of
   whole matches against it.
 
@@ -312,13 +316,13 @@ deal against the original:
 | PPO seed 13 | 93.7 % (91.4 to 95.4) | 29.8 % (26.3 to 33.6) | +3.5 (-1.5 to +8.3) | 349 of 600, 58.2 % (54.2 to 62.0) |
 | Original, `ppo2.json` | 92.3 % (89.9 to 94.2) | 26.3 % (23.0 to 30.0) | | |
 
-- **The recipe reproduces.** Both new PPO agents score as well as the
-  original against Expert and Hard; no difference is clear of zero. The
-  original was not a lucky seed, and if anything sits a little below the
-  two replicates.
-- **Most of the luck is in the PPO stage.** The new DMC network scores
-  slightly below the original against Expert (-3.0 points, within noise),
-  yet the PPO run from it reaches the same level.
+- **The recipe reproduces, with real spread between seeds.** Against Expert
+  and Hard neither new agent differs clearly from the original, but seed 13
+  beats it head to head (58.2 %, 54.2 to 62.0) and by 1.1 points on the bots
+  below. The original was not a lucky seed; it sits a little below both.
+- **Two DMC networks cannot say which stage the luck comes from.** The new
+  one scores 3.0 points below the original against Expert, within noise
+  (-6.7 to +0.5), and the PPO run from it reaches the same level.
 - **A pick's selection score can run a few points high.** From iteration
   1,200 on, the checkpoints scored 22 % to 33 % on the selection matches.
   Seed 13's pick scored 34.3 % there and 29.8 % on fresh deals; seed 12's
@@ -351,8 +355,9 @@ Table: `results/benchmark/replicate.md`; every number:
   differences that are not fixed at 100 % whose interval excludes zero; with
   14 such comparisons, one is about what chance alone gives, so it is a hint
   rather than a finding.
-- **The weakness against ai2 belongs to the recipe, not the seed.** All three
-  networks win only 14 % to 19 % against ai2 (`results/benchmark/loss-study.md`
+- **The weakness against ai2 is not one seed's.** All three networks win only
+  14 % to 19 % against ai2, though the same recipe run 10 times as long wins
+  24.5 % (`results/benchmark/loss-study.md`
   explains how ai2 plays differently).
 - **Errors.** 4 of the 1,000 matches against ai8 stopped with a crash inside
   ai8's own code for each replicate, as in step 6 (7 for the original); they
@@ -393,8 +398,10 @@ ran at about 2,500 whole matches per core-hour (PPO) and 3,000 (DMC).
 ### What full scale would take
 
 DanZero trained for 30 days on 160 CPU cores and one GPU, about 115,000
-core-hours, roughly 6,000 times this step's training. At this pipeline's
-speed:
+core-hours, roughly 6,000 times this step's training. That leaves out what
+came before: with the Phase 1 network and the run behind the Phase 6 one
+(about 24 core-hours), `ppo2.json` took about 42, roughly 1/2,700 of
+DanZero's. At this pipeline's speed:
 
 | Budget | Core-hours | Whole matches, about | On this 4-core workspace |
 | --- | ---: | ---: | --- |
@@ -406,13 +413,51 @@ speed:
 The match counts are at this pipeline's speed and network size; DanZero's
 own count at its budget would differ.
 
-More of the same training is unlikely to be the best use of a larger
-budget. Both PPO runs levelled off at 22 % to 28 % against Expert on the
-selection matches, the 3-hour run no better than the 1-hour pilot on fresh
-deals, and the DMC stage did not gain against Expert. The changes most
-likely to need, and use, more compute are a pool of past versions and other
-agents to train against (opponent variety), a larger network, and search at
-play time: the endgame search agent is already the strongest agent here
-against the bots (90.6 %). Each is a reading of these runs, not a
-measured result, and each would be tested with the same selection and
-reporting split before being kept.
+*Corrected December 25, 2026.* This section ended by saying that more of the
+same training was unlikely to be the best use of a larger budget, and that
+other opponents to train against were more promising. Both were tested, and
+both came out the other way.
+
+### Longer training
+
+The PPO recipe behind `ppo2.json`, run 10 times as long (28,070 iterations,
+about 79 core-hours, `models/match/ppo-10x.json`), was planned and scored in
+the analysis round ([benchmark/README.md](../benchmark/README.md), "Training
+10 times as long"):
+
+- On `ai2`, `ai3` and `ai7` pooled it wins 68.8 %, against 60.1 %, 60.1 % and
+  62.6 % for the three networks above: 7.8 points more than their mean (+6.5
+  to +9.2 over deals). That interval leaves out the luck of the training run.
+  Counting each run as one draw from its recipe, it is +0.6 to +15.1.
+- Against Expert it wins 49.3 % (45.3 to 53.3) on this page's test matches,
+  and it beats `ppo2.json` in 70.3 % (66.6 to 73.8).
+
+@@SEEDS@@
+
+Training on against DanZero and Expert for as long as step 4's run gave no
+gain in the one run made (the same section, "Training against DanZero and
+Expert").
+
+### The two-move limit
+
+DanZero+ lets PPO choose among the 2 best moves of its DMC network, which had
+trained for 30 days, and this step copied that number. Our DMC network is far
+weaker (14.5 % against Expert), and whatever it does not rank first or second
+can never be played, however long PPO trains. A review measured how much that
+costs. DanZero's published network played under our networks' limits, choosing
+only among our DMC network's best k moves and always passing to a winning
+partner, against DanZero without limits (`agents/proposal_limit.mjs`, 100
+deals from both sides, our engine):
+
+| Moves offered | Wins against unlimited DanZero |
+| --- | --- |
+| 2 | 25 of 200 = 12.5 % (8.6 to 17.8) |
+| 5 | 64 of 200 = 32.0 % (25.9 to 38.8) |
+| all, with the pass rule | 92 of 200 = 46.0 % (39.2 to 52.9) |
+
+So even DanZero's judgement, held to two moves, loses to DanZero as our best
+networks do. It is not a strict ceiling, since a policy trained under the
+limit can adapt to it, but it means the losses to DanZero cannot be put down
+to too little training alone.
+
+@@TOPK@@

@@ -1,5 +1,8 @@
 // DanZero's published network as one of our agents.
 //
+// Translated, with changes, from code of guandan_mcc (Apache License 2.0;
+// THIRD_PARTY.md says which functions and what changed).
+//
 // DanZero (Lu et al., 2022, arXiv 2210.17087) plays through a client
 // program (DanZero+'s code, wintest/danzero/client0.py) that follows the
 // platform's messages, keeps its own record of the hand, turns it into 567

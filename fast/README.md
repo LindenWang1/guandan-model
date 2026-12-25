@@ -41,9 +41,14 @@ the up to 81 cards it cannot see, to judge whether a play can be beaten, so
    pair and straight rules and the returned object are the original code.
 
 So the list is the same list: the same plays, in the same order, with the same
-cards, wild-card readings and keys. Nothing else in the engine or the Expert
-AI is changed (`build.mjs` copies the rest byte for byte, and the test checks
-it), so the Expert AI in the copy uses the fast `moves()` too.
+cards, wild-card readings and keys.
+
+On December 25, 2026 it became faster again. Which templates can beat a play
+depends only on the level and the play, so that list is kept and reused. And
+the Expert AI's `isBoss()`, which only asks whether any unseen play that is
+not a bomb beats a move, now stops at the first one instead of listing them
+all. That one line is the only change to `expert-ai.js`; `build.mjs` copies
+the rest of the engine and the Expert AI byte for byte, and the test checks it.
 
 ## How It Is Checked
 
@@ -64,6 +69,9 @@ it), so the Expert AI in the copy uses the fast `moves()` too.
   Results: [results/fast/bench.json](../results/fast/bench.json).
 
 ## Results
+
+The checks were run again on the December 25 version: @@VERIFY@@. The speeds
+below are the first version's.
 
 | Check | Result |
 | --- | --- |
