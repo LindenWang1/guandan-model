@@ -6,6 +6,7 @@
 // Weights are trained in Python (ml/train_dmc.py) and saved as JSON; this file
 // only runs them, so the agent works in Node and in the browser alike.
 
+import { attachKernel } from "./kernel/layer.mjs";
 import { moves } from "../fast/dist/engine.js";
 import { _test } from "../fast/dist/expert-ai.js";
 import {
@@ -106,8 +107,9 @@ export function qValues(net, s, actions) {
 }
 
 // The same Q-values as qValues, faster for wide hidden layers (the version 2
-// agents): each layer is computed for all actions together, four outputs at a
-// time, so every input value read serves four sums. Each sum still adds the
+// agents): each layer is computed for all actions together, by the WebAssembly
+// kernel where there is one (agents/kernel/), otherwise four outputs at a time
+// so that every input value read serves four sums. Each sum still adds the
 // same terms in the same order as in qValues, so the results are identical.
 export function qValuesBatch(net, s, actions) {
   const { h, zState } = net,
@@ -115,6 +117,16 @@ export function qValuesBatch(net, s, actions) {
   if (n === 0) return [];
   zState.set(net.b1);
   addRows(net.ws, s, h, zState);
+  const inputs = (x) => {
+    for (let a = 0; a < n; a++) {
+      const z = x.subarray(a * h, a * h + h);
+      z.set(zState);
+      addRows(net.wa, actions[a], h, z);
+      for (let j = 0; j < h; j++) if (z[j] < 0) z[j] = 0;
+    }
+  };
+  if (net.kernel === undefined) net.kernel = attachKernel(net.rest);
+  if (net.kernel) return Array.from(net.kernel(inputs, n));
   const width = Math.max(h, ...net.rest.map((L) => L.out));
   if (!net.batchA || net.batchA.length < n * width) {
     net.batchA = new Float32Array(n * width);
@@ -123,12 +135,7 @@ export function qValuesBatch(net, s, actions) {
   let x = net.batchA,
     y = net.batchB,
     size = h;
-  for (let a = 0; a < n; a++) {
-    const z = x.subarray(a * h, a * h + h);
-    z.set(zState);
-    addRows(net.wa, actions[a], h, z);
-    for (let j = 0; j < h; j++) if (z[j] < 0) z[j] = 0;
-  }
+  inputs(x);
   for (let k = 0; k < net.rest.length; k++) {
     const L = net.rest[k],
       W = L.w,
