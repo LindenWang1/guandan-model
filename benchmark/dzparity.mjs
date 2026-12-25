@@ -66,10 +66,12 @@ for (const file of process.argv.slice(2)) {
           ? tributeIndex(msg)
           : backIndex(msg, state.myPos, tributeResult, (n) => ((random = true), 0));
       const c = cardDecisions[msg.stage];
-      c[0]++;
-      if (msg.actionList[ix]?.[2][0] !== given) {
-        if (random) c[2]++;
-        else c[1]++;
+      // A return the client draws at random cannot be checked, whether or not
+      // our own draw happens to give the same card.
+      if (random) c[2]++;
+      else {
+        c[0]++;
+        if (msg.actionList[ix]?.[2][0] !== given) c[1]++;
       }
       continue;
     }
@@ -113,6 +115,6 @@ for (const file of process.argv.slice(2)) {
     }
   }
   if (stateBad || choiceBad || listBad || engineChoiceBad || cardDecisions.tribute[1] || cardDecisions.back[1]) bad++;
-  console.log(`${file}: ${decisions} decisions, state differs ${stateBad}, choice differs ${choiceBad} (+${nearTies} near ties), largest value difference ${maxDiff.toExponential(2)}; our legal card sets differ ${listBad}, our choice differs ${engineChoiceBad}; tribute ${cardDecisions.tribute[0]} checked, ${cardDecisions.tribute[1]} differ; return ${cardDecisions.back[0]} checked, ${cardDecisions.back[1]} differ (+${cardDecisions.back[2]} where the client draws at random)`);
+  console.log(`${file}: ${decisions} decisions, state differs ${stateBad}, choice differs ${choiceBad} (+${nearTies} near ties), largest value difference ${maxDiff.toExponential(2)}; our legal card sets differ ${listBad}, our choice differs ${engineChoiceBad}; tribute ${cardDecisions.tribute[0]} checked, ${cardDecisions.tribute[1]} differ; return ${cardDecisions.back[0]} checked, ${cardDecisions.back[1]} differ (+${cardDecisions.back[2]} drawn at random by the client, not checked)`);
 }
 process.exit(bad ? 1 : 0);

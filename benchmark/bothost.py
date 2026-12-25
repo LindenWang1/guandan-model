@@ -147,7 +147,9 @@ class DMCNetwork:
 # With BOTHOST_TRACE set to a directory, the DanZero host writes every
 # message it receives and every decision of the network (the state without
 # the action, each legal action's cards and value, and the choice) to
-# <dir>/danzero-<name>-<seed>.jsonl, for tests/danzero.test.mjs. Off by default.
+# <dir>/danzero-<name>-<seed>-<n>.jsonl, for benchmark/dzparity.mjs. The name
+# and seed repeat between pairings, so <n> counts up to the first free file and
+# no trace overwrites another. Off by default.
 TRACE = None
 
 
@@ -310,7 +312,12 @@ def main():
         trace_dir = os.environ.get("BOTHOST_TRACE")
         if trace_dir:
             global TRACE
-            TRACE = open(os.path.join(trace_dir, "danzero-{}-{}.jsonl".format(args.name, args.seed)), "w")
+            n = 0
+            while TRACE is None:
+                try:
+                    TRACE = open(os.path.join(trace_dir, "danzero-{}-{}-{}.jsonl".format(args.name, args.seed, n)), "x")
+                except FileExistsError:
+                    n += 1
     cls = load_client(os.path.abspath(args.dir), args.client)
     url = "ws://127.0.0.1:23456/game/" + args.name
     if len(inspect.signature(cls.__init__).parameters) == 3:

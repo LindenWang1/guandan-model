@@ -18,7 +18,9 @@ for x in "A1 runs/averages/A1.json" "A2 runs/averages/A2.json" "Phase3 models/se
     --deals 2000 --first 620001 --levels 2 --workers 4 --out "$P4/choice/$1.json"
 done
 python3 ml/analysis_phase4.py choice --out .   # writes results/phase4/choice.json
-cp runs/averages/A1.json models/selfplay-phase4.json   # the kept version: A1
+# The kept version is A1. The committed network is never overwritten: in a fresh
+# copy (REPRODUCE.md) there is none, and the new one takes its place.
+[[ -f models/selfplay-phase4.json ]] || cp runs/averages/A1.json models/selfplay-phase4.json
 
 # 2. Step size: two more self-play-only runs, exactly as v3a and v3b otherwise.
 common=(--hours 3 --actors 2 --steps 400 --eps-start 0.05 --eps-decay-iters 100 --mix 0

@@ -24,6 +24,10 @@ if [ "$1" = replicates ]; then
 fi
 # The three scored networks, fixed before the run: its final network and iterations 14,030 and 2,000.
 RUN=runs/ppo-10x
+if [ ! -d "$RUN" ] && [ -f models/match/ppo-10x.json ]; then
+  # Without the training run (it is not committed): the committed copies, checked against the recorded sums.
+  sha256sum -c "$OUT/networks.sha256"
+else
 [ "$(tail -1 "$RUN/train_log.csv" | cut -d, -f1)" = 28070 ] || { echo "the run has not reached iteration 28,070"; exit 1; }
 cmp "$RUN/latest.json" "$RUN/checkpoints/iter_28070.json"
 for pair in "iter_28070 ppo-10x" "iter_14030 ppo-10x-i14030" "iter_02000 ppo-10x-i2000"; do
@@ -32,6 +36,7 @@ for pair in "iter_28070 ppo-10x" "iter_14030 ppo-10x-i14030" "iter_02000 ppo-10x
   cmp "$RUN/checkpoints/$1.json" "models/match/$2.json"
 done
 sha256sum models/match/ppo-10x.json models/match/ppo-10x-i14030.json models/match/ppo-10x-i2000.json > "$OUT/networks.sha256"
+fi
 for net in ppo-10x ppo-10x-i14030 ppo-10x-i2000; do
   for opp in ai3 ai7 danzero ai2; do run "$net-$opp" "$net.json vs bot:$opp"; done
 done

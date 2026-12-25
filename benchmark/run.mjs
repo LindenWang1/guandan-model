@@ -20,8 +20,9 @@
 // over --jobs processes. Every match is fully determined by its seeds, so a
 // rerun gives the same results.
 
+import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -77,7 +78,7 @@ export function seatsFor(pairing, side, matchSeed, env) {
 
 // An agent against itself would play the same match from both sides, so a
 // mirror pairing plays side A only.
-const isMirror = (p) => p.opponent === `agent:${p.agent}`;
+const isMirror = (p) => p.opponent === (p.agent.startsWith("bot:") ? p.agent : `agent:${p.agent}`);
 
 export function matchList(config, env) {
   const list = [];
@@ -231,6 +232,40 @@ function commitOf(dir) {
   }
 }
 
+// Tracked files that differ from the commit, so a result says when the code
+// that ran was not the code committed.
+function uncommitted(dir) {
+  try {
+    return execFileSync("git", ["-C", dir, "status", "--porcelain", "--untracked-files=no"])
+      .toString()
+      .split("\n")
+      .filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
+// The sha256 of every file of ours that a pairing's agents load (networks and
+// hand-guessing models), by the path written in the config.
+export function filesOf(config) {
+  const out = {};
+  for (const p of config.pairings)
+    for (const spec of [p.agent, p.opponent])
+      for (const [file] of spec.matchAll(/[\w./-]+\.json/g)) {
+        const path = resolve(ROOT, file);
+        if (!out[file] && existsSync(path)) out[file] = createHash("sha256").update(readFileSync(path)).digest("hex");
+      }
+  return out;
+}
+
+const said = (cmd, args) => {
+  try {
+    return execFileSync(cmd, args, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return null;
+  }
+};
+
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -291,6 +326,8 @@ async function main() {
     config,
     software: {
       repository: commitOf(ROOT),
+      uncommitted: uncommitted(ROOT),
+      files: filesOf(config),
       OpenGuanDan: commitOf(join(cache, "OpenGuanDan")),
       guandan_mcc: commitOf(join(cache, "guandan_mcc")),
       ...(config.pairings.some((p) => [p.agent, p.opponent].some((x) => bots[x.replace(/^bot:/, "")]?.repo === "Danzero_plus")) && {
@@ -298,6 +335,9 @@ async function main() {
       }),
       node: process.version,
       python: execFileSync("python3", ["--version"]).toString().trim(),
+      numpy: said("python3", ["-c", "import numpy; print(numpy.__version__)"]),
+      java: said("java", ["--version"])?.split("\n")[0] ?? null,
+      cpu: cpus()[0]?.model ?? null,
     },
     minutes: (Date.now() - t0) / 60000,
     ...(saved.length && { resumedWith: saved.length }),
