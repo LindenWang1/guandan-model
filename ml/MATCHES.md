@@ -237,6 +237,23 @@ agents are paired by deal with a bootstrap over the 300 deal sequences
 - **Expert is still stronger:** the final agent wins about a quarter of
   whole matches against it.
 
+*Added December 25, 2026: these matches were played against a weakened Expert.*
+Expert here hands back the weakest tribute card, as the web game's practice mode
+does. The game's online bots hand back the card that hurts their own hand least,
+and that alone wins 59.6 % of 1,000 matches on fresh deals against the Expert
+of these tables (56.5 to 62.6; sequences 740,000 to 740,499). Against that
+Expert, on the same deals as above (`ml/run_returns.sh`,
+`results/match/returns/`):
+
+| Agent | vs Expert, weakest card back | vs Expert, planned return | Difference, paired |
+| --- | --- | --- | --- |
+| `ppo2.json` | 26.3 % (23.0 to 30.0) | 15.0 % (12.4 to 18.1) | −11.3 points (−15.5 to −7.2) |
+| `ppo-10x.json` | 49.3 % (45.3 to 53.3) | 38.3 % (34.5 to 42.3) | −11.0 points (−16.2 to −5.8) |
+
+Comparisons between networks are not affected, since each met the same Expert.
+What changes is how close they are to it: no network here is level with the web
+game's best play.
+
 How the final agent was chosen: checkpoints of both PPO runs (every 200
 iterations of the pilot, every 400 of the 3-hour run, and each run's end)
 played 200 selection matches against Expert; the best two (iteration 2000 of the 3-hour run,
@@ -429,7 +446,8 @@ the analysis round ([benchmark/README.md](../benchmark/README.md), "Training
   62.6 % for the three networks above: 7.8 points more than their mean (+6.5
   to +9.2 over deals). That interval leaves out the luck of the training run.
   Counting each run as one draw from its recipe, it is +0.6 to +15.1.
-- Against Expert it wins 49.3 % (45.3 to 53.3) on this page's test matches,
+- Against Expert it wins 49.3 % (45.3 to 53.3) on this page's test matches
+  (38.3 %, 34.5 to 42.3, when Expert plans its tribute return, above),
   and it beats `ppo2.json` in 70.3 % (66.6 to 73.8).
 
 @@SEEDS@@

@@ -56,6 +56,25 @@ network ranks highest, which no document said was a limit. DanZero itself,
 held to those two moves, wins 12.5% against DanZero
 ([ml/MATCHES.md](ml/MATCHES.md), "The two-move limit").
 
+## A weakened opponent
+
+**Expert played every whole match with a handicap.** The web game's online bots
+plan which tribute card to hand back. The evaluation gave Expert, and the
+endgame search built on it, the practice mode's rule instead: always the
+weakest card. Found while checking the review's points, not by the reviewers.
+Planning the return alone wins 59.6% of 1,000 fresh matches against the old
+Expert (56.5 to 62.6), and the networks' results against Expert fall:
+
+| Agent | vs Expert as scored | vs Expert with the planned return |
+| --- | --- | --- |
+| `ppo2.json` | 26.3% (23.0 to 30.0) | 15.0% (12.4 to 18.1) |
+| `ppo-10x.json` | 49.3% (45.3 to 53.3) | 38.3% (34.5 to 42.3) |
+
+Single hands have no tribute, so nothing presented on December 8 is affected.
+Comparisons between networks stand, since they met the same Expert. The
+whole-match results of Expert and of the endgame search on OpenGuanDan are too
+low. @@RETURNSOGD@@
+
 ## A bug
 
 **Search sampled hands that the tribute rules out.** After a tribute everyone
