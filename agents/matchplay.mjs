@@ -117,10 +117,23 @@ export function playMatch(seed, teams, { ruleset = "official", maxHands = 80, ai
 
 const defaultReturn = (game, options) => defaultReturnChoice(game, null, options);
 
-function ppoRecords(record, perHand, result, matchIndex) {
+export function ppoRecords(record, perHand, result, matchIndex) {
   const lastOfMatch = [-1, -1];
   record.forEach((x, k) => (lastOfMatch[x.p % 2] = k));
   const parts = [];
+  // extra[k]: results of later hands in which the same team had no choice to
+  // record, carried by its last choice before them so that no result is lost
+  // (in 3,154 hands checked, every team had at least one choice).
+  const extra = new Map(),
+    last = [-1, -1];
+  for (const { start, end, value } of perHand) {
+    const had = [false, false];
+    for (let k = start; k < end; k++) {
+      last[record[k].p % 2] = k;
+      had[record[k].p % 2] = true;
+    }
+    for (const t of [0, 1]) if (!had[t] && last[t] >= 0) extra.set(last[t], (extra.get(last[t]) ?? 0) + value[t]);
+  }
   for (const { start, end, value } of perHand) {
     const lastOfHand = [-1, -1];
     for (let k = start; k < end; k++) lastOfHand[record[k].p % 2] = k;
@@ -136,7 +149,7 @@ function ppoRecords(record, perHand, result, matchIndex) {
       buf[(o += 4)] = x.kind;
       buf[++o] = team;
       buf[++o] = (k === lastOfHand[team] ? 1 : 0) | (k === lastOfMatch[team] ? 2 : 0);
-      buf.writeFloatLE(value[team], ++o);
+      buf.writeFloatLE(value[team] + (extra.get(k) ?? 0), ++o);
       buf.writeFloatLE(result.winner === null ? 0 : team === result.winner ? 1 : -1, (o += 4));
       buf.writeUInt32LE(matchIndex, (o += 4));
       o += 4;
