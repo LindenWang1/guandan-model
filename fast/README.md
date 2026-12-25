@@ -71,8 +71,12 @@ the rest of the engine and the Expert AI byte for byte, and the test checks it.
 
 ## Results
 
-The checks were run again on the December 25 version: @@VERIFY@@. The speeds
-below are the first version's.
+`verify.mjs` was run again on the December 25 version, with other seeds:
+400,000 random positions, 96 matches between all pairings of the four levels
+and the 139,396 positions met in them, with no disagreement
+([results/fast/verify-december25.json](../results/fast/verify-december25.json)).
+On those random positions `moves()` is 4.2 times as fast as the original, and
+the matches run 7.2 times as fast. The table below is the first version's.
 
 | Check | Result |
 | --- | --- |

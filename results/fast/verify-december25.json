@@ -1,0 +1,38 @@
+{
+  "started": "2026-12-25T13:03:19.341Z",
+  "seconds": 584.2,
+  "commit": "dbca8f35b6119e19de50745b59324d10900be065",
+  "node": "v22.24.0",
+  "seed": 77,
+  "random": {
+    "positions": 400000,
+    "movesListed": 15874753,
+    "bySize": {
+      "1-5": 59652,
+      "6-15": 118406,
+      "16-27": 141937,
+      "28-81": 80005
+    },
+    "slowSeconds": 130.7,
+    "fastSeconds": 31.3,
+    "speedup": 4.17
+  },
+  "matches": {
+    "pairings": 16,
+    "matchesPerPairing": 6,
+    "matches": 96,
+    "deals": 873,
+    "turns": 69698,
+    "gamesFinished": 96,
+    "realPositions": 139396,
+    "slowSeconds": 44.1,
+    "fastSeconds": 6.1,
+    "speedup": 7.21,
+    "traceHash": {
+      "slow": "fd533aa38cc0d2011aaa51d41209f37e4eaff950de99335df2f49c0bf9fca8c2",
+      "fast": "fd533aa38cc0d2011aaa51d41209f37e4eaff950de99335df2f49c0bf9fca8c2"
+    }
+  },
+  "disagreements": 0,
+  "problems": []
+}

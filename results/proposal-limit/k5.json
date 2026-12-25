@@ -1,0 +1,1215 @@
+{
+ "summary": {
+  "k": 5,
+  "proposal": "models/match/dmc.json",
+  "matches": 200,
+  "wins": 64,
+  "winRate": 0.32,
+  "ci95": [
+   0.2592642960770526,
+   0.38752026605354306
+  ]
+ },
+ "rows": [
+  {
+   "seed": 994000000,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000000,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000001,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000001,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 11
+  },
+  {
+   "seed": 994000002,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000002,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000003,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000003,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 15
+  },
+  {
+   "seed": 994000004,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000004,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000005,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000005,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 15
+  },
+  {
+   "seed": 994000006,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000006,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000007,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000007,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000008,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000008,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000009,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000009,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000010,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 8
+  },
+  {
+   "seed": 994000010,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 16
+  },
+  {
+   "seed": 994000011,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000011,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000012,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000012,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 16
+  },
+  {
+   "seed": 994000013,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000013,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 6
+  },
+  {
+   "seed": 994000014,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000014,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 5
+  },
+  {
+   "seed": 994000015,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000015,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 11
+  },
+  {
+   "seed": 994000016,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000016,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000017,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 9
+  },
+  {
+   "seed": 994000017,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000018,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000018,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000019,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000019,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000020,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000020,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000021,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000021,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 9
+  },
+  {
+   "seed": 994000022,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000022,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000023,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000023,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000024,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 9
+  },
+  {
+   "seed": 994000024,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000025,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000025,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000026,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000026,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 15
+  },
+  {
+   "seed": 994000027,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000027,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000028,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 14
+  },
+  {
+   "seed": 994000028,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 6
+  },
+  {
+   "seed": 994000029,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 15
+  },
+  {
+   "seed": 994000029,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 14
+  },
+  {
+   "seed": 994000030,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000030,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000031,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 16
+  },
+  {
+   "seed": 994000031,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000032,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000032,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000033,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 9
+  },
+  {
+   "seed": 994000033,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000034,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000034,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000035,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000035,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 8
+  },
+  {
+   "seed": 994000036,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000036,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000037,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000037,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000038,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000038,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000039,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000039,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000040,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000040,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000041,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000041,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 8
+  },
+  {
+   "seed": 994000042,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000042,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 15
+  },
+  {
+   "seed": 994000043,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 6
+  },
+  {
+   "seed": 994000043,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000044,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 14
+  },
+  {
+   "seed": 994000044,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000045,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000045,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000046,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000046,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000047,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000047,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000048,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000048,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000049,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000049,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000050,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000050,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 7
+  },
+  {
+   "seed": 994000051,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000051,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000052,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000052,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000053,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 15
+  },
+  {
+   "seed": 994000053,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000054,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 11
+  },
+  {
+   "seed": 994000054,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000055,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 11
+  },
+  {
+   "seed": 994000055,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000056,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 15
+  },
+  {
+   "seed": 994000056,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 7
+  },
+  {
+   "seed": 994000057,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000057,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000058,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000058,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000059,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000059,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 6
+  },
+  {
+   "seed": 994000060,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 15
+  },
+  {
+   "seed": 994000060,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 18
+  },
+  {
+   "seed": 994000061,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 5
+  },
+  {
+   "seed": 994000061,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000062,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000062,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000063,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 17
+  },
+  {
+   "seed": 994000063,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 16
+  },
+  {
+   "seed": 994000064,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000064,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000065,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000065,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000066,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 11
+  },
+  {
+   "seed": 994000066,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000067,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000067,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000068,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000068,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 11
+  },
+  {
+   "seed": 994000069,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000069,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 9
+  },
+  {
+   "seed": 994000070,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000070,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000071,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000071,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 18
+  },
+  {
+   "seed": 994000072,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000072,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000073,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 16
+  },
+  {
+   "seed": 994000073,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 16
+  },
+  {
+   "seed": 994000074,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000074,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 16
+  },
+  {
+   "seed": 994000075,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 6
+  },
+  {
+   "seed": 994000075,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000076,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 16
+  },
+  {
+   "seed": 994000076,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000077,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000077,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000078,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000078,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 7
+  },
+  {
+   "seed": 994000079,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 12
+  },
+  {
+   "seed": 994000079,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000080,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 15
+  },
+  {
+   "seed": 994000080,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000081,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 14
+  },
+  {
+   "seed": 994000081,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000082,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000082,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000083,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 14
+  },
+  {
+   "seed": 994000083,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000084,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000084,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000085,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000085,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000086,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000086,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000087,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000087,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 15
+  },
+  {
+   "seed": 994000088,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 6
+  },
+  {
+   "seed": 994000088,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 7
+  },
+  {
+   "seed": 994000089,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000089,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000090,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 7
+  },
+  {
+   "seed": 994000090,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000091,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 8
+  },
+  {
+   "seed": 994000091,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 16
+  },
+  {
+   "seed": 994000092,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000092,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000093,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 10
+  },
+  {
+   "seed": 994000093,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000094,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000094,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000095,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 7
+  },
+  {
+   "seed": 994000095,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 13
+  },
+  {
+   "seed": 994000096,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 8
+  },
+  {
+   "seed": 994000096,
+   "limitedTeam": 1,
+   "won": false,
+   "hands": 12
+  },
+  {
+   "seed": 994000097,
+   "limitedTeam": 0,
+   "won": false,
+   "hands": 11
+  },
+  {
+   "seed": 994000097,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 13
+  },
+  {
+   "seed": 994000098,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 10
+  },
+  {
+   "seed": 994000098,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 23
+  },
+  {
+   "seed": 994000099,
+   "limitedTeam": 0,
+   "won": true,
+   "hands": 17
+  },
+  {
+   "seed": 994000099,
+   "limitedTeam": 1,
+   "won": true,
+   "hands": 15
+  }
+ ]
+}
