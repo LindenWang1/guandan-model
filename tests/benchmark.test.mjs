@@ -389,7 +389,9 @@ test("run: a resumed run keeps each saved match once and drops a line cut off by
     const line = (id, winner) => JSON.stringify({ id, winner, hands: [1], resets: 0, seconds: [1] });
     // Saved out of order, one match twice, one not in the list, a blank line
     // and a last line cut off.
-    const lines = [line(list[2].id, 1), line(list[0].id, 0), line(list[0].id, 1), line("other | seed 9 | side A", 0)];
+    // A match whose seat was cut off is not a result either.
+    const cutOff = JSON.stringify({ id: list[1].id, winner: null, error: "seat 1 gave no answer within 900 s" });
+    const lines = [cutOff, line(list[2].id, 1), line(list[0].id, 0), line(list[0].id, 1), line("other | seed 9 | side A", 0)];
     writeFileSync(file, [...lines, "", `{"id":"${list[1].id}`].join("\n"));
     const saved = savedResults(file, list);
     assert.deepEqual(saved.map((r) => [r.id, r.winner]), [[list[2].id, 1], [list[0].id, 0]]);

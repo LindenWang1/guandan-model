@@ -61,7 +61,9 @@ held to those two moves, wins 12.5% against DanZero
 **Expert played every whole match with a handicap.** The web game's online bots
 plan which tribute card to hand back. The evaluation gave Expert, and the
 endgame search built on it, the practice mode's rule instead: always the
-weakest card. Found while checking the review's points, not by the reviewers.
+weakest card. (In the game's repository at the pinned commit `630b460`,
+`server/rooms.js` line 235 has bots call `chooseTributeReturn` and gives the
+weakest card only for people who are away.) Found while checking the review's points, not by the reviewers.
 Planning the return alone wins 59.6% of 1,000 fresh matches against the old
 Expert (56.5 to 62.6), and the networks' results against Expert fall:
 
@@ -90,7 +92,9 @@ it was scored, and stay. The fix and its measured effect are in
   way of training also depend on the luck of the run, which
   [results/benchmark/claims.md](results/benchmark/claims.md) now adds: the
   gain from 10 times the training, +7.8 points (+6.5 to +9.2 over deals), is
-  +0.6 to +15.1 with one run counted as one draw.
+  +0.6 to +15.1 with each run counted as one draw. That assumes both recipes
+  vary equally from run to run; if the longer one varies about 10% more, the interval
+  reaches 0.
 - **Many comparisons on the same 500 deals.** Tested together (Holm), the main
   differences between agents stay clear. These do not: search on DanZero's
   network against `ai2` (+5.0), the 10-times run ahead of the network search

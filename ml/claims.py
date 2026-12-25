@@ -7,13 +7,13 @@ deal (ml/stats.py). Many were made on the same 500 deals, most of them chosen
 after earlier results were seen, so a 95% interval that misses 0 is weaker
 evidence than it looks. The table gives Holm's adjusted p-value over all of
 them: a comparison with an adjusted p below 0.05 is called clear, the others
-suggestive at most. The step 8 primary was fixed before its run and is tested
-on its own, outside the family.
+suggestive at most. The step 8 primary and the main comparisons of the plans of December 25, 2026
+were fixed before their runs and are tested on their own, outside the family.
 
 It also gives each difference in Elo, because points shrink near 0% and 100%:
 going from 2% to 4% is a larger step than from 50% to 52%.
 
-The second table compares training recipes, with an interval over training
+The last table compares training recipes, with an interval over training
 runs beside the one over deals, since a rerun of a recipe gives another
 network. Writes <out>.md and <out>-summary.json.
 """
@@ -44,6 +44,14 @@ FAMILY = [
     ("pool", "control", HARD), ("control", "network", HARD),
     ("dzsearch", "danzero", ["ai2"]),
     ("danzero", "endgame", HARD), ("danzero", "long", HARD),
+    ("search2", "endgame", DZ), ("expertplanned", "expert", DZ),
+    ("search10x", "long", DZ), ("search10x", "endgame", DZ),
+    *[(a, b, [o]) for a, b in (("search2", "endgame"), ("expertplanned", "expert"), ("search10x", "long")) for o in HARD],
+]
+# Main comparisons of benchmark/search2-preregistration.md and search10x-preregistration.md.
+PLANNED = [
+    ("search2", "endgame", HARD), ("expertplanned", "expert", HARD),
+    ("search10x", "long", HARD), ("search10x", "endgame", HARD),
 ]
 STEP4 = ["network", "ppo12", "ppo13"]
 
@@ -67,14 +75,14 @@ def main() -> None:
         won = [w for o in opps for d in runs[key][o].values() for w in d if w is not None]
         return sum(won) / len(won)
 
-    rows = []
-    for a, b, opps in FAMILY:
-        if any(o not in runs[k] for k in (a, b) for o in opps):
-            continue
-        name = f"{a} minus {b}, {'+'.join(opps)}"
-        d = paired_diff([runs[a][o] for o in opps], [runs[b][o] for o in opps], name)
-        ra, rb = rate(a, opps), rate(b, opps)
-        rows.append({"agent": a, "against": b, "opponents": opps, "rates": [ra, rb], "elo": elo(ra) - elo(rb), **d})
+    def compare(a: str, b: str, opps: list[str]) -> dict:
+        # Rates and Elo on the deals both agents finished, like the difference.
+        d = paired_diff([runs[a][o] for o in opps], [runs[b][o] for o in opps], f"{a} minus {b}, {'+'.join(opps)}")
+        return {"agent": a, "against": b, "opponents": opps, "elo": elo(d["rates"][0]) - elo(d["rates"][1]), **d}
+
+    ready = lambda c: all(o in runs[k] for k in c[:2] for o in c[2])
+    planned = [compare(*c) for c in PLANNED if ready(c)]
+    rows = [compare(*c) for c in FAMILY if ready(c)]
     for r, q in zip(rows, holm([r["p"] for r in rows])):
         r["holm"] = q
         r["clear"] = q < 0.05
@@ -94,14 +102,26 @@ def main() -> None:
         recipes.append(entry)
 
     with open(args.out + "-summary.json", "w") as f:
-        json.dump({"family": rows, "recipes": recipes}, f, indent=1)
+        json.dump({"planned": planned, "family": rows, "recipes": recipes}, f, indent=1)
         f.write("\n")
 
     pts = lambda x: f"{100 * x:+.1f}"
     ps = lambda p: "< 0.001" if p < 0.001 else f"{p:.3f}"
     names = {"danzero": "DanZero"}
-    lines = [f"{len(rows)} comparisons on the step 6 deals, paired by deal. Points of win rate with a 95% interval over",
-             "deals; Holm's adjusted p-value over the whole table. Clear means an adjusted p below 0.05.", "",
+    lines = []
+    if planned:
+        lines += ["Comparisons fixed before their matches were played, paired by deal: points of win rate with a 95% interval",
+                  "over deals. A gain counts only if its interval is above 0.", "",
+                  "| Agent | Compared with | Opponents | Deals | Win rates | Difference, points | Elo | p |",
+                  "|---|---|---|---:|---|---|---:|---:|"]
+        for r in planned:
+            lines.append(f"| {labels[r['agent']]} | {labels[r['against']]} | {', '.join(names.get(o, o) for o in r['opponents'])} | {r['deals']} | "
+                         f"{100 * r['rates'][0]:.1f}% and {100 * r['rates'][1]:.1f}% | {pts(r['points'])} ({pts(r['ci95'][0])} to {pts(r['ci95'][1])}) | "
+                         f"{r['elo']:+.0f} | {ps(r['p'])} |")
+        lines.append("")
+    lines += [f"{len(rows)} other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were",
+             "seen. Points of win rate with a 95% interval over deals; Holm's adjusted p-value over this table. Clear means",
+             "an adjusted p below 0.05. Win rates are on the deals both agents finished.", "",
              "| Agent | Compared with | Opponents | Win rates | Difference, points | Elo | p | Adjusted p | |",
              "|---|---|---|---|---|---:|---:|---:|---|"]
     for r in rows:
@@ -109,7 +129,8 @@ def main() -> None:
                      f"{100 * r['rates'][0]:.1f}% and {100 * r['rates'][1]:.1f}% | {pts(r['points'])} ({pts(r['ci95'][0])} to {pts(r['ci95'][1])}) | "
                      f"{r['elo']:+.0f} | {ps(r['p'])} | {ps(r['holm'])} | {'clear' if r['clear'] else 'not clear'} |")
     lines += ["", "Training recipes on ai2, ai3 and ai7 pooled. The interval over runs treats every training run as one draw",
-              "from its recipe and assumes both recipes spread equally from run to run.", "",
+              "from its recipe and assumes both recipes spread equally from run to run. With one new run that cannot be",
+              "checked, and if the new recipe spreads 1.5 times as much, the interval covers the truth 91% of the time, not 95%.", "",
               "| Recipe | Runs, win rate | Compared runs | Each new run minus their mean, over deals | Mean difference, over runs |",
               "|---|---|---|---|---|"]
     for e in recipes:

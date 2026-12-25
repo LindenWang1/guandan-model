@@ -48,6 +48,12 @@ ALL = [f"ai{i}" for i in range(1, 10)]
 
 # label, short key, {opponent: path relative to --root}
 AGENTS = [
+    ("Endgame search 2: learned hands, lighter gate, planned return (250 deals)", "search2",
+     {b: f"search2/search2-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
+    ("Search on the 10-times network (250 deals)", "search10x",
+     {b: f"search10x/search10x-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
+    ("Expert with the planned return (250 deals)", "expertplanned",
+     {b: f"returns/expert-planned-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
     ("Search on DanZero's network", "dzsearch",
      {"danzero": "dzsearch/dzsearch-danzero.json", "ai2": "dzsearch/dzsearch-ai2.json"}),
     ("DanZero (published network)", "danzero",

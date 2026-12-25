@@ -76,16 +76,17 @@ def pooled_rate(dls: list[dict], name: str) -> dict:
 
 
 def diff_rows(a: list[dict], b: list[list[dict]]) -> np.ndarray:
-    """Per seed: (a's wins minus the mean wins of the agents in b, matches), over the
-    opponents where every agent finished both matches. a[o] and b[j][o] are
+    """Per seed: (a's wins minus the mean wins of the agents in b, matches, a's wins, their
+    mean wins), over the opponents where every agent finished both matches. a[o] and b[j][o] are
     deals() for opponent o."""
     seeds = sorted(set().union(*a))
-    rows = np.zeros((len(seeds), 2))
+    rows = np.zeros((len(seeds), 4))
     for o, da in enumerate(a):
         others = [x[o] for x in b]
         for i, s in enumerate(seeds):
             if all(s in d and None not in d[s] for d in (da, *others)):
-                rows[i] += (sum(da[s]) - np.mean([sum(d[s]) for d in others]), 2)
+                won, theirs = sum(da[s]), np.mean([sum(d[s]) for d in others])
+                rows[i] += (won - theirs, 2, won, theirs)
     return rows[rows[:, 1] > 0]
 
 
@@ -94,12 +95,14 @@ def paired_diff(a: list[dict], b: list[dict] | list[list[dict]], name: str) -> d
     if isinstance(b[0], dict):
         b = [b]
     rows = diff_rows(a, b)
-    boots = ratio_boot(rows, rng_for(name))
+    boots = ratio_boot(rows[:, :2], rng_for(name))
     lo, hi = np.percentile(boots, [2.5, 97.5])
     est = rows[:, 0].sum() / rows[:, 1].sum()
+    n = rows[:, 1].sum()
+    rates = [float(rows[:, 2].sum() / n), float(rows[:, 3].sum() / n)]
     # Two-sided p from the normal approximation to the same resampled estimate.
     p = 2 * st.norm.sf(abs(est) / boots.std(ddof=1)) if boots.std() > 0 else 1.0
-    return {"deals": int(rows[:, 1].sum() / 2), "points": float(est), "ci95": [float(lo), float(hi)],
+    return {"deals": int(rows[:, 1].sum() / 2), "points": float(est), "rates": rates, "ci95": [float(lo), float(hi)],
             "se": float(boots.std(ddof=1)), "p": float(p)}
 
 

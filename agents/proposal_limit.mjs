@@ -7,7 +7,9 @@
 // (ml/train_ppo.py). This asks what a much stronger judge could do under that
 // limit: DanZero's published network plays, but only among the proposal's k
 // best moves (and with our pass rule), against DanZero without any limit.
-// --k 0 keeps the pass rule and lifts the limit. Whole matches in our engine
+// --k 0 keeps the rest of what binds our networks: the pass rule, one choice of
+// cards per combination, and going out whenever a move does. The tribute return
+// is DanZero's own, though our networks' top_k binds it too. Whole matches in our engine
 // under the official rules, every deal from both sides.
 //
 // It is not a hard ceiling: a policy trained under the limit could adapt to it.

@@ -13,6 +13,10 @@ git clone -q . "$TO"
 cd "$TO"
 mv results results-committed
 mkdir results
+# Files that a listed script compares with but does not make again.
+for f in benchmark/step4.json benchmark/step8/networks.sha256 match/ppo2-vs-expert.json; do
+  mkdir -p "results/$(dirname "$f")" && cp "results-committed/$f" "results/$f"
+done
 # The Phase 1 training curve, which analysis_eval.py plots, comes from training.
 cp results-committed/learning_curve.csv results-committed/train_log.csv results/
 if [[ ${2:-} == --no-models ]]; then mv models models-committed && mkdir models; fi

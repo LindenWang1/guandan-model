@@ -259,6 +259,7 @@ export function dzSearchFromSpec(spec, readJson) {
     const [k, v] = part.split("=");
     if (v === undefined) throw Error(`dzsearch option without a value: ${part}`);
     o[k] = ["belief", "sampler", "model"].includes(k) ? v : Number(v);
+    if (Number.isNaN(o[k])) throw Error(`${k} needs a number, not ${v}`);
   }
   const { belief, model = ".cache/benchmark/Danzero_plus/wintest/danzero/q_network.ckpt", ...rest } = o;
   for (const k of Object.keys(rest)) if (!(k in DEFAULT_DZSEARCH)) throw Error(`Unknown dzsearch option ${k}`);

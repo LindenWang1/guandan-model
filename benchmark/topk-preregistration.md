@@ -24,3 +24,12 @@ the same recipe with top-k 2. Those three were each the best of their run's chec
   is credited with a gain only if that interval is above 0.
 - Secondary: the same against DanZero; the difference paired by deal, whose interval covers the deals only; each bot.
 - If the primary is a gain, a longer run with top-k 5 is worth its cost and would be planned separately.
+
+## Added December 25, 2026, about iteration 600 of 2,807, before any of these networks played a scored match
+A reviewer pointed out that "one change" is not exact. ppo12 started from, and chooses among the moves of, a second DMC network
+(`models/replicate/dmc11.json`); ppo2, ppo13 and the three new runs all use `dmc.json`. So the primary's interval mixes in the
+luck of that DMC network on one side only. The primary stays as planned. Beside it, the same comparison without ppo12 (3
+degrees of freedom) is reported, and if the two disagree about a gain, no gain is credited. The runs use the code of
+commit cf1a687. A run that does not finish is reported with its last iteration and not scored; the primary then uses the runs
+that did. Matches that a bot's crash cuts off are dropped from both sides of their deal, as everywhere (`diff_rows` in
+ml/stats.py).

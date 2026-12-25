@@ -26,3 +26,11 @@ tuned on these deals or against these opponents.
 - Secondary: both against DanZero, and each bot on its own. All of them join the family in `ml/claims.py`.
 - What the comparison cannot say: which of the three changes made a difference on these opponents. The tuning run compares the
   first two against Expert; the second outcome measures the third.
+
+## Added December 25, 2026, before any match of endgame search 2
+- If both 12 and 20 cards qualify, 12 is taken. The versions dealt without the hand-guessing model (`facts-20`, `shuffle-20`) show
+  what the model adds and cannot be chosen; if one of them beat the learned versions, that would be reported.
+- The primary and the second outcome stand on their own intervals and are not part of the Holm family in `ml/claims.py`. The
+  secondary ones are.
+- Matches that a bot's crash cuts off are dropped from both sides of their deal (`diff_rows` in ml/stats.py). Expert with the
+  planned return plays the code of commit dba5801; the commit of endgame search 2 is added with its settings.

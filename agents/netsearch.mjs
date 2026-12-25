@@ -195,6 +195,7 @@ export function netSearchFromSpec(spec, readJson) {
     const [k, v] = part.split("=");
     if (v === undefined) throw Error(`netsearch option without a value: ${part}`);
     o[k] = ["weights", "belief", "sampler"].includes(k) ? v : Number(v);
+    if (Number.isNaN(o[k])) throw Error(`${k} needs a number, not ${v}`);
   }
   const { weights = "models/match/ppo2.json", belief, ...rest } = o;
   for (const k of Object.keys(rest))

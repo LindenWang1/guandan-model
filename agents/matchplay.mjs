@@ -122,8 +122,9 @@ export function ppoRecords(record, perHand, result, matchIndex) {
   record.forEach((x, k) => (lastOfMatch[x.p % 2] = k));
   const parts = [];
   // extra[k]: results of later hands in which the same team had no choice to
-  // record, carried by its last choice before them so that no result is lost
-  // (in 3,154 hands checked, every team had at least one choice).
+  // record, carried by its last choice before them (in 3,154 hands checked, every
+  // team had at least one choice). A hand before a team's first choice has
+  // no choice to credit and is left out.
   const extra = new Map(),
     last = [-1, -1];
   for (const { start, end, value } of perHand) {

@@ -16,7 +16,7 @@ sh benchmark/fetch.sh                     # OpenGuanDan and the bots, for the be
 npm test                                          # rules, agents, benchmark, and recorded games replayed
 python -m unittest discover -s tests/python       # training and statistics code
 python ml/check_parity.py && python ml/check_parity2.py   # Node and PyTorch give the same scores
-sh ml/rebuild_tables.sh && git diff --exit-code results   # every benchmark table, from the match files
+sh ml/rebuild_tables.sh && git diff --exit-code results   # the benchmark tables since step 6, from the match files
 python ml/step6_check.py                          # step 6, by a separate script
 
 python ml/analysis_deals.py --hands data/expert_selfplay.csv --out .
@@ -65,6 +65,11 @@ python ml/train_dmc.py --run runs/selfplay-v1 --hours 5 --steps 400
 python ml/eval_checkpoints.py --run runs/selfplay-v1 --every 50
 cp runs/selfplay-v1/learning_curve.csv runs/selfplay-v1/train_log.csv results/   # what analysis_eval.py plots
 ```
+
+In a copy without models, each phase also needs the network the phase before
+chose, copied into `models/` under the name [models/README.md](models/README.md)
+gives it (Phase 1's kept checkpoint is `models/selfplay.json`, for example).
+The scripts do not make that choice for you.
 
 Phases 2 to 6 are `bash ml/run_phase2.sh` to `run_phase6.sh` (12, 3, 3, 8 and
 6.5 hours), in that order, in a fresh copy made with `--no-models`. The

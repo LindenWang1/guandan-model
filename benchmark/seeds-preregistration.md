@@ -30,3 +30,12 @@ Differences are paired by deal and pooled over ai2, ai3 and ai7 with equal weigh
   network over the same run's iteration 2,000, each with a 95% t interval over runs (2 degrees of freedom), which covers
   training luck; the spread between runs; and every network against DanZero and each bot alone.
 - Seed 70 was seen before this plan was written, so the secondary intervals over three runs are not independent of it.
+
+## Added December 25, 2026, at about iteration 1,010 of both runs, before any of these networks played a scored match
+- The gain over the step 4 mean takes its interval from `new_run_interval` in ml/stats.py (4 degrees of freedom), which counts
+  the luck of the step 4 runs too; the interval with 2 degrees of freedom named above treats their mean as exact and would be
+  too narrow. The gain over the same run's iteration 2,000 keeps 2 degrees of freedom.
+- "Step 8's own rule" resampled the deals of each bot apart; ml/stats.py now resamples a deal across bots, since the bots share
+  the deals. For seed 70 both give +6.5 to +9.2.
+- The runs use the code of commit d4dda66. An unfinished run counts as neither credited nor not credited: "replicated", "partly"
+  and "not" are said only if both finish.

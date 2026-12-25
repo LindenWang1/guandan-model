@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds every benchmark table from the committed match files, in a few
+# Rebuilds the benchmark tables since step 6 from the committed match files, in a few
 # minutes. The files must come out unchanged: git diff -- results shows
 # nothing (the GitHub workflow checks that).
 set -e

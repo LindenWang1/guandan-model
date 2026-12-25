@@ -98,6 +98,9 @@ export function matchList(config, env) {
   return list;
 }
 
+// Seat failures that a busy machine or a stop can cause.
+const INTERRUPTED = /gave no answer|exited|closed its input/;
+
 // The results already saved in a --resume file: one JSON line per finished
 // match, as the driver gave it. Only lines for matches still in the list
 // count, a match saved twice counts once, and a last line cut off by a stop
@@ -114,7 +117,9 @@ export function savedResults(file, matches) {
     } catch {
       continue;
     }
-    if (r && wanted.has(r.id) && !byId.has(r.id)) byId.set(r.id, r);
+    // A match whose seat stopped answering is played again; if the bot itself
+    // crashed, it crashes again.
+    if (r && wanted.has(r.id) && !byId.has(r.id) && !INTERRUPTED.test(r.error ?? "")) byId.set(r.id, r);
   }
   return [...byId.values()];
 }
@@ -266,6 +271,36 @@ const said = (cmd, args) => {
   }
 };
 
+// What plays: our commit and files, the competition's, and the programs.
+function softwareOf(config, { cache, bots }) {
+  return {
+    repository: commitOf(ROOT),
+    uncommitted: uncommitted(ROOT),
+    files: filesOf(config),
+    OpenGuanDan: commitOf(join(cache, "OpenGuanDan")),
+    guandan_mcc: commitOf(join(cache, "guandan_mcc")),
+    ...(config.pairings.some((p) => [p.agent, p.opponent].some((x) => bots[x.replace(/^bot:/, "")]?.repo === "Danzero_plus")) && {
+      Danzero_plus: commitOf(join(cache, "Danzero_plus")),
+    }),
+    node: process.version,
+    python: execFileSync("python3", ["--version"]).toString().trim(),
+    numpy: said("python3", ["-c", "import numpy; print(numpy.__version__)"]),
+    java: said("java", ["--version"])?.split("\n")[0] ?? null,
+    cpu: cpus()[0]?.model ?? null,
+  };
+}
+
+const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+
+// The software of each earlier start of a resumed run.
+function savedStarts(file) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8")
+    .split("\n")
+    .filter((l) => l.startsWith('{"started":'))
+    .map((l) => JSON.parse(l));
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -290,6 +325,8 @@ async function main() {
   const partial = values.out.replace(/\.json$/, "") + ".partial.jsonl";
   const saved = values.resume ? savedResults(partial, matches) : [];
   const done = new Set(saved.map((r) => r.id));
+  const software = softwareOf(config, { cache, bots }),
+    starts = values.resume ? savedStarts(partial) : [];
   const todo = matches.filter((m) => !done.has(m.id));
   let save;
   if (values.resume) {
@@ -298,6 +335,7 @@ async function main() {
     const text = existsSync(partial) ? readFileSync(partial, "utf8") : "";
     if (text && !text.endsWith("\n")) appendFileSync(partial, "\n");
     save = (r) => appendFileSync(partial, JSON.stringify(r) + "\n");
+    save({ started: new Date().toISOString(), software });
     if (saved.length) process.stderr.write(`resuming: ${saved.length} of ${matches.length} matches saved in ${partial}\n`);
   }
   const jobs = Math.max(1, Number(values.jobs));
@@ -322,23 +360,14 @@ async function main() {
   const order = new Map(matches.map((m, i) => [m.id, i]));
   results.sort((a, b) => order.get(a.id) - order.get(b.id));
   const summary = summarise(config, matches, results);
+  const atEnd = softwareOf(config, { cache, bots });
   const out = {
     config,
-    software: {
-      repository: commitOf(ROOT),
-      uncommitted: uncommitted(ROOT),
-      files: filesOf(config),
-      OpenGuanDan: commitOf(join(cache, "OpenGuanDan")),
-      guandan_mcc: commitOf(join(cache, "guandan_mcc")),
-      ...(config.pairings.some((p) => [p.agent, p.opponent].some((x) => bots[x.replace(/^bot:/, "")]?.repo === "Danzero_plus")) && {
-        Danzero_plus: commitOf(join(cache, "Danzero_plus")),
-      }),
-      node: process.version,
-      python: execFileSync("python3", ["--version"]).toString().trim(),
-      numpy: said("python3", ["-c", "import numpy; print(numpy.__version__)"]),
-      java: said("java", ["--version"])?.split("\n")[0] ?? null,
-      cpu: cpus()[0]?.model ?? null,
-    },
+    software,
+    // Seats start afresh for every match, so code changed during a run also
+    // changed the players.
+    ...(changed(software, atEnd) && { softwareAtEnd: atEnd }),
+    ...(starts.length && { earlierStarts: starts }),
     minutes: (Date.now() - t0) / 60000,
     ...(saved.length && { resumedWith: saved.length }),
     summary,

@@ -1,5 +1,6 @@
-26 comparisons on the step 6 deals, paired by deal. Points of win rate with a 95% interval over
-deals; Holm's adjusted p-value over the whole table. Clear means an adjusted p below 0.05.
+26 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
+seen. Points of win rate with a 95% interval over deals; Holm's adjusted p-value over this table. Clear means
+an adjusted p below 0.05. Win rates are on the deals both agents finished.
 
 | Agent | Compared with | Opponents | Win rates | Difference, points | Elo | p | Adjusted p | |
 |---|---|---|---|---|---:|---:|---:|---|
@@ -26,12 +27,13 @@ deals; Holm's adjusted p-value over the whole table. Clear means an adjusted p b
 | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | Search on the network, budget 600 (step 6) | DanZero | 6.6% and 4.0% | +2.6 (+0.7 to +4.5) | +92 | 0.008 | 0.086 | not clear |
 | Network trained on against DanZero and Expert (analysis round, step 6) | Network trained on against itself (analysis round, step 6 control) | ai2, ai3, ai7 | 59.4% and 61.3% | -1.9 (-3.7 to -0.1) | -14 | 0.039 | 0.270 | not clear |
 | Network trained on against itself (analysis round, step 6 control) | Network alone (step 4, ppo2) | ai2, ai3, ai7 | 61.3% and 60.1% | +1.2 (-0.5 to +2.9) | +9 | 0.179 | 1.000 | not clear |
-| Search on DanZero's network | DanZero (published network) | ai2 | 82.2% and 76.2% | +5.0 (+0.8 to +9.2) | +64 | 0.020 | 0.183 | not clear |
+| Search on DanZero's network | DanZero (published network) | ai2 | 82.2% and 77.2% | +5.0 (+0.8 to +9.2) | +54 | 0.020 | 0.183 | not clear |
 | DanZero (published network) | Search, the step 2 baseline (endgame search over Expert) | ai2, ai3, ai7 | 91.6% and 74.5% | +17.1 (+15.8 to +18.5) | +230 | < 0.001 | < 0.001 | clear |
 | DanZero (published network) | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | ai2, ai3, ai7 | 91.6% and 68.8% | +22.9 (+21.4 to +24.4) | +279 | < 0.001 | < 0.001 | clear |
 
 Training recipes on ai2, ai3 and ai7 pooled. The interval over runs treats every training run as one draw
-from its recipe and assumes both recipes spread equally from run to run.
+from its recipe and assumes both recipes spread equally from run to run. With one new run that cannot be
+checked, and if the new recipe spreads 1.5 times as much, the interval covers the truth 91% of the time, not 95%.
 
 | Recipe | Runs, win rate | Compared runs | Each new run minus their mean, over deals | Mean difference, over runs |
 |---|---|---|---|---|

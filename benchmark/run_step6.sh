@@ -10,8 +10,8 @@
 # Each agent and bot is its own run and file in results/benchmark/step6/, and
 # a file that already exists is kept, so the script can be started again
 # after a stop and carries on with the runs left. Every match is fixed by its
-# seeds, so a rerun gives the same results. About 23 hours on 4 cores: about
-# 5 for the network alone and 26 for search.
+# seeds, so a rerun gives the same results. About 23 hours on 4 cores: 3
+# for the network alone and 20 for search.
 set -e
 cd "$(dirname "$0")/.."
 JOBS="${JOBS:-4}"

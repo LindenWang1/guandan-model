@@ -445,7 +445,8 @@ the analysis round ([benchmark/README.md](../benchmark/README.md), "Training
 - On `ai2`, `ai3` and `ai7` pooled it wins 68.8 %, against 60.1 %, 60.1 % and
   62.6 % for the three networks above: 7.8 points more than their mean (+6.5
   to +9.2 over deals). That interval leaves out the luck of the training run.
-  Counting each run as one draw from its recipe, it is +0.6 to +15.1.
+  Counting each run as one draw from its recipe, it is +0.6 to +15.1, if both
+  recipes vary equally from run to run, which one long run cannot show.
 - Against Expert it wins 49.3 % (45.3 to 53.3) on this page's test matches
   (38.3 %, 34.5 to 42.3, when Expert plans its tribute return, above),
   and it beats `ppo2.json` in 70.3 % (66.6 to 73.8).
@@ -463,15 +464,16 @@ trained for 30 days, and this step copied that number. Our DMC network is far
 weaker (14.5 % against Expert), and whatever it does not rank first or second
 can never be played, however long PPO trains. A review measured how much that
 costs. DanZero's published network played under our networks' limits, choosing
-only among our DMC network's best k moves and always passing to a winning
-partner, against DanZero without limits (`agents/proposal_limit.mjs`, 100
-deals from both sides, our engine):
+only among our DMC network's best k moves, against DanZero without limits (`agents/proposal_limit.mjs`, 100
+deals from both sides, our engine). It also got their other limits: it always
+passes to a winning partner, has one choice of cards for each combination, and
+goes out whenever a move does.
 
 | Moves offered | Wins against unlimited DanZero |
 | --- | --- |
 | 2 | 25 of 200 = 12.5 % (8.6 to 17.8) |
 | 5 | 64 of 200 = 32.0 % (25.9 to 38.8) |
-| all, with the pass rule | 92 of 200 = 46.0 % (39.2 to 52.9) |
+| all, with the other limits | 92 of 200 = 46.0 % (39.2 to 52.9) |
 
 So even DanZero's judgement, held to two moves, loses to DanZero as our best
 networks do. It is not a strict ceiling, since a policy trained under the
