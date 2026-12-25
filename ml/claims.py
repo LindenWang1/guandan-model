@@ -44,6 +44,8 @@ FAMILY = [
     ("pool", "control", HARD), ("control", "network", HARD),
     ("dzsearch", "danzero", ["ai2"]),
     ("danzero", "endgame", HARD), ("danzero", "long", HARD),
+    ("search2", "expertplanned", HARD), ("search2", "expertplanned", DZ), ("danzero", "search2", HARD),
+    ("expertplanned", "long", HARD), ("expertplanned", "endgame", HARD),
     ("search2", "endgame", DZ), ("expertplanned", "expert", DZ),
     ("search10x", "long", DZ), ("search10x", "endgame", DZ),
     *[(a, b, [o]) for a, b in (("search2", "endgame"), ("expertplanned", "expert"), ("search10x", "long")) for o in HARD],

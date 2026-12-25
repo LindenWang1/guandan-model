@@ -5,7 +5,7 @@ over deals. A gain counts only if its interval is above 0.
 |---|---|---|---:|---|---|---:|---:|
 | Expert with the planned return (250 deals) | Expert (web game) | ai2, ai3, ai7 | 1,500 | 71.5% and 64.6% | +6.9 (+4.6 to +9.3) | +56 | < 0.001 |
 
-31 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
+33 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
 seen. Points of win rate with a 95% interval over deals; Holm's adjusted p-value over this table. Clear means
 an adjusted p below 0.05. Win rates are on the deals both agents finished.
 
@@ -13,32 +13,34 @@ an adjusted p below 0.05. Win rates are on the deals both agents finished.
 |---|---|---|---|---|---:|---:|---:|---|
 | Search on the network, budget 600 (step 6) | Network alone (step 4, ppo2) | ai2 | 21.2% and 14.5% | +6.7 (+3.8 to +9.5) | +80 | < 0.001 | < 0.001 | clear |
 | Search on the network, budget 600 (step 6) | Network alone (step 4, ppo2) | ai3 | 92.6% and 78.1% | +14.5 (+11.7 to +17.3) | +218 | < 0.001 | < 0.001 | clear |
-| Search on the network, budget 600 (step 6) | Network alone (step 4, ppo2) | ai7 | 91.7% and 87.6% | +4.1 (+1.6 to +6.6) | +78 | 0.001 | 0.018 | clear |
-| Search on the network, budget 600 (step 6) | Network alone (step 4, ppo2) | DanZero | 4.0% and 2.2% | +1.8 (+0.3 to +3.3) | +107 | 0.019 | 0.201 | not clear |
+| Search on the network, budget 600 (step 6) | Network alone (step 4, ppo2) | ai7 | 91.7% and 87.6% | +4.1 (+1.6 to +6.6) | +78 | 0.001 | 0.019 | clear |
+| Search on the network, budget 600 (step 6) | Network alone (step 4, ppo2) | DanZero | 4.0% and 2.2% | +1.8 (+0.3 to +3.3) | +107 | 0.019 | 0.219 | not clear |
 | Search on the network, budget 1,200 | Search on the network, budget 600 (step 6) | ai2 | 19.2% and 21.2% | -2.0 (-5.2 to +1.2) | -22 | 0.213 | 1.000 | not clear |
-| Search on the network, budget 1,200 | Search on the network, budget 600 (step 6) | ai3 | 95.3% and 92.6% | +2.7 (+0.8 to +4.6) | +84 | 0.005 | 0.063 | not clear |
+| Search on the network, budget 1,200 | Search on the network, budget 600 (step 6) | ai3 | 95.3% and 92.6% | +2.7 (+0.8 to +4.6) | +84 | 0.005 | 0.068 | not clear |
 | Search on the network, budget 2,400 | Search on the network, budget 600 (step 6) | ai2 | 28.1% and 21.2% | +6.9 (+3.5 to +10.4) | +65 | < 0.001 | 0.002 | clear |
 | Search on the network, budget 2,400 | Search on the network, budget 600 (step 6) | ai3 | 97.6% and 92.6% | +5.0 (+3.2 to +6.8) | +205 | < 0.001 | < 0.001 | clear |
 | Search on the network, budget 1,200 with budget 600's choice rule | Search on the network, budget 600 (step 6) | ai2 | 23.0% and 21.2% | +1.8 (-1.4 to +5.0) | +18 | 0.279 | 1.000 | not clear |
-| Search on the network, budget 1,200 with budget 600's choice rule | Search on the network, budget 1,200 | ai2 | 23.0% and 19.2% | +3.8 (+0.7 to +7.0) | +40 | 0.018 | 0.201 | not clear |
+| Search on the network, budget 1,200 with budget 600's choice rule | Search on the network, budget 1,200 | ai2 | 23.0% and 19.2% | +3.8 (+0.7 to +7.0) | +40 | 0.018 | 0.219 | not clear |
 | Search, the step 2 baseline (endgame search over Expert) | Expert (web game) | ai2, ai3, ai7 | 74.5% and 65.0% | +9.5 (+8.0 to +11.1) | +79 | < 0.001 | < 0.001 | clear |
 | Search, the step 2 baseline (endgame search over Expert) | Expert (web game) | DanZero | 7.4% and 3.9% | +3.5 (+1.7 to +5.4) | +118 | < 0.001 | 0.004 | clear |
 | Search, the step 2 baseline (endgame search over Expert) | Search on the network, budget 600 (step 6) | ai2, ai3, ai7 | 74.5% and 68.5% | +6.0 (+4.6 to +7.5) | +51 | < 0.001 | < 0.001 | clear |
-| Search, the step 2 baseline (endgame search over Expert) | Search on the network, budget 600 (step 6) | DanZero | 7.4% and 4.0% | +3.4 (+1.5 to +5.4) | +113 | < 0.001 | 0.011 | clear |
+| Search, the step 2 baseline (endgame search over Expert) | Search on the network, budget 600 (step 6) | DanZero | 7.4% and 4.0% | +3.4 (+1.5 to +5.4) | +113 | < 0.001 | 0.012 | clear |
 | Search, the step 2 baseline (endgame search over Expert) | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | ai2, ai3, ai7 | 74.5% and 68.8% | +5.7 (+4.2 to +7.2) | +49 | < 0.001 | < 0.001 | clear |
 | Search, the step 2 baseline (endgame search over Expert) | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | DanZero | 7.4% and 6.6% | +0.8 (-1.3 to +3.0) | +21 | 0.467 | 1.000 | not clear |
 | Search, the step 2 baseline (endgame search over Expert) | Search on the network, budget 2,400 | ai2, ai3 | 63.7% and 62.8% | +0.9 (-1.3 to +3.0) | +6 | 0.433 | 1.000 | not clear |
 | Expert (web game) | Search on the network, budget 600 (step 6) | ai2, ai3, ai7 | 65.0% and 68.5% | -3.5 (-5.2 to -1.8) | -27 | < 0.001 | 0.001 | clear |
 | Expert (web game) | Network alone (step 4, ppo2) | ai2, ai3, ai7 | 65.0% and 60.1% | +4.9 (+3.2 to +6.7) | +37 | < 0.001 | < 0.001 | clear |
 | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | Search on the network, budget 600 (step 6) | ai2, ai3, ai7 | 68.8% and 68.5% | +0.3 (-1.4 to +1.9) | +2 | 0.750 | 1.000 | not clear |
-| Network alone, the step 4 run made 10 times as long (analysis round, step 8) | Search on the network, budget 600 (step 6) | DanZero | 6.6% and 4.0% | +2.6 (+0.7 to +4.5) | +92 | 0.008 | 0.093 | not clear |
+| Network alone, the step 4 run made 10 times as long (analysis round, step 8) | Search on the network, budget 600 (step 6) | DanZero | 6.6% and 4.0% | +2.6 (+0.7 to +4.5) | +92 | 0.008 | 0.101 | not clear |
 | Network trained on against DanZero and Expert (analysis round, step 6) | Network trained on against itself (analysis round, step 6 control) | ai2, ai3, ai7 | 59.4% and 61.3% | -1.9 (-3.7 to -0.1) | -14 | 0.039 | 0.309 | not clear |
 | Network trained on against itself (analysis round, step 6 control) | Network alone (step 4, ppo2) | ai2, ai3, ai7 | 61.3% and 60.1% | +1.2 (-0.5 to +2.9) | +9 | 0.179 | 1.000 | not clear |
-| Search on DanZero's network | DanZero (published network) | ai2 | 82.2% and 77.2% | +5.0 (+0.8 to +9.2) | +54 | 0.020 | 0.201 | not clear |
+| Search on DanZero's network | DanZero (published network) | ai2 | 82.2% and 77.2% | +5.0 (+0.8 to +9.2) | +54 | 0.020 | 0.219 | not clear |
 | DanZero (published network) | Search, the step 2 baseline (endgame search over Expert) | ai2, ai3, ai7 | 91.6% and 74.5% | +17.1 (+15.8 to +18.5) | +230 | < 0.001 | < 0.001 | clear |
 | DanZero (published network) | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | ai2, ai3, ai7 | 91.6% and 68.8% | +22.9 (+21.4 to +24.4) | +279 | < 0.001 | < 0.001 | clear |
-| Expert with the planned return (250 deals) | Expert (web game) | DanZero | 7.0% and 3.4% | +3.6 (+1.2 to +6.0) | +132 | 0.003 | 0.043 | clear |
-| Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai3 | 97.8% and 94.6% | +3.2 (+1.0 to +5.4) | +162 | 0.004 | 0.057 | not clear |
+| Expert with the planned return (250 deals) | Network alone, the step 4 run made 10 times as long (analysis round, step 8) | ai2, ai3, ai7 | 71.5% and 68.9% | +2.7 (+0.2 to +5.1) | +22 | 0.033 | 0.300 | not clear |
+| Expert with the planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai2, ai3, ai7 | 71.5% and 75.5% | -4.0 (-6.3 to -1.7) | -36 | < 0.001 | 0.014 | clear |
+| Expert with the planned return (250 deals) | Expert (web game) | DanZero | 7.0% and 3.4% | +3.6 (+1.2 to +6.0) | +132 | 0.003 | 0.046 | clear |
+| Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai3 | 97.8% and 94.6% | +3.2 (+1.0 to +5.4) | +162 | 0.004 | 0.061 | not clear |
 | Expert with the planned return (250 deals) | Expert (web game) | ai2 | 34.4% and 23.0% | +11.4 (+6.4 to +16.4) | +98 | < 0.001 | < 0.001 | clear |
 | Expert with the planned return (250 deals) | Expert (web game) | ai3 | 88.0% and 79.8% | +8.2 (+4.6 to +11.8) | +107 | < 0.001 | < 0.001 | clear |
 | Expert with the planned return (250 deals) | Expert (web game) | ai7 | 92.2% and 91.0% | +1.2 (-1.6 to +4.0) | +27 | 0.402 | 1.000 | not clear |
