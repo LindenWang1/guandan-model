@@ -33,3 +33,8 @@ degrees of freedom) is reported, and if the two disagree about a gain, no gain i
 commit cf1a687. A run that does not finish is reported with its last iteration and not scored; the primary then uses the runs
 that did. Matches that a bot's crash cuts off are dropped from both sides of their deal, as everywhere (`diff_rows` in
 ml/stats.py).
+
+## Stopped, December 25, 2026
+All three runs stopped at the workspace's time limit for one job, at iterations 782 (seed 88), 786 (89) and 768 (90) of 2,807, and were
+not continued. None is scored, as planned, so the question is open. Their last saved states (iteration 750) resume with
+`ml/train_ppo.py --resume`.

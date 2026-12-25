@@ -451,7 +451,10 @@ the analysis round ([benchmark/README.md](../benchmark/README.md), "Training
   (38.3 %, 34.5 to 42.3, when Expert plans its tribute return, above),
   and it beats `ppo2.json` in 70.3 % (66.6 to 73.8).
 
-@@SEEDS@@
+Two more seeds of this run were planned
+([seeds-preregistration.md](../benchmark/seeds-preregistration.md)) and stopped
+at iterations 1,077 and 1,080 of 28,070, too early to score. So the gain rests
+on one training run.
 
 Training on against DanZero and Expert for as long as step 4's run gave no
 gain in the one run made (the same section, "Training against DanZero and
@@ -480,4 +483,7 @@ networks do. It is not a strict ceiling, since a policy trained under the
 limit can adapt to it, but it means the losses to DanZero cannot be put down
 to too little training alone.
 
-@@TOPK@@
+Whether PPO does better with 5 moves is open. DanZero+ found the opposite with
+its stronger proposals: 2 moves beat 5. Three runs with 5 moves were planned
+([topk-preregistration.md](../benchmark/topk-preregistration.md)) and stopped
+at 768 to 786 of 2,807 iterations, so they are not scored.

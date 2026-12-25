@@ -102,7 +102,6 @@ Later networks, all from the same recipe unless noted:
 | `match/ppo-10x-i14030.json`, `match/ppo-10x-i2000.json` | The same run at iterations 14,030 and 2,000 | (i2000) 32.2 % | 66.0 %, 60.8 % |
 | `match/ppo-dz.json` | `ppo2.json` trained on for 2,807 iterations, half its matches against DanZero and Expert | not played | 59.4 % |
 | `match/ppo-dz-control.json` | The same, self-play only | not played | 61.3 % |
-@@MODELROWS@@
 Hard bots: `ai2`, `ai3` and `ai7` pooled on OpenGuanDan, 3,000 matches
 (`results/benchmark/scorecard.md`); `ppo2.json` wins 60.1 % there. Every
 network here plays only moves its proposal network ranks in its best 2

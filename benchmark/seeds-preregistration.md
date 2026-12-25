@@ -39,3 +39,7 @@ Differences are paired by deal and pooled over ai2, ai3 and ai7 with equal weigh
   the deals. For seed 70 both give +6.5 to +9.2.
 - The runs use the code of commit d4dda66. An unfinished run counts as neither credited nor not credited: "replicated", "partly"
   and "not" are said only if both finish.
+
+## Stopped, December 25, 2026
+Both runs stopped at the workspace's time limit for one job, at iterations 1,077 (seed 76) and 1,080 (seed 82) of 28,070, and were not
+continued. Neither is scored, so whether step 8's gain holds for other training seeds is still open.
