@@ -1,0 +1,32 @@
+{
+  "_about": "Step 5's search on the network trained 10 times as long, on the first 250 step 6 deals, both sides, so every deal pairs with results/benchmark/step8 and expert. Planned in benchmark/search10x-preregistration.md. Run with: sh benchmark/run_arms.sh benchmark/search10x.json results/benchmark/search10x",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    {
+      "name": "search10x-ai3",
+      "agent": "netsearch:weights=models/match/ppo-10x.json,belief=models/match/belief.json,budget=600,candidates=2,z=1,tributeTop=1",
+      "opponent": "bot:ai3",
+      "seeds": 250
+    },
+    {
+      "name": "search10x-ai7",
+      "agent": "netsearch:weights=models/match/ppo-10x.json,belief=models/match/belief.json,budget=600,candidates=2,z=1,tributeTop=1",
+      "opponent": "bot:ai7",
+      "seeds": 250
+    },
+    {
+      "name": "search10x-ai2",
+      "agent": "netsearch:weights=models/match/ppo-10x.json,belief=models/match/belief.json,budget=600,candidates=2,z=1,tributeTop=1",
+      "opponent": "bot:ai2",
+      "seeds": 250
+    },
+    {
+      "name": "search10x-danzero",
+      "agent": "netsearch:weights=models/match/ppo-10x.json,belief=models/match/belief.json,budget=600,candidates=2,z=1,tributeTop=1",
+      "opponent": "bot:danzero",
+      "seeds": 250
+    }
+  ]
+}

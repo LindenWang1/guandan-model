@@ -194,7 +194,9 @@ by deal sequence (`ml/compare.py`, bootstrap over sequences).
   Expert plays differently, and search still adds 13.0 points against it on
   the same deals as step 4's result (39.3 % against 26.3 %). Search still
   loses to Expert more often than not. The published Phase 6 network won
-  9.5 % on these deals.
+  9.5 % on these deals. *Added December 25, 2026:* that Expert hands back its
+  weakest tribute card; one that plans its return is stronger
+  ([MATCHES.md](MATCHES.md)), so 39.3 % flatters search too.
 
 **Cost per move.** The budget is fixed in simulated moves; the times below
 are on one core of the 4-core cloud machine, with every core busy.

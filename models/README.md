@@ -88,6 +88,10 @@ on, each played from both sides (600 matches), with 95 % intervals:
 | `match/ppo1.json` | 92.2 % (89.7 to 94.1) | 22.8 % (19.7 to 26.4) |
 | `match/ppo2.json` | 92.3 % (89.9 to 94.2) | 26.3 % (23.0 to 30.0) |
 
+Expert here and below hands back its weakest tribute card, which weakens it:
+against Expert as the game's online bots play it, `match/ppo2.json` wins
+15.0 % and `match/ppo-10x.json` 38.3 % ([`ml/MATCHES.md`](../ml/MATCHES.md)).
+
 Later networks, all from the same recipe unless noted:
 
 | File | How it was made | vs Expert | Hard bots |
