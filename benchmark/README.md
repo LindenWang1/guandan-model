@@ -91,6 +91,10 @@ action lists and events of seeded random matches, made with
 | `run_step8_eval.sh` | Copies step 8's three networks from the run, checks and records their sha256, and runs `step8-eval.json` one pairing at a time into `results/benchmark/step8/`, carries on after a stop (needs the training run's `runs/ppo-10x/`) |
 | `run_step8_engine.sh` | Step 8 in our own engine: two of its networks against Expert and the final one against `ppo2.json`, on step 4's test deals, into `results/match/step8/` |
 | `replicate.json` | Follow-up to step 4: the networks of two more training runs of the step 4 recipe against each bot, on the step 6 seeds |
+| `search2.json`, `returns.json` | December 25, 2026: endgame search 2, and Expert with the planned tribute return, against `ai2`, `ai3`, `ai7` and DanZero on 250 step 6 deals (`search2-preregistration.md`) |
+| `search10x.json` | Planned but not played: step 5's search on the 10-times network (`search10x-preregistration.md`) |
+| `run_arms.sh` | Plays every pairing of a config that names its pairings (`returns.json`, `search2.json`, `search10x.json`), one file each, carries on after a stop |
+| `seeds-preregistration.md`, `topk-preregistration.md` | Plans for two more seeds of the 10-times run and for five proposed moves instead of two; both stopped before they could be scored |
 | `run_replicate.sh` | Runs `replicate.json` one network and bot at a time into `results/benchmark/replicate/`, carries on after a stop, then writes the table (`ml/replicate_table.py`) |
 | `trace.mjs`, `trace.py` | Plays a config's matches with every choice recorded (the cards held, the play to beat and the play chosen), for `ml/loss_study.py`; the matches are the same as `run.mjs` plays |
 | `seatcheck.json` | A larger seat check: the Hard AI on all four seats for 800 more deals |
@@ -867,8 +871,8 @@ seat plays DanZero's network (`benchmark/dzsearch.json`,
 | Search vs `ai2`, 250 deals | 411/500 = 82.2% (78.6 to 85.3) | +5.0 over DanZero alone (+0.8 to +9.2) |
 
 - **Search on DanZero's network beats DanZero** in 60.0% of matches, and
-  beats `ai2` more often than DanZero does. It is the strongest agent we have
-  tested against both.
+  beats `ai2` more often than DanZero does (not clear once all comparisons are
+  counted). It is the strongest agent tested here, on DanZero's network.
 - **Against DanZero its play-outs copy the opponent's policy exactly**
   (DanZero plays its highest-valued action), though not its cards, which are
   guessed. Against `ai2` they do not, so that is the fairer test of the
@@ -1037,13 +1041,14 @@ What could make these results wrong:
 ### Endgame search 2
 
 *December 25, 2026.* The endgame search over Expert was still the best agent
-built here, and the review found three things that held it back: it dealt the
-hidden cards by shuffling, it switched from Expert's move only at a large
-lead, and it handed back the weakest tribute card. The new version deals them
-with step 5's hand-guessing model and the tribute fact, switches at a lead of
-one standard error, searches from 20 cards instead of 12, and plans its
-tribute return. The first three were tuned against Expert on 400 deals used
-for nothing else ([results/tuning/search2/summary.md](../results/tuning/search2/summary.md));
+here that does not use DanZero's network, and the review found three things
+that held it back: it dealt the hidden cards by shuffling, it switched from
+Expert's move only at a large lead, and it handed back the weakest tribute card. The new version deals them
+with step 5's hand-guessing model, switches at a lead of one standard error and
+searches from 20 cards instead of 12. These were tuned against Expert on 400
+single hands ([results/tuning/search2/summary.md](../results/tuning/search2/summary.md)).
+It also keeps to the tribute fact and plans its tribute return, which single
+hands cannot tune, since they have no tribute;
 the plan, with the rule that chose the settings, was committed before any
 match here ([search2-preregistration.md](search2-preregistration.md)).
 
@@ -1055,4 +1060,12 @@ endgame search on the same deals:
 What this does not say: which of the changes matters on these opponents. The
 tuning run points to the guessed hands, and Expert's own gain from the
 planned return is above ("Our agents as seats"). It costs more than the
-published search: two to three times the time in the tuning runs.
+published search: about 2.5 times the time in the tuning runs. (The
+recorded match times do not show this, since the older matches ran on a slower
+engine.)
+
+A reviewer who took no part in the work looked for a leak or an unfair setup
+and found none: changing the random fill of the hidden hands in the seat
+changed no match, DanZero ran from the same files as before without an error,
+and replayed matches came out the same. On 36 deals from seeds never used, the
+new search won 19 of 72 matches against DanZero (26.4%).

@@ -22,7 +22,8 @@ pooled; the other six lose nearly every match to every agent or nearly repeat
 one another. Intervals are 95% and cover the luck of the deals. Every agent
 and opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
 
-- **Search beats learning here, and good guesses make search work.** In tuning,
+- **Search over a hand-written AI beats every network trained here, and good
+  guesses make it work.** In tuning,
   the endgame search gained 0.65 levels per hand on Expert with hands dealt by a
   model trained to guess them, and 0.33 with uniform guesses
   ([results/tuning/search2/summary.md](results/tuning/search2/summary.md)). Step 5
@@ -33,7 +34,8 @@ and opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
   the luck of training runs counts too).
 - **The networks were held back by their setup.** They can only play one of two
   moves that a weak earlier network proposes. DanZero itself, held to those two
-  moves, wins 12.5% against DanZero ([ml/MATCHES.md](ml/MATCHES.md)).
+  moves and the networks' other limits, wins 12.5% against DanZero, and 46.0%
+  with the other limits alone ([ml/MATCHES.md](ml/MATCHES.md)).
 - **Small rules matter.** Handing back a planned tribute card instead of the
   weakest one adds 6.9 points to Expert (+4.6 to +9.3). The first whole-match
   results left it out ([CORRECTIONS.md](CORRECTIONS.md)).

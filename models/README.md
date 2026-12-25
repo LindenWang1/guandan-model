@@ -108,7 +108,7 @@ Hard bots: `ai2`, `ai3` and `ai7` pooled on OpenGuanDan, 3,000 matches
 network here plays only moves its proposal network ranks in its best 2
 (`ml/MATCHES.md`, "The two-move limit").
 
-The strongest agent here is not a network alone but the endgame search over
+The strongest agent here without DanZero's network is not a network alone but the endgame search over
 Expert with `match/belief.json` guessing the hands
 ([`benchmark/README.md`](../benchmark/README.md), "Endgame search 2"). Sources: `results/match/` and
 `results/benchmark/`.

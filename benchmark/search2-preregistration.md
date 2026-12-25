@@ -41,3 +41,11 @@ cards +0.62 (0.094 behind, standard error 0.085: not within one). So the rule ta
 (`results/tuning/search2/summary.md`, `benchmark/search2.json`). At 20 cards, uniform hands that keep the known facts scored only +0.33,
 so the hand-guessing model carries most of the gain. The version with shuffled hands at 20 cards was cut off by the time limit
 and is not reported. The matches play the code of the commit that adds this note.
+
+## As it was played, December 25, 2026
+- The order was ai3, ai7, DanZero, ai2, not the order written in `search2.json`. DanZero and ai2 were stopped once each to share the
+  machine and carried on with `--resume`; every planned match was played.
+- The rule for the case that both 12 and 20 cards qualify was written after the tuning results for both were in, and before those for 27.
+  It made no difference, since 12 did not qualify.
+- `facts-20` in the tuning run is plain uniform dealing: single hands have no tribute, so there are no facts to keep. The tribute fact
+  itself was not tuned; the only test of it, on step 5's search, shows no gain (`ml/SEARCH.md`).

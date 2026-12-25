@@ -21,3 +21,6 @@ The first 250 step 6 deals, both sides, 500 matches per pairing, against ai2, ai
 ## Added December 25, 2026, before any of its matches
 The primary and the second outcome stand on their own intervals and are not part of the Holm family in `ml/claims.py`; the secondary
 ones are. Matches that a bot's crash cuts off are dropped from both sides of their deal (`diff_rows` in ml/stats.py).
+
+## Not played, December 25, 2026
+None of these matches was started; the machine's time went to endgame search 2. The plan stands for whoever runs it.

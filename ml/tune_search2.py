@@ -20,7 +20,7 @@ import numpy as np
 ORDER = ["old", "learned-gate-12", "learned-12", "learned-20", "learned-27", "facts-20", "shuffle-20"]
 LABEL = {"old": "Published search (shuffled hands, from 12 cards)", "learned-gate-12": "Learned hands, published gate, 12 cards",
          "learned-12": "Learned hands, lighter gate, 12 cards", "learned-20": "Learned hands, lighter gate, 20 cards",
-         "learned-27": "Learned hands, lighter gate, 27 cards", "facts-20": "Uniform hands that keep the known facts, lighter gate, 20 cards",
+         "learned-27": "Learned hands, lighter gate, 27 cards", "facts-20": "Uniform hands, lighter gate, 20 cards",
          "shuffle-20": "Shuffled hands, lighter gate, 20 cards"}
 
 

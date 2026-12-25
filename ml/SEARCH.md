@@ -118,8 +118,9 @@ sizes. The same position always gets the same search, so every result
 reproduces exactly from its seed, also when an evaluation is split over
 processes.
 
-**Settings.** Fixed before any scored game from timing alone, on deals used
-for nothing else (795,000 to 795,002): 400 simulated moves left room to
+**Settings.** Fixed before any scored game from timing alone, on deals not
+used for any result (795,000 to 795,002; the last two were later among the 400
+tuning deals of endgame search 2): 400 simulated moves left room to
 search only the last few moves of a hand (75 % of searches stopped for lack
 of budget), 600 moves with two candidates plus passing came to about 0.11 s
 per searched move on one core, the cost the plan aimed for. No setting was

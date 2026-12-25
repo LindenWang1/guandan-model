@@ -286,8 +286,8 @@ pairs with the baseline's agents (`results/benchmark/step4.md`).
   against the three hardest (`ai2`, `ai3`, `ai7`), and it is now level with
   Expert overall.
 - **`ai2` still beats it** (15.0 %), and Expert does better against `ai2`
-  (23.0 %, a difference of 8.0 points, 0.5 to 15.5). Search, the strongest
-  agent here, wins 40 % against `ai2` on fewer deals.
+  (23.0 %, a difference of 8.0 points, 0.5 to 15.5). The endgame
+  search over Expert won 16 of 40 there; at full size it wins 33.5 %.
 - **The pilot did as well:** 86.0 % overall, 0.3 points apart on the same
   deals. One match of 1,800 failed inside bot `ai8`, as in the baseline;
   `benchmark/levels.mjs` rebuilt every other match's levels with no
