@@ -28,9 +28,13 @@ Needs Node 22, Python 3 with numpy (one bot imports it) and Java 8 or later
 
 ## Outside code
 
-Nothing from either project is copied into this repository. `fetch.sh`
-downloads both into `.cache/benchmark` (ignored by git) and checks the
-commit.
+No code or weights from these projects are copied into this repository.
+`fetch.sh` downloads them into `.cache/benchmark` (ignored by git) and
+checks the commit. `agents/danzero.mjs` reimplements in Node what
+DanZero's client (`client0.py`) computes (its state and action encoding and
+its fixed tribute and return rules), written to match it decision for
+decision, and `fixtures/danzero-back.json` records the client's choices on
+random hands: its output, not its code.
 
 | Project | Commit | License | Used for |
 | --- | --- | --- | --- |
@@ -65,9 +69,24 @@ action lists and events of seeded random matches, made with
 | `run_step6.sh` | Runs step 6 one agent and bot at a time into `results/benchmark/step6/`, carries on after a stop, then writes the table (`ml/step6_table.py`) |
 | `danzero.json` | Follow-up: DanZero's published network against each bot, and our network alone and search against DanZero, on the step 6 seeds |
 | `run_danzero.sh` | Runs `danzero.json` one pairing at a time into `results/benchmark/danzero/`, carries on after a stop |
+| `dzsearch.json` | Analysis round: search on DanZero's network against DanZero (with a control that never searches) and against `ai2`, on the step 6 seeds |
+| `run_dzsearch.sh` | Runs `dzsearch.json` one pairing at a time into `results/benchmark/dzsearch/`, carries on after a stop |
+| `dzserver.py` | DanZero's network in numpy as a server for the search, over two named pipes |
+| `dzparity.mjs` | Checks the Node port of DanZero against the client on traces from `bothost.py` |
+| `dzback_cases.py` | Records the client's tribute and return choices on random hands into `fixtures/danzero-back.json` |
 | `budget.json` | Follow-up: search with 2 and 4 times its budget (1,200 and 2,400 simulated moves) against `ai2` and `ai3`, on the step 6 seeds |
 | `run_budget.sh` | Runs `budget.json` into `results/benchmark/budget/`, then writes the table (`ml/budget_table.py`) |
 | `budget-timing.json` | Follow-up: the first 20 deals of each budget against `ai2` again, in one run on one machine, to compare the time per move fairly |
+| `budget-gate.json` | Analysis round: search at 1,200 simulated moves that keeps budget 600's rule for which choices to search, against `ai2` |
+| `run_budget_gate.sh` | Runs `budget-gate.json` into `results/benchmark/budget/` |
+| `expert.json` | Analysis round: the web game's Expert AI against DanZero and all nine bots, and the step 2 endgame search over Expert against DanZero, `ai2`, `ai3` and `ai7`, on the step 6 seeds |
+| `run_expert.sh` | Runs `expert.json` one pairing at a time into `results/benchmark/expert/`, carries on after a stop |
+| `training-eval.json` | Analysis round, step 6: the final networks of the opponent-pool run and its self-play control against DanZero, `ai2`, `ai3` and `ai7`, on the step 6 seeds |
+| `run_training_eval.sh` | Runs `training-eval.json` one pairing at a time into `results/benchmark/training/`, carries on after a stop |
+| `step6-preregistration.md`, `step8-preregistration.md` | The analysis round's steps 6 and 8 as fixed before their runs: what is scored, the primary outcome and the decision rule |
+| `step8-eval.json` | Analysis round, step 8: three networks of the step 4 recipe run 10 times as long against DanZero, `ai2`, `ai3` and `ai7`, and the two step 4 replicates against DanZero, on the step 6 seeds |
+| `run_step8_eval.sh` | Copies step 8's three networks from the run, checks and records their sha256, and runs `step8-eval.json` one pairing at a time into `results/benchmark/step8/`, carries on after a stop (needs the training run's `runs/ppo-10x/`) |
+| `run_step8_engine.sh` | Step 8 in our own engine: two of its networks against Expert and the final one against `ppo2.json`, on step 4's test deals, into `results/match/step8/` |
 | `replicate.json` | Follow-up to step 4: the networks of two more training runs of the step 4 recipe against each bot, on the step 6 seeds |
 | `run_replicate.sh` | Runs `replicate.json` one network and bot at a time into `results/benchmark/replicate/`, carries on after a stop, then writes the table (`ml/replicate_table.py`) |
 | `trace.mjs`, `trace.py` | Plays a config's matches with every choice recorded (the cards held, the play to beat and the play chosen), for `ml/loss_study.py`; the matches are the same as `run.mjs` plays |
@@ -185,6 +204,71 @@ layers, as `model.py` builds it. Checks made before the runs:
 - One numpy thread per seat (`OPENBLAS_NUM_THREADS=1`), so four seats on
   four cores do not slow each other down; matches came out the same with
   and without it.
+
+### DanZero's network in our engine (`agents/danzero.mjs`)
+
+To put search on top of DanZero, its network has to choose moves inside
+our engine, where the play-outs run. `agents/danzero.mjs` is a port of
+DanZero's client to Node: it builds the same 513 numbers for the state and
+54 for each action from a game in our engine, lists the same legal actions
+and computes the same network. The weights come from the checkpoint through
+`ml/export_danzero.py`, which uses the host's safe loader and writes them as
+JSON to `.cache/benchmark/danzero-net.json`. DanZero+'s repository has no
+license file, so the export stays in the cache, which git ignores, and is
+never committed.
+
+- **The state:** the client's encoding, one for one: the hand, the wild
+  cards (`proc_universal`), the unseen cards, the last play and the
+  partner's last play, the cards each other player has played, each
+  player's remaining cards and the three levels. Its play history is
+  kept as the client keeps it, including the `[-1]` it records for a
+  player who has finished, so games carry an explicit log of every play
+  (`dzEvents`) instead of rebuilding it from the cards played, which is
+  ambiguous once a player is out.
+- **The actions:** OpenGuanDan lists every choice of cards for a move, so
+  the same pattern can appear several times with different suits or wild
+  cards. `legalActions` lists them the same way and, where one set of cards
+  can be read as two moves, keeps the reading OpenGuanDan lists first.
+- **Tribute and the return:** the client's fixed rules (`tributeIndex`,
+  `backIndex`, a port of `combine_handcards` and `back_action`), including
+  the random draw the client makes in some returns.
+
+`benchmark/dzparity.mjs` checks the port against the client itself.
+`bothost.py` writes every message and every decision of the client to a
+trace when `BOTHOST_TRACE` names a directory (it plays the same matches
+with and without it). Over 6 matches, 24 trace files and all 3,304 of
+DanZero's play decisions:
+
+- the state the port builds from the seat's messages equals the client's
+  every time;
+- the network's values agree to within 0.000006, and the choice is the
+  same every time;
+- our engine's legal actions hold exactly the platform's card sets at every
+  decision, and the network's choice over them is the client's cards;
+- all 37 tribute choices agree, and all 69 returns where the client does
+  not draw at random (14 more drew at random).
+
+`tests/danzero.test.mjs` checks the encoding, the play log, the legal
+actions and the tribute and return rules without a trace: on 500 hands
+recorded from the client, with its random draw fixed to the first or the
+last card (`benchmark/dzback_cases.py`, `fixtures/danzero-back.json`), the
+port pays and returns the same cards.
+
+The seat `danzero-port` plays the port from the table's messages. The seat
+`dzsearch:<options>` adds the search of `agents/dzsearch.mjs`: at a play
+choice with 20 cards or fewer in hand, it takes DanZero's top 2 actions and
+passing, plays each to the end of the hand with DanZero's network in all
+four seats on 16 deals of the hidden cards guessed by the step 5 model,
+and keeps DanZero's pick unless another candidate is ahead by more than
+one standard error of the paired difference, as step 5 does. When search
+keeps DanZero's cards, the seat sends the index DanZero itself would have
+chosen, so that decision is DanZero's move exactly. The search runs the
+network for all play-outs of a decision together, in batches, in a
+separate numpy process (`dzserver.py`), since the network runs about 40
+times faster in numpy than in Node. On 6 deals in our engine played by the
+Expert AI, a searched choice took 303 ms on average, 65% of it in the
+network; the 20-card limit was set from this timing, before any scored
+match, to keep a match inside the run's time limit.
 
 ## OpenGuanDan's messages
 
@@ -657,6 +741,257 @@ What could make these results wrong:
   the 1,200 run against `ai2`, which was then played again from the start.
 - **Two bots only.** `ai2` and `ai3` were chosen as the extremes; the other
   seven bots were not played at the bigger budgets.
-- **The last check of the 1,200 dip is missing.** Whether searching early
-  choices on few guessed deals hurts against `ai2` would need a run at 1,200
-  that keeps the 600 rule for those choices.
+- **The last check of the 1,200 dip was made later.** Whether searching
+  early choices on few guessed deals hurts against `ai2` needed a run at
+  1,200 that keeps the 600 rule for those choices; the analysis round ran it
+  (below): the extra moves alone gave no clear gain.
+
+## The analysis round after step 6
+
+A review of steps 1 to 6 (December 22, 2026) asked what separates our agents
+from DanZero and from `ai2`, and ranked the follow-ups below. Every run uses
+the step 6 deals (config seed 20261212; 500 deals, each played from both
+sides), except that search on DanZero's network played 250 of them against
+`ai2` and in its control, so every match pairs with the same deal in step 6
+and the DanZero follow-up. Each result was rechecked against its match
+files and the code behind it before it was written down. Intervals are 95%
+Wilson intervals for a win rate against one opponent and a bootstrap over
+deals (20,000 resamples) for pooled win rates and for differences.
+
+[results/benchmark/scorecard.md](../results/benchmark/scorecard.md)
+(`python3 ml/scorecard.py`) puts every agent on one table: head to head
+against DanZero; the hard bots, `ai2`, `ai3` and `ai7` pooled with equal
+weight, the three bots that beat our search and networks most often; each
+hard bot
+alone; `ai1` and `ai4` together, since they are nearly the same program; and
+all nine bots. The last table gives every agent's difference from the step 6
+search, paired by deal.
+
+### Expert and the endgame search over Expert
+
+The web game's Expert AI, and the step 2 baseline's search (an endgame
+search that plays out guessed deals with Expert, at 12 cards or fewer),
+played on OpenGuanDan at full size (`benchmark/expert.json`,
+`sh benchmark/run_expert.sh`): Expert against DanZero and all nine bots, the
+endgame search against DanZero, `ai2`, `ai3` and `ai7`, 1,000 matches per
+pairing, from December 22 to 24, 2026.
+
+| Agent | vs DanZero | Hard bots | `ai2` | `ai3` | `ai7` | All nine bots |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Endgame search over Expert | 7.4% | 74.5% | 33.5% | 93.9% | 96.1% | |
+| Expert | 3.9% | 65.0% | 23.4% | 80.9% | 90.7% | 86.0% |
+| Step 6 search (budget 600) | 4.0% | 68.5% | 21.2% | 92.6% | 91.7% | 88.7% |
+| Network alone (step 4) | 2.2% | 60.1% | 14.5% | 78.1% | 87.6% | 85.4% |
+
+- **The endgame search over Expert is the best of our agents that played
+  all three hard bots:** 74.5% (73.4 to 75.6), 6.0 points above the step 6
+  search (+4.4 to +7.6) and 9.5 above Expert (+7.9 to +11.1). Against `ai2`
+  it wins 33.5%, 12.3 points above the step 6 search (+8.6 to +15.9) and 5.4
+  above the budget 2,400 search (+1.5 to +9.2). Against DanZero it wins 7.4%
+  (5.9 to 9.2), 3.4 points above the step 6 search (+1.4 to +5.4). The budget
+  2,400 search, run only on `ai2` and `ai3`, is behind it on `ai2` and ahead
+  on `ai3` (+3.7, +2.1 to +5.4).
+- **Expert alone is not stronger than our search.** It scores 2.7 points
+  below the step 6 search over all nine bots and level with the network
+  alone (+0.5, -0.2 to +1.3). It scores higher than the step 6 search only on
+  `ai2` (+2.2, -1.1 to +5.6, no clear difference), is level against DanZero
+  (-0.1) and on `ai7`, and is far behind on `ai3` (-11.7).
+- **The search adds most on `ai3`, where Expert trails our search most:**
+  +13.0 points over Expert there (+10.4 to +15.6), +10.1 on `ai2`, +5.4 on
+  `ai7` and +3.5 against DanZero.
+- **Against `ai2` and DanZero alike, the endgame search wins about 7 more
+  hands in 100 than the step 6 search** (43.6% against 36.7% of hands with
+  `ai2`, 30.5% against 23.5% with DanZero); it shows as a smaller gain in matches won
+  against DanZero only because so few matches are won there.
+
+What could make these results wrong:
+
+- **Expert against DanZero ran first while trace-only code was in place**
+  in the working copy. It was played again on clean code, and all 1,000
+  matches came out the same; the file here is the clean run. The first 4
+  matches of the endgame search against DanZero could have run with the same
+  code; played again, they came out the same.
+- **Two runs were resumed** with `--resume` after a stop, keeping every
+  saved match (`resumedWith`): the endgame search against `ai2` after a
+  machine restart (633 matches) and Expert against `ai1` after a pause (55).
+- **Three matches are left out:** the `ai8` bot crashed in them, as in step 6.
+- **The config was not yet committed when the runs started;** the match
+  files record commit `5d95a24`, and the code they run did not change.
+
+### Search on DanZero's network
+
+DanZero's published network, rebuilt in our engine (`agents/danzero.mjs`,
+above), with search on top (`agents/dzsearch.mjs`): 16 guessed deals per
+searched choice from the step 5 hand-guessing model, DanZero's top 2 actions
+plus passing, z = 1 as in step 5, with 20 cards or fewer in hand; every play-out
+seat plays DanZero's network (`benchmark/dzsearch.json`,
+`sh benchmark/run_dzsearch.sh`, December 23 to 24, 2026).
+
+| Pairing | Wins | Paired difference, points |
+| --- | ---: | ---: |
+| Search off (the control) vs DanZero, 250 deals | 247/500 = 49.4% (45.0 to 53.8) | |
+| Search vs DanZero, 500 deals | 600/1,000 = 60.0% (56.9 to 63.0) | +10.4 over the control on its 250 deals (+5.6 to +15.2) |
+| Search vs `ai2`, 250 deals | 411/500 = 82.2% (78.6 to 85.3) | +5.0 over DanZero alone (+0.8 to +9.2) |
+
+- **Search on DanZero's network beats DanZero** in 60.0% of matches, and
+  beats `ai2` more often than DanZero does. It is the strongest agent we have
+  tested against both.
+- **Against DanZero its play-outs copy the opponent's policy exactly**
+  (DanZero plays its highest-valued action), though not its cards, which are
+  guessed. Against `ai2` they do not, so that is the fairer test of the
+  search; its gain there is about half the gain against DanZero, and the two
+  intervals overlap. Against `ai2` the baseline is OpenGuanDan's DanZero bot,
+  standing in for the control, which matched our port on all 3,304 checked
+  decisions.
+- **The gain comes mostly from bigger swings in levels**, not more hands
+  won: 49.6% of hands against DanZero, as for the control (49.7%), but +0.14
+  net levels per hand against -0.02; with `ai2`, 61.4% against 60.7% of
+  hands (+0.68 against +0.56 net levels per hand).
+- **It is slow:** about 0.3 to 0.4 seconds per decision against about 0.01
+  for DanZero alone, on a machine shared with other runs; it searches 64% of
+  choices.
+- **No leak of hidden cards:** a test (`tests/dzsearch.test.mjs`) rebuilds
+  positions with other guesses of the hidden hands and finds the same choice
+  and the same network inputs every time.
+- OpenGuanDan's paper ([arXiv 2602.00676](https://arxiv.org/abs/2602.00676))
+  reports about 62% against DanZero for its GS2, a gain
+  of comparable size from a different method and setup.
+
+### Training against DanZero and Expert
+
+Can more training against strong opponents close the gap? The step 4
+network trained on for 2,807 more PPO iterations under OpenGuanDan's rules,
+once with half its matches against DanZero and Expert (Expert standing in
+for `ai2`, which cannot run in our engine) and once against itself only, from
+code frozen at `26e0e16`, with the scoring fixed before any match was
+scored, 11 minutes after the opponent-pool run started
+([step6-preregistration.md](step6-preregistration.md);
+`benchmark/training-eval.json`, `sh benchmark/run_training_eval.sh`). Each
+network is its run's final one.
+
+| Network | DanZero | `ai2` | `ai3` | `ai7` |
+| --- | ---: | ---: | ---: | ---: |
+| Trained against DanZero and Expert | 2.2% | 16.7% | 73.5% | 87.9% |
+| Trained against itself (control) | 3.1% | 16.1% | 79.1% | 88.6% |
+| Step 4 network | 2.2% | 14.5% | 78.1% | 87.6% |
+
+- **The opponent pool gets no credit:** on `ai2`, `ai3` and `ai7` pooled it
+  scores 1.9 points below the control (-3.7 to -0.1), all of it on `ai3`
+  (-5.6). Against DanZero it gained nothing, though it played 5,526 training
+  matches against it. Both runs' settings and training logs are in
+  `results/training/ppo-dz/` and `results/training/ppo-dz-control/`.
+- **Neither run is clearly better than the step 4 network:** the control is
+  +1.2 points (-0.5 to +2.9), a comparison confounded by the change of rules
+  from official to OpenGuanDan's.
+- With one run per arm, and two seeds of the step 4 recipe already about 2.5
+  points apart, this says this pool run scored lower, not that a pool must.
+  The pool run also learned from about 28% fewer choices, since its
+  opponents' choices are not learned from.
+
+### Budget 1,200 with budget 600's choice rule
+
+The budget follow-up above left one question: is budget 1,200's shortfall
+against `ai2` from the extra moves, or from searching the early choices of a
+hand? `benchmark/budget-gate.json` (`sh benchmark/run_budget_gate.sh`,
+December 24, 2026) plays budget 1,200 with budget 600's first-deal rule
+(`gate=600`): the network's pick stands where 4 guessed deals would cost more
+than 600 moves.
+
+- **It wins 230 of 1,000 against `ai2`, 23.0% (20.5 to 25.7):** +1.8 points
+  over budget 600 (-1.5 to +5.0, no clear difference), +3.8 over plain
+  1,200 (+0.6 to +7.0), -5.1 against 2,400 (-8.5 to -1.7) and +8.5 over the
+  network alone (+5.4 to +11.6).
+- **So the extra moves on the choices budget 600 already searches gave no
+  clear gain;** they changed the pick on 10.5% of searched choices, against
+  10.8% at 600 and 19.3% at plain 1,200. Plain 1,200's shortfall most likely
+  came from also searching early choices with only a few guessed deals each;
+  budget 2,400 searches them too, with more deals, and scores best. One run
+  against one bot, so this is suggestive, not established.
+- The searched choices are close to budget 600's (37.7% stopped by the
+  first-deal rule, against 37.9%), though not exactly the same.
+
+### Training 10 times as long
+
+Did the step 4 network stop short of DanZero and the stronger bots because
+it trained too briefly? The step 4 PPO recipe behind `ppo2.json`
+([ml/MATCHES.md](../ml/MATCHES.md)) ran again for 28,070 iterations, 10
+times the step 4 run's 2,807, with seed 70, from code frozen at `f335519`,
+with the scoring fixed before the run started
+([step8-preregistration.md](step8-preregistration.md)). It ran once, from
+December 24 to 25, 2026, for 26.25 hours, with no restart; its settings and
+training log are in `results/training/ppo-10x/`. Three of its networks,
+fixed in advance with no checkpoint selection, played the step 6 deals: the
+final one (`models/match/ppo-10x.json`), iteration 14,030 and iteration
+2,000 (`benchmark/step8-eval.json`, `sh benchmark/run_step8_eval.sh`,
+1,000 matches per pairing). They are compared with the three step 4
+networks of the same recipe: `ppo2.json` and the replicates `ppo12.json`
+and `ppo13.json`. `python3 ml/step8_analysis.py` computes every comparison
+([results/benchmark/step8-summary.json](../results/benchmark/step8-summary.json)).
+
+| Network | vs DanZero | Hard bots | `ai2` | `ai3` | `ai7` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Final (iteration 28,070) | 6.6% | 68.8% | 24.5% | 88.1% | 93.7% |
+| Iteration 14,030 | 5.8% | 66.0% | 22.7% | 83.2% | 92.0% |
+| Iteration 2,000 | 2.5% | 60.8% | 14.7% | 79.8% | 88.0% |
+| `ppo13.json` (step 4 replicate) | 3.9% | 62.6% | 18.5% | 80.0% | 89.4% |
+| `ppo12.json` (step 4 replicate) | 2.3% | 60.1% | 14.2% | 79.0% | 87.2% |
+| `ppo2.json` (step 4) | 2.2% | 60.1% | 14.5% | 78.1% | 87.6% |
+
+- **Training longer helps, by the rule fixed in advance.** On `ai2`, `ai3`
+  and `ai7` pooled, the final network scores 7.8 points above the mean of
+  the three step 4 networks, paired by deal (+6.5 to +9.2), over all 1,500
+  deals, and above each of the three. Per bot the gain is +8.8 on `ai2`
+  (+6.2 to +11.4), +9.1 on `ai3` (+6.7 to +11.4) and +5.6 on `ai7` (+3.8 to
+  +7.5). Against DanZero it is +3.8 (+2.3 to +5.4), but the final network
+  still loses 93.4% of its matches there.
+- **A lucky seed does not explain it.** At iteration 2,000, the length of
+  `ppo2.json`'s training, the run is level with the step 4 networks (-0.1,
+  -1.5 to +1.3), and the final network is 7.9 points above it (+6.3 to
+  +9.6). With one long run, how much a different seed would gain is not
+  known.
+- **It had probably not levelled off.** Iteration 14,030 is 5.1 points above
+  iteration 2,000 (+3.5 to +6.8), and the final network 2.8 above iteration
+  14,030 (+1.2 to +4.4, a comparison added after the run). Single
+  checkpoints of a run can differ by a few points.
+- **With no search, it now matches the step 6 search** (search at budget 600
+  on `ppo2.json`) on the hard bots pooled (+0.3, -1.3 to +1.9), is ahead of it
+  against DanZero (+2.6, +0.7 to +4.6) and behind on `ai3` (-4.5, -7.0 to
+  -2.0); on `ai2` (+3.3, -0.2 to +6.8) and `ai7` (+2.0, -0.3 to +4.3) there is
+  no clear difference. The endgame search over Expert is still clearly the
+  best of our agents on the hard bots, 5.7 points above the final network
+  (+4.2 to +7.3), but not clearly ahead of it against DanZero (+0.8, -1.4 to
+  +3.0).
+- **In our own engine the gain looks larger.** On step 4's 600 test matches
+  against Expert (`sh benchmark/run_step8_engine.sh`), the final network
+  wins 49.3% (45.3% to 53.3%), against 26.3% for `ppo2.json` and 29.7% and
+  29.8% for the replicates, and iteration 2,000 wins 32.2%. Head to head it
+  beats `ppo2.json` in 70.3% of matches (66.6% to 73.8%), where the
+  replicates won 53.7% and 58.2%. That gain, 20.7 points over the mean of
+  the step 4 networks against Expert, is about 2.6 times the 7.8 on
+  OpenGuanDan; training and this test share our engine and rules, so it
+  overstates the general gain.
+- **Training made its play more decided:** the policy's entropy fell from
+  0.58 at the start to 0.11 at the end. Its self-play matches stayed even,
+  as they must with the same network on both sides: 4.0 of each
+  iteration's 8 won by the first team, on average.
+
+What could make these results wrong:
+
+- **One long run, and one checkpoint of it.** A second seed would take
+  another day or so of the machine.
+- **The rules differ between training and test:** the run trains under the
+  official rules and is scored under OpenGuanDan's, as the step 4 networks
+  were.
+- **The comparison is not of equal training:** the final network has 14
+  times the training of `ppo2.json` (iteration 2,000 of its run) and 10
+  times that of `ppo12.json` and `ppo13.json` (iteration 2,800 of theirs).
+  Those three were each the best of their run's checkpoints against Expert,
+  a small advantage to them.
+- **Iterations 2,000 and 14,030 were scored while the run went on,** not
+  after it as `run_step8_eval.sh` lists them. The networks played are byte
+  copies of the checkpoints fixed in advance (`networks.sha256`), every match
+  file records commit `f335519`, and the run never stopped, so this changed
+  nothing.
+- **No match ended in an error or without a winner** in any of the 14
+  pairings; a handful of plays (at most 2 in 1,000 matches) were read as
+  OpenGuanDan's other reading of the same cards, as in earlier runs.

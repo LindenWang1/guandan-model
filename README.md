@@ -170,8 +170,32 @@ matches, [benchmark/README.md](benchmark/README.md)):
   and 14 matches that crashed inside the bots' own code (`ai8` and `ai4`)
   count for neither side.
 
-The full write-up, with every setting tried and every figure, is in
-[REPORT.md](REPORT.md).
+**Follow-ups and the analysis round: how far from DanZero?** On the same
+step 6 deals ([benchmark/README.md](benchmark/README.md); every agent on one
+table in
+[results/benchmark/scorecard.md](results/benchmark/scorecard.md)):
+
+- **DanZero's published network beats our step 6 search in 96.0% of
+  matches,** and wins 76.2% against `ai2`, where our search wins 21.2%.
+- **Search on top of DanZero's network, rebuilt in our engine, beats DanZero
+  in 60.0% of matches,** a test that favours it, since its play-outs use
+  DanZero's own policy for the opponents; against `ai2`, where they do not,
+  it wins 82.2%, 5.0 points more than DanZero alone on the same deals (+0.8
+  to +9.2).
+- **Training 10 times as long helps:** in one run of 28,070 iterations, the
+  step 4 recipe scores 7.8 points above the mean of the three step 4
+  networks on `ai2`, `ai3` and `ai7` pooled (+6.5 to +9.2), judged as
+  planned in advance. With no search it now matches the step 6 search there
+  (68.8%), and it wins 6.6% against DanZero.
+- **Of our agents that played `ai2`, `ai3` and `ai7`, the original endgame
+  search over Expert (Search, above) does best,** at 74.5%, and wins 7.4%
+  against DanZero. Training on against DanZero and Expert gave no gain. Against
+  `ai2`, four times the search budget helped (+6.9 points) but twice the
+  budget gave no clear gain.
+
+The full write-up of Phases 1 to 6 is in [REPORT.md](REPORT.md); steps 4
+to 6 and the analysis round are in [ml/MATCHES.md](ml/MATCHES.md),
+[ml/SEARCH.md](ml/SEARCH.md) and [benchmark/README.md](benchmark/README.md).
 
 ## Layout
 
