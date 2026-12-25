@@ -317,6 +317,12 @@ test("seat: netsearch searches late in a hand and never reads the randomly fille
   assert.ok(completed >= 1, `${completed} completed searches`);
 });
 
+test("seat: endgame search 2 never reads the randomly filled hands", () => {
+  const spec = "search:sampler=learned,belief=models/match/belief.json,z=1,margin=0,maxCards=20,returns=planned,worlds=20,positional=1";
+  const runs = [1, 2, 3].map((seed) => answers(spec, seed, positions).map((r) => r.index));
+  for (const run of runs.slice(1)) assert.deepEqual(run, runs[0]);
+});
+
 test("seat: netsearch with search switched off answers as the network alone", () => {
   const off = answers(SEARCH + ",maxCards=0", 1, positions);
   const net = answers("neural2:models/match/ppo2.json", 1, positions);
