@@ -1,0 +1,12 @@
+{
+  "_about": "The web game's Expert handing back the tribute card its online bots choose (expert-planned) instead of the weakest one, on the first 250 step 6 deals, both sides, so every deal pairs with results/benchmark/expert. Planned in benchmark/search2-preregistration.md. Run with: sh benchmark/run_arms.sh benchmark/returns.json results/benchmark/returns",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 900,
+  "pairings": [
+    { "name": "expert-planned-ai3", "agent": "expert-planned", "opponent": "bot:ai3", "seeds": 250 },
+    { "name": "expert-planned-ai7", "agent": "expert-planned", "opponent": "bot:ai7", "seeds": 250 },
+    { "name": "expert-planned-ai2", "agent": "expert-planned", "opponent": "bot:ai2", "seeds": 250 },
+    { "name": "expert-planned-danzero", "agent": "expert-planned", "opponent": "bot:danzero", "seeds": 250 }
+  ]
+}

@@ -1,0 +1,28 @@
+# A better endgame search, and Expert with a planned tribute return, on OpenGuanDan (written December 25, 2026)
+
+Written after `ml/tune_search2.sh` had finished three of its seven versions and before any match below was played. The three:
+the published search +0.29 levels per hand against Expert on the 400 tuning deals; dealt by the hand-guessing model with the
+published gate +0.39; the same with step 5's gate (`z=1,margin=0`) +0.62.
+
+## The agents
+- **Expert, planned return** (`expert-planned`): the web game's Expert, handing back the tribute card its online bots choose
+  instead of the weakest one. Nothing else differs from the Expert of the step 6 tables.
+- **Endgame search 2**: the published endgame search with three changes. Hidden hands come from the step 5 hand-guessing model
+  with the tribute fact, instead of a shuffle; a candidate replaces Expert's move when it is ahead by one standard error,
+  instead of by the published gate; and the tribute return is planned.
+- **How many cards it searches from** is taken from the tuning run: of `maxCards` 12, 20 and 27 with the learned hands, the
+  one with the highest mean, unless a smaller one is within one standard error of the paired difference, which is then taken
+  because it costs less. The choice is added below, in its own commit, before any match.
+
+## The matches
+The first 250 of the step 6 deals (seed 20261212), both sides, 500 matches per pairing, against ai2, ai3, ai7 and DanZero:
+`benchmark/run_arms.sh` with `benchmark/returns.json` and `benchmark/search2.json`. The number of deals is set by time. Nothing was
+tuned on these deals or against these opponents.
+
+## Outcomes
+- **Primary:** endgame search 2 minus the published endgame search, pooled over ai2, ai3 and ai7, paired by deal, 95% bootstrap
+  interval. It is credited with a gain only if the interval is above 0.
+- **Second:** Expert with the planned return minus Expert, the same way.
+- Secondary: both against DanZero, and each bot on its own. All of them join the family in `ml/claims.py`.
+- What the comparison cannot say: which of the three changes made a difference on these opponents. The tuning run compares the
+  first two against Expert; the second outcome measures the third.
