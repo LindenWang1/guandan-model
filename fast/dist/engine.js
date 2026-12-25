@@ -193,11 +193,25 @@ function fillIndexed(t, l, w, natural, ofRank) {
     key: `${t.type}/${t.value}/${t.suit || ""}${t.type === "Full house" ? "/" + t.ranks[3] : ""}`,
   };
 }
-export function moves(hand, l, previous = null, exact = false) {
+// The templates that beat a play (all of them on a lead), in templates() order,
+// kept by level and by the three things beats() reads of the play.
+const beatCache = new Map();
+function beating(l, previous) {
+  const key = previous ? `${l}|${previous.type}|${previous.value}|${previous.bomb}` : l;
+  let list = beatCache.get(key);
+  if (!list) {
+    list = templateNeeds(l).filter(([t]) => beats(t, previous));
+    beatCache.set(key, list);
+  }
+  return list;
+}
+// nonBombOnly: stop at the first play that is not a bomb and return it alone
+// (or nothing), for callers that only ask whether there is one.
+export function moves(hand, l, previous = null, exact = false, nonBombOnly = false) {
   const n = hand.length,
     w = [],
     natural = [],
-    rankLists = () => Array.from({ length: 17 }, () => []),
+    rankLists = () => [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []],
     byRank = rankLists();
   for (const c of hand) {
     if (wild(c, l)) w.push(c);
@@ -216,10 +230,10 @@ export function moves(hand, l, previous = null, exact = false) {
     return bySuit.get(s);
   };
   const out = [];
-  for (const [t, need] of templateNeeds(l)) {
+  for (const [t, need] of beating(l, previous)) {
     if (t.ranks.length > n) continue;
     if (exact && t.ranks.length !== n) continue;
-    if (!beats(t, previous)) continue;
+    if (nonBombOnly && t.bomb) continue;
     // fill() puts a natural card on each rank it can and a wild card on the
     // rest (never on a joker), so it fails whenever the counts fall short.
     const ofRank = t.suit ? suitLists(t.suit) : byRank;
@@ -236,7 +250,10 @@ export function moves(hand, l, previous = null, exact = false) {
     }
     if (!possible || short > w.length) continue;
     const m = fillIndexed(t, l, w, natural, ofRank);
-    if (m && beats(m, previous)) out.push(m);
+    if (m && beats(m, previous)) {
+      if (nonBombOnly) return [m];
+      out.push(m);
+    }
   }
   return out;
 }

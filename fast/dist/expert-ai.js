@@ -152,7 +152,7 @@ export function unseenCards(g, p) {
 // True when no unseen cards can form a non-bomb combination that beats m.
 function isBoss(m, unseen, level) {
   if (m.bomb) return false;
-  return !moves(unseen, level, m).some((x) => !x.bomb);
+  return !moves(unseen, level, m, false, true).length;
 }
 
 // ---------- 3. move choice ----------
