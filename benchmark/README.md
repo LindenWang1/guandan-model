@@ -138,7 +138,12 @@ the web game's online bots choose better, handing back the card that hurts the
 hand's plan least. Every Expert and endgame search result up to that date used
 the weakest card, so those agents were somewhat handicapped here;
 `expert-planned` and `search:returns=planned` play the online bots' rule.
-@@RETURNS@@
+On 250 of the step 6 deals (planned in
+[search2-preregistration.md](search2-preregistration.md), `returns.json`),
+planning the return is worth 6.9 points to Expert on `ai2`, `ai3` and `ai7`
+(+4.6 to +9.3, 71.5% against 64.6%, 1,500 matches each): 34.4% against 23.0%
+on `ai2`, 88.0% against 79.8% on `ai3`, 92.2% against 91.0% on `ai7`, and 7.0%
+against 3.4% on DanZero. The tables below keep the weaker Expert, as scored.
 
 A whole-match agent, `neural2:<weights.json>`, makes both choices itself
 and also sees the match as the seat has followed it in the messages: the

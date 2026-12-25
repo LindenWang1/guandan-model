@@ -3,6 +3,8 @@ Whole matches on the step 6 deals (500 deals, each played from both sides). Win 
 
 | Agent | vs DanZero | Hard bots (ai2, ai3, ai7) | ai2 | ai3 | ai7 | ai1 and ai4 | All nine bots |
 |---|---|---|---|---|---|---|---|
+| Endgame search 2: learned hands, lighter gate, planned return (250 deals) |  |  |  | 97.8% (96.1 to 98.8) |  |  |  |
+| Expert with the planned return (250 deals) | 7.0% (5.1 to 9.6) | 71.5% (69.7 to 73.3) | 34.4% (30.4 to 38.7) | 88.0% (84.9 to 90.6) | 92.2% (89.5 to 94.2) |  |  |
 | Search on DanZero's network | 60.0% (56.9 to 63.0) |  | 82.2% (78.6 to 85.3) |  |  |  |  |
 | DanZero (published network) |  | 91.6% (90.8 to 92.5) | 76.2% (73.5 to 78.7) | 99.3% (98.6 to 99.7) | 99.4% (98.7 to 99.7) | 99.8% (99.5 to 100.0) | 97.2% (96.9 to 97.5) |
 | Search on the network, budget 2,400 |  |  | 28.1% (25.4 to 31.0) | 97.6% (96.5 to 98.4) |  |  |  |
@@ -24,6 +26,8 @@ Difference from search on the network, budget 600 (step 6), in points, paired by
 
 | Agent | vs DanZero | Hard bots (ai2, ai3, ai7) | ai2 | ai3 | ai7 | ai1 and ai4 | All nine bots |
 |---|---|---|---|---|---|---|---|
+| Endgame search 2: learned hands, lighter gate, planned return (250 deals) |  |  |  | +5.4 (+3.0 to +8.0) |  |  |  |
+| Expert with the planned return (250 deals) | +2.6 (+0.0 to +5.4) | +3.9 (+1.5 to +6.3) | +14.4 (+9.2 to +19.6) | -4.4 (-7.8 to -1.0) | +1.6 (-1.8 to +4.8) |  |  |
 | Search on DanZero's network | +56.0 (+53.1 to +58.9) |  | +62.2 (+57.4 to +67.0) |  |  |  |  |
 | DanZero (published network) |  | +23.1 (+21.8 to +24.5) | +55.0 (+51.5 to +58.4) | +6.7 (+5.1 to +8.4) | +7.7 (+6.0 to +9.5) | +3.4 (+2.3 to +4.6) | +8.5 (+8.0 to +9.0) |
 | Search on the network, budget 2,400 |  |  | +6.9 (+3.5 to +10.3) | +5.0 (+3.2 to +6.8) |  |  |  |

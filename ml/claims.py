@@ -112,10 +112,10 @@ def main() -> None:
     if planned:
         lines += ["Comparisons fixed before their matches were played, paired by deal: points of win rate with a 95% interval",
                   "over deals. A gain counts only if its interval is above 0.", "",
-                  "| Agent | Compared with | Opponents | Deals | Win rates | Difference, points | Elo | p |",
+                  "| Agent | Compared with | Opponents | Matches each | Win rates | Difference, points | Elo | p |",
                   "|---|---|---|---:|---|---|---:|---:|"]
         for r in planned:
-            lines.append(f"| {labels[r['agent']]} | {labels[r['against']]} | {', '.join(names.get(o, o) for o in r['opponents'])} | {r['deals']} | "
+            lines.append(f"| {labels[r['agent']]} | {labels[r['against']]} | {', '.join(names.get(o, o) for o in r['opponents'])} | {2 * r['deals']:,} | "
                          f"{100 * r['rates'][0]:.1f}% and {100 * r['rates'][1]:.1f}% | {pts(r['points'])} ({pts(r['ci95'][0])} to {pts(r['ci95'][1])}) | "
                          f"{r['elo']:+.0f} | {ps(r['p'])} |")
         lines.append("")

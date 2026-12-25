@@ -74,8 +74,12 @@ Expert (56.5 to 62.6), and the networks' results against Expert fall:
 
 Single hands have no tribute, so nothing presented on December 8 is affected.
 Comparisons between networks stand, since they met the same Expert. The
-whole-match results of Expert and of the endgame search on OpenGuanDan are too
-low. @@RETURNSOGD@@
+whole-match results of Expert on OpenGuanDan are too low: on 250 of the step 6
+deals, planned before they were played, the return adds 6.9 points on the hard
+bots (+4.6 to +9.3; 71.5% against 64.6%). That puts Expert above every network
+trained here on its own. The endgame search played with the same handicap; its
+stronger version plans the return too
+([benchmark/README.md](benchmark/README.md), "Endgame search 2").
 
 ## A bug
 
