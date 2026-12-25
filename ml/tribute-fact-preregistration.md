@@ -18,3 +18,7 @@ fact matters, uniform guessing should gain more and the measured value of learne
 
 Added December 25, 2026, while the first of them was being played: this is a description of what the fact changes. It has no
 primary outcome, and nothing is credited or withdrawn by it.
+
+Changed December 25, 2026, before any of these results was seen: the first comparison at full size was cut off by the workspace's
+two-hour limit for one job and left no result. Both comparisons are now played at half size, on sequences 760,000 to 760,149 (300 matches
+each), and compared with the recorded matches on those same sequences. The intervals will be wide, about 7 points either way.
