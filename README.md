@@ -22,14 +22,33 @@ pooled; the other six lose nearly every match to every agent or nearly repeat
 one another. Intervals are 95% and cover the luck of the deals. Every agent
 and opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
 
-@@FINDINGS@@
+- **Search beats learning here, and good guesses make search work.** In tuning,
+  the endgame search gained 0.65 levels per hand on Expert with hands dealt by a
+  model trained to guess them, and 0.33 with uniform guesses
+  ([results/tuning/search2/summary.md](results/tuning/search2/summary.md)). Step 5
+  found the same for search on a network: 75% against 64%
+  ([ml/SEARCH.md](ml/SEARCH.md)).
+- **Longer training pays, as far as one run can show.** Ten times the training
+  added 7.8 points on the hard bots (+6.5 to +9.2 over deals, +0.6 to +15.1 if
+  the luck of training runs counts too).
+- **The networks were held back by their setup.** They can only play one of two
+  moves that a weak earlier network proposes. DanZero itself, held to those two
+  moves, wins 12.5% against DanZero ([ml/MATCHES.md](ml/MATCHES.md)).
+- **Small rules matter.** Handing back a planned tribute card instead of the
+  weakest one adds 6.9 points to Expert (+4.6 to +9.3). The first whole-match
+  results left it out ([CORRECTIONS.md](CORRECTIONS.md)).
+- **Search improves DanZero too:** on top of its network it wins 60.0% against
+  DanZero (56.9 to 63.0).
 
 ## What this does not show
 
 - **No games against people.** Published tests of DanZero against people
   disagree with each other, so its strength does not place these agents
   either.
-@@LIMITS@@
+- **One long training run.** Two more seeds of it, and three runs that choose
+  among five moves instead of two, were planned and stopped far too early to
+  score. Whether the gain holds for other seeds, and what five moves would do,
+  is open.
 - **The same 500 deals served for many comparisons,** most of them chosen after
   seeing earlier results. [results/benchmark/claims.md](results/benchmark/claims.md)
   tests them together and says which stay clear.

@@ -1033,3 +1033,26 @@ What could make these results wrong:
 - **No match ended in an error or without a winner** in any of the 14
   pairings; a handful of plays (at most 2 in 1,000 matches) were read as
   OpenGuanDan's other reading of the same cards, as in earlier runs.
+
+### Endgame search 2
+
+*December 25, 2026.* The endgame search over Expert was still the best agent
+built here, and the review found three things that held it back: it dealt the
+hidden cards by shuffling, it switched from Expert's move only at a large
+lead, and it handed back the weakest tribute card. The new version deals them
+with step 5's hand-guessing model and the tribute fact, switches at a lead of
+one standard error, searches from 20 cards instead of 12, and plans its
+tribute return. The first three were tuned against Expert on 400 deals used
+for nothing else ([results/tuning/search2/summary.md](../results/tuning/search2/summary.md));
+the plan, with the rule that chose the settings, was committed before any
+match here ([search2-preregistration.md](search2-preregistration.md)).
+
+500 matches per opponent, on the first 250 step 6 deals, against the published
+endgame search on the same deals:
+
+@@S2TABLE@@
+
+What this does not say: which of the changes matters on these opponents. The
+tuning run points to the guessed hands, and Expert's own gain from the
+planned return is above ("Our agents as seats"). It costs more than the
+published search: two to three times the time in the tuning runs.

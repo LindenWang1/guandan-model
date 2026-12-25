@@ -88,8 +88,9 @@ stronger version plans the return too
 knows the payer's highest card, and the samplers did not use it: about 25% of
 the learned sampler's deals and 46% of the uniform sampler's broke that fact
 at the positions where it applies. The recorded results are what the agent as
-it was scored, and stay. The fix and its measured effect are in
-[ml/SEARCH.md](ml/SEARCH.md).
+it was scored, and stay. With the fact added, neither search changed by more
+than chance allows on 300 matches (72.3% against 75.7% for learned guesses,
+63.3% against 64.3% for uniform ones; [ml/SEARCH.md](ml/SEARCH.md)).
 
 ## Statistics
 

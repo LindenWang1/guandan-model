@@ -189,6 +189,7 @@ by deal sequence (`ml/compare.py`, bootstrap over sequences).
   21 times.
 - **Guessing the hands well matters.** With uniform guessing, the same search
   wins 63.5 %. The learned guesses add 11.7 points on the same deals.
+  (Both searches dealt some impossible hands; see "With the missing fact".)
 - **It holds against a different opponent.** Against the network itself,
   the play-outs use the opponent's own network, which flatters search.
   Expert plays differently, and search still adds 13.0 points against it on
@@ -212,6 +213,25 @@ applies. When a search runs to the end it uses about 13 guessed deals on
 average, but short endgames pull that up: the median is 7 and the most common
 number 5 (287 searches checked), so many choices rest on few deals. A
 whole match with search on one side took about 31 seconds of one core.
+
+### With the missing fact
+
+*Added December 25, 2026.* The learned and uniform searches again, now keeping
+to the payer's highest card (`tributeTop=1`), on half of the deals above
+(760,000 to 760,149, 300 matches each; planned in
+[tribute-fact-preregistration.md](tribute-fact-preregistration.md), halved to
+fit the machine's time limit, `ml/run_tribute_fact.sh`):
+
+| Search against the network alone | As recorded, same deals | With the fact | Difference, paired |
+| --- | --- | --- | --- |
+| Learned guessing | 227 of 300 = 75.7 % | 217 of 300 = 72.3 % | −3.3 points (−10.3 to +3.7) |
+| Uniform guessing | 193 of 300 = 64.3 % | 190 of 300 = 63.3 % | −1.0 points (−8.3 to +6.0) |
+
+Neither moved by more than chance allows, so impossible hands did not visibly
+hurt this search, and the recorded results stand. Learned guessing is still
+ahead of uniform guessing with the fact in both: +9.0 points (+2.0 to +15.7),
+against +11.3 (+4.3 to +18.3) as recorded on the same deals. At this size, an
+effect of a few points either way would not show.
 
 ## What could make these results wrong
 
