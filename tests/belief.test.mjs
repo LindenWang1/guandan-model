@@ -156,17 +156,20 @@ test("with tributeTop no payer is dealt a card above its tribute, nor a Big Joke
 });
 
 test("the learned sampler follows the model's guess", () => {
-  walk([940040], (g, p) => {
+  let hits = 0,
+    draws = 0;
+  walk([940040, 940041], (g, p) => {
     const cons = constraints(g, p),
       k = cons.byKind.findIndex((cards, i) => cards.length === 1 && cons.allowed[i].every(Boolean) && !cons.forced[i].some(Boolean));
     if (k < 0 || cons.room.some((r) => r < 3)) return;
     const probs = Array.from({ length: KINDS }, (_, i) => new Array(cons.byKind[i].length === 2 ? 6 : 3).fill(1));
-    probs[k] = [1e-6, 1, 1e-6]; // the next player most likely holds it; by chance it would hold 13 of 40
-    const random = seeded(3);
-    let hits = 0;
-    for (let i = 0; i < 40; i++) hits += sampleLearned(g, p, probs, random, cons)[cons.rel[1]].some((c) => kindOf(c) === k);
-    assert.ok(hits >= 28, `${hits} of 40`);
+    probs[k] = [1e-6, 1, 1e-6]; // the next player most likely holds it; by chance, a third of the time
+    const random = seeded(draws);
+    for (let i = 0; i < 10; i++) hits += sampleLearned(g, p, probs, random, cons)[cons.rel[1]].some((c) => kindOf(c) === k);
+    draws += 10;
   });
+  // 86% here: its hand can be full before the card is dealt.
+  assert.ok(draws > 2000 && hits / draws > 0.8, `${hits} of ${draws}`);
 });
 
 test("the gate keeps the pick unless another candidate is clearly ahead", () => {
