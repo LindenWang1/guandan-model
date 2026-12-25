@@ -63,8 +63,8 @@ const ORIGINAL = `export function moves(hand, l, previous = null, exact = false)
 //   - The rest (the single, pair and straight checks and the result object)
 //     is fill()'s code, unchanged, with \`used\` rebuilt from the chosen cards
 //     where the straight check needs it.
-const FAST = `// For each level, the templates with the cards each one needs by rank,
-// [[rank, count], ...], in templates() order (fast moves only).
+const FAST = `// For each level, the templates with the cards each one needs by rank, as
+// { t, ranks, counts }, in templates() order (fast moves only).
 const needCache = new Map();
 function templateNeeds(l) {
   let list = needCache.get(l);
@@ -72,7 +72,7 @@ function templateNeeds(l) {
     list = templates(l).map((t) => {
       const count = new Map();
       for (const r of t.ranks) count.set(r, (count.get(r) || 0) + 1);
-      return [t, [...count]];
+      return { t, size: t.ranks.length, ranks: [...count.keys()], counts: [...count.values()] };
     });
     needCache.set(l, list);
   }
@@ -126,7 +126,7 @@ function beating(l, previous) {
   const key = previous ? \`\${l}|\${previous.type}|\${previous.value}|\${previous.bomb}\` : l;
   let list = beatCache.get(key);
   if (!list) {
-    list = templateNeeds(l).filter(([t]) => beats(t, previous));
+    list = templateNeeds(l).filter(({ t }) => beats(t, previous));
     beatCache.set(key, list);
   }
   return list;
@@ -156,25 +156,21 @@ export function moves(hand, l, previous = null, exact = false, nonBombOnly = fal
     return bySuit.get(s);
   };
   const out = [];
-  for (const [t, need] of beating(l, previous)) {
-    if (t.ranks.length > n) continue;
-    if (exact && t.ranks.length !== n) continue;
+  const list = beating(l, previous);
+  for (let x = 0; x < list.length; x++) {
+    const { t, size, ranks, counts } = list[x];
+    if (size > n) continue;
+    if (exact && size !== n) continue;
     if (nonBombOnly && t.bomb) continue;
     // fill() puts a natural card on each rank it can and a wild card on the
     // rest (never on a joker), so it fails whenever the counts fall short.
     const ofRank = t.suit ? suitLists(t.suit) : byRank;
-    let short = 0,
-      possible = true;
-    for (const [r, k] of need) {
-      const have = ofRank[r].length;
-      if (have >= k) continue;
-      if (r >= 15) {
-        possible = false;
-        break;
-      }
-      short += k - have;
+    let short = 0;
+    for (let i = 0; i < ranks.length && short <= w.length; i++) {
+      const have = ofRank[ranks[i]].length;
+      if (have < counts[i]) short += ranks[i] >= 15 ? 99 : counts[i] - have;
     }
-    if (!possible || short > w.length) continue;
+    if (short > w.length) continue;
     const m = fillIndexed(t, l, w, natural, ofRank);
     if (m && beats(m, previous)) {
       if (nonBombOnly) return [m];

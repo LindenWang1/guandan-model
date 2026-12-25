@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chooseAI } from "../fast/dist/engine.js";
+import { chooseAI, strength, wild } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import {
   BELIEF_DIM,
@@ -26,7 +26,8 @@ import {
 import { RECORD_BYTES, generate } from "../agents/beliefgen.mjs";
 import { playMatch } from "../agents/matchplay.mjs";
 import { evaluate, evaluateJobs } from "../agents/matcheval.mjs";
-import { makeNetSearch, netRanking, positionSeed } from "../agents/netsearch.mjs";
+import { makeNetSearch, netRanking } from "../agents/netsearch.mjs";
+import { gatedBest, positionSeed } from "../agents/simulate.mjs";
 import { candidates } from "../agents/neural.mjs";
 import { loadNet2, makeAgent2 } from "../agents/neural2.mjs";
 import { defaultReturnChoice } from "../rules/competition.mjs";
@@ -132,6 +133,52 @@ test("sampled deals keep every public fact", () => {
     }
   });
   assert.ok(resisted > 0, "the walk should include a resisted tribute");
+});
+
+test("with tributeTop no payer is dealt a card above its tribute, nor a Big Joker", () => {
+  const random = seeded(6),
+    model = loadBelief(randomBelief());
+  let checked = 0;
+  walk([940020, 940021, 940022, 940023], (g, p) => {
+    const cons = constraints(g, p, { tributeTop: true }),
+      held = tributeHoldings(g),
+      deals = [g.hands, sampleUniform(g, p, random, cons), sampleLearned(g, p, beliefProbs(model, g, p), random, cons)];
+    for (const t of g.tributes.filter((t) => t.kind === "pay" && t.from !== p))
+      for (const hands of deals) {
+        const n = new Array(KINDS).fill(0);
+        for (const c of hands[t.from])
+          if (c.r === 16 || (!wild(c, g.level) && strength(c.r, g.level) > strength(t.card.r, g.level))) n[kindOf(c)]++;
+        assert.ok(n.every((x, k) => x <= held[t.from][k]));
+        checked++;
+      }
+  });
+  assert.ok(checked > 200);
+});
+
+test("the learned sampler follows the model's guess", () => {
+  walk([940040], (g, p) => {
+    const cons = constraints(g, p),
+      k = cons.byKind.findIndex((cards, i) => cards.length === 1 && cons.allowed[i].every(Boolean) && !cons.forced[i].some(Boolean));
+    if (k < 0 || cons.room.some((r) => r < 3)) return;
+    const probs = Array.from({ length: KINDS }, (_, i) => new Array(cons.byKind[i].length === 2 ? 6 : 3).fill(1));
+    probs[k] = [1e-6, 1, 1e-6]; // the next player most likely holds it; by chance it would hold 13 of 40
+    const random = seeded(3);
+    let hits = 0;
+    for (let i = 0; i < 40; i++) hits += sampleLearned(g, p, probs, random, cons)[cons.rel[1]].some((c) => kindOf(c) === k);
+    assert.ok(hits >= 28, `${hits} of 40`);
+  });
+});
+
+test("the gate keeps the pick unless another candidate is clearly ahead", () => {
+  const gate = { margin: 0, z: 1 };
+  assert.equal(gatedBest([[0, 0, 0, 0], [1, 1, 1, 0]], 4, gate), 1); // mean 0.75, se 0.25
+  assert.equal(gatedBest([[0, 0, 0, 0], [1, -1, 1, 0]], 4, gate), 0); // mean 0.25, se 0.48
+  assert.equal(gatedBest([[0, 0, 0, 0], [-1, -1, -1, 0]], 4, gate), 0); // clearly worse
+  assert.equal(gatedBest([[0, 0], [1, 1], [3, 3]], 2, gate), 2); // the best of several
+  assert.equal(gatedBest([[0, 0, 0, 0], [1, 1, 1, 0]], 4, { margin: 0.8, z: 1 }), 0);
+  // One deal differs: mean = se exactly, which strict always counts as a tie.
+  for (let W = 2; W <= 64; W++)
+    assert.equal(gatedBest([new Array(W).fill(0), [2 / 3, ...new Array(W - 1).fill(0)]], W, { ...gate, strict: true }), 0);
 });
 
 test("the uniform sampler gives each seat its share of a hidden card", () => {

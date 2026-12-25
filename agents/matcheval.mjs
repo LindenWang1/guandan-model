@@ -13,8 +13,9 @@
 // DEFAULT_NETSEARCH.
 //
 // --jobs N splits the matches over N processes and joins their rows in seed
-// order; every agent here decides from the position alone, so the result is
-// the same as one process. Agents that keep statistics (netsearch) add them
+// order; every agent it accepts then decides from the position alone, so the
+// result is the same as one process (search over Expert draws from one stream
+// for the whole run unless given positional=1, so it is refused without it). Agents that keep statistics (netsearch) add them
 // to the output as "stats", summed over the processes.
 //
 // Each match seed is played twice, with A as team 0 and then as team 1, so
@@ -80,6 +81,9 @@ export function evaluate(a, b, { matches = 100, first = 700000, ruleset = "offic
 
 // The same evaluation split over `jobs` processes (consecutive seed ranges).
 export async function evaluateJobs(a, b, { matches = 100, first = 700000, ruleset = "official", maxHands = 80, jobs = 1 } = {}) {
+  for (const spec of [a, b])
+    if (/^search(:|$)/.test(spec) && !/[:,]positional=1(,|$)/.test(spec))
+      throw Error(`--jobs needs positional=1 for ${spec}`);
   const dir = mkdtempSync(join(tmpdir(), "matcheval-")),
     run = promisify(execFile),
     script = fileURLToPath(import.meta.url),

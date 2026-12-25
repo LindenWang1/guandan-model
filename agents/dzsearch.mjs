@@ -13,7 +13,7 @@
 //      where search keeps the pick is DanZero's move;
 //   2. samples `worlds` deals of the hidden cards from our hand-guessing
 //      model (agents/belief.mjs, `sampler: "learned"`) or uniformly, both
-//      keeping every fact the player knows for certain;
+//      keeping the facts listed at constraints() there;
 //   3. in each deal plays every candidate and finishes the hand with
 //      DanZero's network in all four seats (it never reads the real hidden
 //      hands);
@@ -47,7 +47,7 @@ import { beliefProbs, constraints, loadBelief, sampleLearned, sampleUniform } fr
 import { DZ_STATE_DIM, actionFeatures, backIndex, cardNum, events, legalActions, recordPlay, stateFeatures } from "./danzero.mjs";
 import { codeOf } from "../benchmark/wire.mjs";
 import { handValue } from "./matchplay.mjs";
-import { positionSeed, simulation } from "./netsearch.mjs";
+import { gatedBest, positionSeed, simulation } from "./simulate.mjs";
 
 export const DEFAULT_DZSEARCH = Object.freeze({
   sampler: "learned",
@@ -59,6 +59,8 @@ export const DEFAULT_DZSEARCH = Object.freeze({
   maxCards: 27,
   maxMoves: 400, // a play-out longer than this counts as 0 (never seen)
   seed: 0,
+  tributeTop: 0, // as in netsearch
+  strictGate: 0, // as in netsearch
 });
 
 // A numpy process that values batches of positions (benchmark/dzserver.py).
@@ -161,7 +163,7 @@ export function makeDzSearch(server, belief, options = {}) {
     if (list.length === 1) return list[0];
     stats.searched++;
     const random = seeded(positionSeed(g, p, cfg.seed));
-    const cons = constraints(g, p);
+    const cons = constraints(g, p, { tributeTop: cfg.tributeTop === 1 });
     const probs = cfg.sampler === "learned" ? beliefProbs(belief, g, p) : null;
     const team = p % 2,
       before = g.levels.slice();
@@ -205,23 +207,7 @@ export function makeDzSearch(server, belief, options = {}) {
       if (x.sim.phase === "playing") stats.truncated++;
       results[x.i][x.w] = x.sim.phase === "playing" ? 0 : handValue(x.sim.result, before, x.sim.levels, team);
     }
-    let best = 0,
-      bestMean = 0,
-      bestSe = 0;
-    const W = cfg.worlds;
-    for (let i = 1; i < list.length; i++) {
-      let sum = 0,
-        sq = 0;
-      for (let w = 0; w < W; w++) {
-        const d = results[i][w] - results[0][w];
-        sum += d;
-        sq += d * d;
-      }
-      const mean = sum / W,
-        sd = Math.sqrt(Math.max(0, sq - W * mean * mean) / Math.max(1, W - 1));
-      if (mean > bestMean) [best, bestMean, bestSe] = [i, mean, sd / Math.sqrt(W)];
-    }
-    if (best !== 0 && (bestMean <= cfg.margin || bestMean <= cfg.z * bestSe)) best = 0;
+    const best = gatedBest(results, cfg.worlds, { margin: cfg.margin, z: cfg.z, strict: cfg.strictGate === 1 });
     if (best !== 0) stats.switched++;
     const ms = performance.now() - t0;
     stats.ms += ms;

@@ -24,12 +24,23 @@
 // add the network's `netCandidates` highest-scoring moves to the candidates,
 // or with `netRollout` let the network (always passing to a winning partner)
 // finish the simulated hands in all four seats instead (PHASE5.md).
+// Each simulated player sees only its own simulated hand, so unlike a true
+// perfect-information search no seat plays as if it saw the others' cards.
+//
+// The defaults are the settings of the frozen results: hidden cards dealt by a
+// plain shuffle. `sampler` can deal them better: "facts" keeps to what the
+// tribute shows about each hand, and "learned" also draws from the
+// hand-guessing model `belief` (agents/belief.mjs).
 
-import { Game, chooseAI, moves } from "../fast/dist/engine.js";
+import { chooseAI, moves, sorted } from "../fast/dist/engine.js";
 import { chooseExpert, unseenCards, _test } from "../fast/dist/expert-ai.js";
 import { seeded } from "../game/ai/arena.mjs";
+import { beliefProbs, constraints, sampleLearned, sampleUniform } from "./belief.mjs";
 import { STATE_DIM, encodeAction, encodeState } from "./features.mjs";
 import { candidates as netOptions, neuralPolicy, qValues } from "./neural.mjs";
+import { gatedBest, keyOf, positionSeed, simulation } from "./simulate.mjs";
+
+export { simulation };
 
 const { planScore } = _test;
 
@@ -44,23 +55,10 @@ export const DEFAULT_SEARCH = Object.freeze({
   net: null, // a network from loadNet (agents/neural.mjs), for the next two
   netCandidates: 0, // the network's best moves added to the candidates
   netRollout: 0, // 1: the network, not `rollout`, finishes the simulated hands
+  sampler: "shuffle", // how hidden cards are dealt: "shuffle", "facts" or "learned"
+  belief: null, // a hand-guessing model from loadBelief, for "learned"
+  positional: 0, // 1: seed each decision from the position alone (positionSeed)
 });
-
-// A playable copy of the game with the given hands and no logging.
-export function simulation(g, hands) {
-  const s = Object.create(Game.prototype);
-  Object.assign(s, g);
-  s.hands = hands.map((h) => h.slice());
-  s.order = g.order.slice();
-  s.playedCards = g.playedCards.slice();
-  s.lastMoves = g.lastMoves.slice();
-  s.finishMoves = g.finishMoves.slice();
-  s.levels = g.levels.slice();
-  s.failures = g.failures.slice();
-  s.history = [];
-  s.log = () => {};
-  return s;
-}
 
 // One possible deal of the unseen cards, consistent with the public counts.
 export function sampleHands(g, p, unseen, random) {
@@ -96,16 +94,6 @@ export function playOut(s, rollout, random) {
   }
   return s.result;
 }
-
-const keyOf = (m) =>
-  m
-    ? m.key +
-      "|" +
-      m.cards
-        .map((c) => c.id)
-        .sort()
-        .join()
-    : "pass";
 
 // The network's k highest-scoring moves (null is passing), best first.
 export function netTop(net, g, p, k) {
@@ -167,11 +155,27 @@ export function searchCandidates(
   return list;
 }
 
+// Returns a function that deals the hidden cards once, by cfg.sampler.
+function dealer(g, p, cfg, random) {
+  if (cfg.sampler === "shuffle") {
+    const unseen = unseenCards(g, p);
+    return () => sampleHands(g, p, unseen, random);
+  }
+  const cons = constraints(g, p, { tributeTop: true });
+  const probs = cfg.sampler === "learned" ? beliefProbs(cfg.belief, g, p) : null;
+  const deal = () => (probs ? sampleLearned(g, p, probs, random, cons) : sampleUniform(g, p, random, cons));
+  // In hand order, as real hands are held: moves() takes the first card that
+  // fits, so the order decides which suits a simulated player spends.
+  return () => deal().map((h, q) => (q === p ? h : sorted(h, g.level)));
+}
+
 // Returns a policy (game, seat) => move | null. `random` drives sampling.
 export function makeSearch(options = {}, random = Math.random) {
   const cfg = { ...DEFAULT_SEARCH, ...options };
   if ((cfg.netCandidates > 0 || cfg.netRollout) && !cfg.net)
     throw Error("netCandidates and netRollout need a network (net)");
+  if (!["shuffle", "facts", "learned"].includes(cfg.sampler)) throw Error(`Unknown sampler ${cfg.sampler}`);
+  if (cfg.sampler === "learned" && !cfg.belief) throw Error("The learned sampler needs a hand-guessing model (belief)");
   const rollout = cfg.netRollout
     ? neuralPolicy(cfg.net, { takeover: Infinity })
     : cfg.rollout;
@@ -189,13 +193,14 @@ export function makeSearch(options = {}, random = Math.random) {
       list = list.slice(0, 1);
     if (list.length === 1) return list[0];
     stats.searched++;
-    const unseen = unseenCards(g, p);
+    const draw = cfg.positional ? seeded(positionSeed(g, p)) : random;
+    const deal = dealer(g, p, cfg, draw);
     const team = p % 2;
     // results[i][w]: levels for our team when candidate i is played in world w.
     const results = list.map(() => new Float64Array(cfg.worlds));
     for (let w = 0; w < cfg.worlds; w++) {
-      const hands = sampleHands(g, p, unseen, random);
-      const rolloutSeed = Math.floor(random() * 2 ** 31);
+      const hands = deal();
+      const rolloutSeed = Math.floor(draw() * 2 ** 31);
       list.forEach((m, i) => {
         const s = simulation(g, hands);
         if (m)
@@ -212,32 +217,7 @@ export function makeSearch(options = {}, random = Math.random) {
         results[i][w] = (r.winner === team ? 1 : -1) * r.delta;
       });
     }
-    const gain = (i) => {
-      let sum = 0,
-        sq = 0;
-      for (let w = 0; w < cfg.worlds; w++) {
-        const d = results[i][w] - results[0][w];
-        sum += d;
-        sq += d * d;
-      }
-      const mean = sum / cfg.worlds,
-        sd = Math.sqrt(
-          Math.max(0, sq - cfg.worlds * mean * mean) /
-            Math.max(1, cfg.worlds - 1),
-        );
-      return { mean, se: sd / Math.sqrt(cfg.worlds) };
-    };
-    let best = 0,
-      bestGain = { mean: 0, se: 0 };
-    for (let i = 1; i < list.length; i++) {
-      const gi = gain(i);
-      if (gi.mean > bestGain.mean) [best, bestGain] = [i, gi];
-    }
-    if (
-      best !== 0 &&
-      (bestGain.mean <= cfg.margin || bestGain.mean <= cfg.z * bestGain.se)
-    )
-      best = 0;
+    const best = gatedBest(results, cfg.worlds, cfg);
     if (best !== 0) {
       stats.switched++;
       const k = keyOf(list[best]);

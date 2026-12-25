@@ -7,7 +7,7 @@
 //      passing when it is allowed and not already listed (with `pass`);
 //   2. samples possible deals of the hidden cards: from the hand-guessing
 //      model (`sampler: "learned"`, agents/belief.mjs) or uniformly
-//      (`"uniform"`), both keeping every fact the player knows for certain;
+//      (`"uniform"`), both keeping the facts listed at constraints() there;
 //   3. in each sampled deal plays every candidate and finishes the hand with
 //      the network in all four seats (it never reads the real hidden hands);
 //   4. scores each candidate by the hand's change in the team's lead in
@@ -42,6 +42,7 @@ import { STATE_DIM, encodeAction2, encodeState2 } from "./features2.mjs";
 import { handValue } from "./matchplay.mjs";
 import { candidates as legalOptions, qValuesBatch as qValues } from "./neural.mjs";
 import { loadNet2, makeAgent2, topIndices } from "./neural2.mjs";
+import { gatedBest, positionSeed, simulation } from "./simulate.mjs";
 
 export const DEFAULT_NETSEARCH = Object.freeze({
   sampler: "learned", // "learned" or "uniform"
@@ -60,49 +61,12 @@ export const DEFAULT_NETSEARCH = Object.freeze({
   // (so the early choices of a long hand stay unsearched, as at 600) and
   // spends up to 1,200 moves on the choices it does search.
   gate: 0,
+  // 1: sampled deals also keep to "a tribute is the payer's highest card"
+  // (constraints in belief.mjs). Off in every result up to December 25, 2026.
+  tributeTop: 0,
+  // 1: an exact tie at the gate keeps the network's pick (gatedBest).
+  strictGate: 0,
 });
-
-// A playable copy of the game with the given hands and no logging. Keeps the
-// game's own class, so a hand ends under the same rules (CompetitionGame).
-export function simulation(g, hands) {
-  const s = Object.create(Object.getPrototypeOf(g));
-  Object.assign(s, g);
-  s.hands = hands.map((h) => h.slice());
-  s.order = g.order.slice();
-  s.playedCards = g.playedCards.slice();
-  s.lastMoves = g.lastMoves.slice();
-  s.finishMoves = g.finishMoves.slice();
-  s.levels = g.levels.slice();
-  s.failures = g.failures.slice();
-  s.history = [];
-  s.log = () => {};
-  return s;
-}
-
-const keyOf = (m) =>
-  m
-    ? m.key +
-      "|" +
-      m.cards
-        .map((c) => c.id)
-        .sort()
-        .join()
-    : "pass";
-
-// 32-bit FNV-1a of a string.
-function hash(str, h = 0x811c9dc5) {
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h;
-}
-
-export function positionSeed(g, p, seed = 0) {
-  const own = g.hands[p].map((c) => c.id).join(",");
-  const plays = g.playedCards.length;
-  return hash(`${seed}|${g.round}|${g.levels}|${g.declarer}|${p}|${plays}|${g.turn}|${own}`);
-}
 
 // The network's ranking of options, as makeAgent2 makes its choice: the
 // proposal network keeps its top_k, and this network picks the best of them.
@@ -162,7 +126,7 @@ export function makeNetSearch(net, belief, options = {}) {
     if (list.length === 1) return list[0];
     stats.searched++;
     const random = seeded(positionSeed(g, p, cfg.seed));
-    const cons = constraints(g, p);
+    const cons = constraints(g, p, { tributeTop: cfg.tributeTop === 1 });
     const probs = cfg.sampler === "learned" ? beliefProbs(belief, g, p) : null;
     const team = p % 2,
       before = g.levels.slice();
@@ -207,22 +171,7 @@ export function makeNetSearch(net, belief, options = {}) {
       stats.tooLong++;
       return finish(t0, worlds, steps, list[0]);
     }
-    let best = 0,
-      bestMean = 0,
-      bestSe = 0;
-    for (let i = 1; i < list.length; i++) {
-      let sum = 0,
-        sq = 0;
-      for (let w = 0; w < worlds; w++) {
-        const d = results[i][w] - results[0][w];
-        sum += d;
-        sq += d * d;
-      }
-      const mean = sum / worlds,
-        sd = Math.sqrt(Math.max(0, sq - worlds * mean * mean) / Math.max(1, worlds - 1));
-      if (mean > bestMean) [best, bestMean, bestSe] = [i, mean, sd / Math.sqrt(worlds)];
-    }
-    if (best !== 0 && (bestMean <= cfg.margin || bestMean <= cfg.z * bestSe)) best = 0;
+    const best = gatedBest(results, worlds, { margin: cfg.margin, z: cfg.z, strict: cfg.strictGate === 1 });
     if (best !== 0) stats.switched++;
     return finish(t0, worlds, steps, list[best]);
   };

@@ -8,7 +8,9 @@
 // Agents: easy | normal | hard | expert (the game's built-in levels),
 //         search[:worlds=16,candidates=4,margin=0.15,z=2,maxCards=12,...]
 //           (any option of DEFAULT_SEARCH in search.mjs; net=<weights.json>
-//           with netCandidates=<k> or netRollout=1 lets a network guide it),
+//           with netCandidates=<k> or netRollout=1 lets a network guide it;
+//           sampler=learned,belief=<model.json> deals the hidden cards from
+//           the hand-guessing model),
 //         neural:<weights.json>,
 //         neural-pass:<weights.json> (the same network, but it always passes
 //           when its partner is winning the trick, like the built-in levels),
@@ -39,8 +41,9 @@ import {
 } from "node:worker_threads";
 import { Game, chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
-import { makeSearch } from "./search.mjs";
+import { DEFAULT_SEARCH, makeSearch } from "./search.mjs";
 import { loadNet, neuralPolicy, isBomb } from "./neural.mjs";
+import { loadBelief } from "./belief.mjs";
 
 const BUILT_IN = ["easy", "normal", "hard", "expert"];
 const netCache = new Map();
@@ -49,6 +52,13 @@ const network = (path) => {
   if (!netCache.has(path))
     netCache.set(path, loadNet(JSON.parse(readFileSync(path, "utf8"))));
   return netCache.get(path);
+};
+
+const beliefCache = new Map();
+const beliefModel = (path) => {
+  if (!beliefCache.has(path))
+    beliefCache.set(path, loadBelief(JSON.parse(readFileSync(path, "utf8"))));
+  return beliefCache.get(path);
 };
 
 // A fresh policy per hand, seeded by the deal, so results never depend on how
@@ -76,6 +86,8 @@ export function makeAgent(spec, seed, trace = null) {
       opts[k] = Number.isNaN(Number(v)) ? v : Number(v);
     }
     if (opts.net) opts.net = network(opts.net);
+    if (opts.belief) opts.belief = beliefModel(opts.belief);
+    for (const k of Object.keys(opts)) if (!(k in DEFAULT_SEARCH)) throw Error(`Unknown search option ${k}`);
     return makeSearch(opts, seeded(seed ^ 0x2545f491));
   }
   if (kind.startsWith("neural")) {

@@ -15,10 +15,11 @@
 //   - runs a trained model (loadBelief, beliefProbs) and samples deals from
 //     it (sampleLearned), or samples deals uniformly (sampleUniform).
 //
-// Both samplers keep every fact the player knows for certain: each seat's
-// card count, the cards it is known to hold from the tribute, and, when the
-// tribute was resisted, that the resisting side holds both Big Jokers. They
-// never read another seat's real hand except for its size.
+// Both samplers keep these facts: each seat's card count, the cards it is
+// known to hold from the tribute, and, when the tribute was resisted, that the
+// resisting side holds both Big Jokers. With tributeTop (constraints) they
+// also keep to a payer having given its highest card. They never read another
+// seat's real hand except for its size.
 //
 // Tribute and return cards are shown to all under the official rules (R-T7
 // in rules/RULES.md), so every seat knows them here. (The network's features,
@@ -27,7 +28,7 @@
 //
 // Seats are described relative to the player: partner, next, previous.
 
-import { SUITS } from "../fast/dist/engine.js";
+import { SUITS, strength } from "../fast/dist/engine.js";
 import { unseenCards } from "../fast/dist/expert-ai.js";
 import { TYPES, typeIndex } from "./features.mjs";
 
@@ -244,7 +245,13 @@ export function beliefProbs(model, g, p) {
 // What the player knows for certain: hidden cards by kind, each other seat's
 // room (cards held), and per kind the copies some seat must hold (tribute)
 // and the seats a copy may go to (Big Jokers after a resisted tribute).
-export function constraints(g, p) {
+// tributeTop adds one more fact: a tribute is the payer's highest card that is
+// not wild (rules/RULES.md, R-T2), and everyone sees it. So the payer holds no
+// higher card but wild ones and any it was handed back (those are `forced`),
+// and no Big Joker, since a side with both would have resisted. Without it a
+// quarter to a half of the sampled deals after a tribute break that rule. It
+// is off by default so that the results recorded without it replay.
+export function constraints(g, p, { tributeTop = false } = {}) {
   const rel = relative(p),
     byKind = Array.from({ length: KINDS }, () => []);
   for (const c of unseenCards(g, p)) byKind[kindOf(c)].push(c);
@@ -265,6 +272,16 @@ export function constraints(g, p) {
   const allowed = Array.from({ length: KINDS }, () => [true, true, true]);
   const res = resisters(g);
   if (res.length) allowed[BIG_JOKER] = rel.map((q) => res.includes(q));
+  for (const t of tributeTop ? (g.tributes ?? []) : []) {
+    const i = t.kind === "pay" ? rel.indexOf(t.from) : -1;
+    if (i < 0) continue;
+    const top = strength(t.card.r, g.level);
+    for (let k = 0; k < KINDS; k++) {
+      const r = k < 52 ? 2 + (k >> 2) : k - 37, // 15 and 16 are the jokers
+        isWild = k < 52 && r === g.level && SUITS[k % 4] === "♥";
+      if (!isWild && (strength(r, g.level) > top || k === BIG_JOKER)) allowed[k][i] = false;
+    }
+  }
   return { rel, byKind, room, forced, allowed };
 }
 
@@ -284,13 +301,22 @@ function possible(k, u, cons, room) {
   for (let j = 0; j < (u === 2 ? 6 : 3); j++) {
     const split = splitOf(u, j),
       c = counts(split);
-    if (c.some((n, i) => n > 0 && !cons.allowed[k][i])) continue;
+    if (c.some((n, i) => n > cons.forced[k][i] && !cons.allowed[k][i])) continue;
     if (c.some((n, i) => n < cons.forced[k][i])) continue;
     if (c.some((n, i) => n - cons.forced[k][i] > room[i])) continue;
     out.push(j);
   }
   return out;
 }
+
+// Kinds with the fewest allowed seats first. The restrictions are nested (each
+// payer is barred from every card above its tribute, so one payer's barred
+// cards include the other's), and in this order a kind always finds room. Kinds
+// with the same number keep their order.
+const byAllowed = (cons, kinds) => {
+  const n = (k) => cons.allowed[k].filter(Boolean).length;
+  return kinds.sort((a, b) => n(a) - n(b));
+};
 
 // Room left after the forced copies are set aside.
 function freeRoom(cons) {
@@ -315,16 +341,16 @@ function shuffle(a, random) {
   return a;
 }
 
-// A deal drawn uniformly from all deals consistent with what the player
-// knows. Restricted copies (Big Jokers after a resisted tribute) are placed
-// first, each to an allowed seat with chance proportional to its room left,
+// A deal drawn uniformly from all deals that keep to `cons`. Restricted copies
+// (Big Jokers after a resisted tribute, and with tributeTop the cards a payer
+// cannot hold) are placed first, each to an allowed seat with chance proportional to its room left,
 // which is how a uniformly random deal places them; the rest are shuffled
 // into the room left.
 export function sampleUniform(g, p, random, cons = constraints(g, p)) {
   const room = freeRoom(cons),
     rel3 = [[], [], []],
     rest = [];
-  for (let k = 0; k < KINDS; k++) {
+  for (const k of byAllowed(cons, [...Array(KINDS).keys()])) {
     const cards = cons.byKind[k].slice(),
       forced = cons.forced[k];
     for (let i = 0; i < 3; i++) for (let n = 0; n < forced[i]; n++) rel3[i].push(cards.pop());
@@ -367,7 +393,7 @@ export function sampleLearned(g, p, probs, random, cons = constraints(g, p)) {
   for (let k = 0; k < KINDS; k++)
     if (cons.byKind[k].length) (cons.allowed[k].every(Boolean) ? kinds : first).push(k);
   shuffle(kinds, random);
-  for (const k of [...first, ...kinds]) {
+  for (const k of [...byAllowed(cons, first), ...kinds]) {
     const u = cons.byKind[k].length,
       ok = possible(k, u, cons, room);
     if (!ok.length) throw Error(`No possible split for kind ${k}.`);
