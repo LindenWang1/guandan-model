@@ -1,0 +1,353 @@
+{
+  "verdict": "gain",
+  "pooled_on_primary_deals": {
+    "final": 0.6876666666666666,
+    "ppo2": 0.6006666666666667,
+    "ppo12": 0.6013333333333334,
+    "ppo13": 0.6263333333333333
+  },
+  "comparisons": [
+    {
+      "name": "primary: final minus step 4 mean, ai2+ai3+ai7",
+      "deals": 1500,
+      "points": 0.07822222222222222,
+      "ci95": [
+        0.065,
+        0.09177777777777775
+      ]
+    },
+    {
+      "name": "final minus iteration 2000, ai2+ai3+ai7",
+      "deals": 1500,
+      "points": 0.07933333333333334,
+      "ci95": [
+        0.06266666666666666,
+        0.096
+      ]
+    },
+    {
+      "name": "iteration 14030 minus iteration 2000, ai2+ai3+ai7",
+      "deals": 1500,
+      "points": 0.051333333333333335,
+      "ci95": [
+        0.034666666666666665,
+        0.068
+      ]
+    },
+    {
+      "name": "iteration 2000 minus step 4 mean, ai2+ai3+ai7",
+      "deals": 1500,
+      "points": -0.0011111111111111128,
+      "ci95": [
+        -0.015111111111111115,
+        0.013
+      ]
+    },
+    {
+      "name": "final minus step 4 mean, danzero",
+      "deals": 500,
+      "points": 0.038000000000000006,
+      "ci95": [
+        0.022666666666666672,
+        0.054
+      ]
+    },
+    {
+      "name": "final minus step 4 mean, ai2",
+      "deals": 500,
+      "points": 0.08766666666666668,
+      "ci95": [
+        0.061666666666666675,
+        0.11433333333333334
+      ]
+    },
+    {
+      "name": "final minus step 4 mean, ai3",
+      "deals": 500,
+      "points": 0.09066666666666666,
+      "ci95": [
+        0.06666666666666665,
+        0.11433333333333333
+      ]
+    },
+    {
+      "name": "final minus step 4 mean, ai7",
+      "deals": 500,
+      "points": 0.05633333333333332,
+      "ci95": [
+        0.037666666666666654,
+        0.07466666666666666
+      ]
+    },
+    {
+      "name": "i14030 minus step 4 mean, danzero",
+      "deals": 500,
+      "points": 0.03,
+      "ci95": [
+        0.015333333333333334,
+        0.04533333333333334
+      ]
+    },
+    {
+      "name": "i14030 minus step 4 mean, ai2",
+      "deals": 500,
+      "points": 0.06966666666666668,
+      "ci95": [
+        0.04300000000000002,
+        0.09633333333333334
+      ]
+    },
+    {
+      "name": "i14030 minus step 4 mean, ai3",
+      "deals": 500,
+      "points": 0.04166666666666666,
+      "ci95": [
+        0.016999999999999994,
+        0.066
+      ]
+    },
+    {
+      "name": "i14030 minus step 4 mean, ai7",
+      "deals": 500,
+      "points": 0.039333333333333324,
+      "ci95": [
+        0.018999999999999993,
+        0.05899999999999999
+      ]
+    },
+    {
+      "name": "i2000 minus step 4 mean, danzero",
+      "deals": 500,
+      "points": -0.0029999999999999983,
+      "ci95": [
+        -0.013999999999999999,
+        0.008333333333333335
+      ]
+    },
+    {
+      "name": "i2000 minus step 4 mean, ai2",
+      "deals": 500,
+      "points": -0.01033333333333332,
+      "ci95": [
+        -0.03333333333333331,
+        0.013000000000000015
+      ]
+    },
+    {
+      "name": "i2000 minus step 4 mean, ai3",
+      "deals": 500,
+      "points": 0.0076666666666666584,
+      "ci95": [
+        -0.019333333333333334,
+        0.033999999999999996
+      ]
+    },
+    {
+      "name": "i2000 minus step 4 mean, ai7",
+      "deals": 500,
+      "points": -0.0006666666666666767,
+      "ci95": [
+        -0.02333333333333334,
+        0.021666666666666657
+      ]
+    },
+    {
+      "name": "final minus iteration 2000, danzero",
+      "deals": 500,
+      "points": 0.041,
+      "ci95": [
+        0.024,
+        0.058
+      ]
+    },
+    {
+      "name": "final minus iteration 2000, ai2",
+      "deals": 500,
+      "points": 0.098,
+      "ci95": [
+        0.066,
+        0.13
+      ]
+    },
+    {
+      "name": "final minus iteration 2000, ai3",
+      "deals": 500,
+      "points": 0.083,
+      "ci95": [
+        0.053,
+        0.113
+      ]
+    },
+    {
+      "name": "final minus iteration 2000, ai7",
+      "deals": 500,
+      "points": 0.057,
+      "ci95": [
+        0.033,
+        0.081
+      ]
+    }
+  ],
+  "added_after_the_run": [
+    {
+      "name": "added after the run: final minus iteration 14030, ai2+ai3+ai7",
+      "deals": 1500,
+      "points": 0.028,
+      "ci95": [
+        0.012,
+        0.044
+      ]
+    },
+    {
+      "name": "added after the run: final minus iteration 14030, danzero",
+      "deals": 500,
+      "points": 0.008,
+      "ci95": [
+        -0.012,
+        0.029
+      ]
+    }
+  ],
+  "win_rates": {
+    "final": {
+      "danzero": 0.066,
+      "ai2": 0.245,
+      "ai3": 0.881,
+      "ai7": 0.937,
+      "hard pooled": 0.6876666666666666
+    },
+    "i14030": {
+      "danzero": 0.058,
+      "ai2": 0.227,
+      "ai3": 0.832,
+      "ai7": 0.92,
+      "hard pooled": 0.6596666666666666
+    },
+    "i2000": {
+      "danzero": 0.025,
+      "ai2": 0.147,
+      "ai3": 0.798,
+      "ai7": 0.88,
+      "hard pooled": 0.6083333333333333
+    },
+    "ppo2": {
+      "danzero": 0.022,
+      "ai2": 0.145,
+      "ai3": 0.781,
+      "ai7": 0.876,
+      "hard pooled": 0.6006666666666667
+    },
+    "ppo12": {
+      "danzero": 0.023,
+      "ai2": 0.142,
+      "ai3": 0.79,
+      "ai7": 0.872,
+      "hard pooled": 0.6013333333333334
+    },
+    "ppo13": {
+      "danzero": 0.039,
+      "ai2": 0.185,
+      "ai3": 0.8,
+      "ai7": 0.894,
+      "hard pooled": 0.6263333333333333
+    }
+  },
+  "matches": {
+    "final vs danzero": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "final vs ai2": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "final vs ai3": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "final vs ai7": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i14030 vs danzero": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i14030 vs ai2": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i14030 vs ai3": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i14030 vs ai7": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i2000 vs danzero": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i2000 vs ai2": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i2000 vs ai3": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "i2000 vs ai7": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo2 vs ai2": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo2 vs ai3": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo2 vs ai7": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo2 vs danzero": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo12 vs ai2": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo12 vs ai3": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo12 vs ai7": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo12 vs danzero": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo13 vs ai2": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo13 vs ai3": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo13 vs ai7": {
+      "matches": 1000,
+      "unfinished": 0
+    },
+    "ppo13 vs danzero": {
+      "matches": 1000,
+      "unfinished": 0
+    }
+  }
+}

@@ -12,7 +12,8 @@ winner, for every network in that comparison; its value is wins out of 2.
 "A minus the step 4 mean" is, deal by deal, A's wins minus the mean wins of
 ppo2, ppo12 and ppo13. Pooling over opponents sums their deals. Intervals are
 95% bootstrap intervals over deals, 20,000 resamples within each opponent,
-each comparison's stream seeded by crc32 of its name as printed.
+each comparison's stream seeded by crc32 of its name as printed. The two
+comparisons named "added after the run" were not pre-registered.
 
     python ml/step8_analysis.py --root results/benchmark --out results/benchmark/step8-summary.json
 """
@@ -118,13 +119,16 @@ def main() -> None:
             rows.append(compare(D, net, STEP4, [o], f"{net} minus step 4 mean, {o}"))
     for o in OPPONENTS:
         rows.append(compare(D, "final", ["i2000"], [o], f"final minus iteration 2000, {o}"))
+    # Added after the run, not pre-registered: the run's second half on its own.
+    later = [compare(D, "final", ["i14030"], HARD, "added after the run: final minus iteration 14030, ai2+ai3+ai7"),
+             compare(D, "final", ["i14030"], ["danzero"], "added after the run: final minus iteration 14030, danzero")]
     rates = {n: {o: rate(D, n, [o], [n]) for o in OPPONENTS} | {"hard pooled": rate(D, n, HARD, [n])} for n in F}
     out = {"verdict": verdict, "pooled_on_primary_deals": pooled, "comparisons": rows,
-           "win_rates": rates, "matches": counts}
+           "added_after_the_run": later, "win_rates": rates, "matches": counts}
     for n, r in rates.items():
         print(f"{n:7s} " + "  ".join(f"{k} {v * 100:.1f}" for k, v in r.items()))
     print("pooled on the primary's deals: " + ", ".join(f"{n} {v * 100:.2f}" for n, v in pooled.items()))
-    for r in rows:
+    for r in rows + later:
         print(f"{r['name']}: {r['points'] * 100:+.1f} ({r['ci95'][0] * 100:+.1f} to {r['ci95'][1] * 100:+.1f}), {r['deals']} deals")
     print("verdict:", verdict)
     if args.out:
