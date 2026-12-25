@@ -19,9 +19,9 @@ for each agent:
 Every run uses the step 6 seeds (500 deals, each played from both sides), so
 every deal pairs across agents. Win rates come with 95% Wilson intervals and
 count every finished match; pooled intervals and every difference between two
-agents come from a bootstrap over deals within each opponent (20,000
-resamples), and a difference uses only the deals where both agents finished
-both matches. Each cell's bootstrap has its own seed, taken
+agents come from a bootstrap over deals (20,000 resamples, each deal with its
+matches against every opponent; ml/stats.py says why), and a difference uses
+only the deals where both agents finished both matches. Each cell's bootstrap has its own seed, taken
 from the agent and the column, so a cell does not move when other agents'
 files are added or missing. A cell is left empty where the agent
 did not play that opponent.
@@ -31,7 +31,8 @@ run_replicate.sh, run_budget.sh, run_budget_gate.sh, run_expert.sh,
 run_dzsearch.sh, run_training_eval.sh and run_step8_eval.sh; an agent whose
 files are missing is left out. Search on DanZero's network played 250 deals
 against ai2, so its differences there use those deals only. Writes <out>.md
-and <out>-summary.json.
+and <out>-summary.json. ml/claims.py tests the differences the README relies
+on together.
 """
 
 from __future__ import annotations
@@ -39,10 +40,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import zlib
 
-import numpy as np
-from step6_table import boot_pooled, deals, wilson
+from stats import deals, paired_diff, pooled_rate, wilson
 
 HARD = ["ai2", "ai3", "ai7"]
 ALL = [f"ai{i}" for i in range(1, 10)]
@@ -85,51 +84,12 @@ AGENTS = [
 REFERENCE = "search"
 
 
-def per_deal(dl: dict) -> dict:
-    """{seed: (wins, finished matches)} on deals with both matches finished."""
-    return {s: (sum(p), 2) for s, p in dl.items() if None not in p}
-
-
 def win_cell(dl: dict) -> dict:
     played = [w for p in dl.values() for w in p if w is not None]
     wins, n = int(sum(played)), len(played)
     lo, hi = wilson(wins, n)
     return {"wins": wins, "matches": n, "errors": 2 * len(dl) - n,
             "winRate": wins / n, "ci95": [lo, hi]}
-
-
-def pooled_cell(dls: list[dict], rng) -> dict:
-    """Ratio of totals over opponents, with a bootstrap over deals within each opponent."""
-    groups, wins, n = [], 0, 0
-    for dl in dls:
-        played = [w for p in dl.values() for w in p if w is not None]
-        wins += int(sum(played))
-        n += len(played)
-        groups.append(np.array(
-            [(sum(w for w in p if w is not None), sum(w is not None for w in p)) for p in dl.values()],
-            float))
-    boots = boot_pooled(groups, rng)
-    lo, hi = np.percentile(boots[:, 0] / boots[:, 1], [2.5, 97.5])
-    return {"wins": wins, "matches": n, "winRate": wins / n, "ci95": [float(lo), float(hi)]}
-
-
-def paired_cell(a: list[dict], b: list[dict], rng) -> dict:
-    """a minus b in points, deal by deal within each opponent, pooled over opponents."""
-    groups, deals_used = [], 0
-    for da, db in zip(a, b):
-        common = sorted(s for s in da if s in db and None not in da[s] and None not in db[s])
-        groups.append(np.array([sum(da[s]) - sum(db[s]) for s in common], float))
-        deals_used += len(common)
-    m = 2 * deals_used
-    boots = boot_pooled(groups, rng) / m
-    lo, hi = np.percentile(boots, [2.5, 97.5])
-    return {"deals": deals_used, "points": float(sum(g.sum() for g in groups) / m),
-            "ci95": [float(lo), float(hi)]}
-
-
-def cell_rng(agent: str, column: str, kind: str):
-    """The bootstrap stream of one cell, seeded by the cell alone."""
-    return np.random.default_rng(zlib.crc32(f"{agent}|{column}|{kind}".encode()))
 
 
 def main() -> None:
@@ -144,7 +104,7 @@ def main() -> None:
         for opp, rel in files.items():
             path = os.path.join(args.root, rel)
             if os.path.exists(path):
-                got[opp] = deals(path)[0]
+                got[opp] = deals(path)
         if got:
             runs[key] = (label, got)
 
@@ -165,9 +125,9 @@ def main() -> None:
             if not all(o in got for o in opps):
                 continue
             dls = [got[o] for o in opps]
-            row["cells"][col] = win_cell(dls[0]) if len(opps) == 1 else pooled_cell(dls, cell_rng(key, col, "rate"))
+            row["cells"][col] = win_cell(dls[0]) if len(opps) == 1 else pooled_rate(dls, f"{key}|{col}|rate")
             if key != REFERENCE and all(o in ref for o in opps):
-                row["minusReference"][col] = paired_cell(dls, [ref[o] for o in opps], cell_rng(key, col, "diff"))
+                row["minusReference"][col] = paired_diff(dls, [ref[o] for o in opps], f"{key}|{col}|diff")
         rows.append(row)
 
     summary = {"reference": REFERENCE, "columns": [c[0] for c in columns], "agents": rows}
