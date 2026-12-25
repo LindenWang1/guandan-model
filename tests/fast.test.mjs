@@ -3,18 +3,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as slow from "../game/dist/engine.js";
 import * as fast from "../fast/dist/engine.js";
-import { BOSS, FAST_BOSS, build, HEADER } from "../fast/build.mjs";
+import { EXPERT_LINES, build, HEADER } from "../fast/build.mjs";
 import { seeded } from "../game/ai/arena.mjs";
 
 const deckCard = (id) => slow.deck().find((c) => c.id === id) ?? assert.fail(id);
 
-test("fast/dist is up to date and changes only moves() and the line of isBoss() that calls it", () => {
+test("fast/dist is up to date and changes only moves() and two lines of the Expert AI", () => {
   const files = build();
   for (const [name, text] of Object.entries(files))
     assert.equal(readFileSync(new URL(`../fast/dist/${name}`, import.meta.url), "utf8"), text, name);
   const game = (name) => readFileSync(new URL(`../game/dist/${name}`, import.meta.url), "utf8");
   assert.equal(files["scorebook.js"], game("scorebook.js"));
-  assert.equal(files["expert-ai.js"], game("expert-ai.js").replace(BOSS, FAST_BOSS));
+  const swap = (text, [line, faster]) => text.replace(line, faster);
+  assert.equal(files["expert-ai.js"], EXPERT_LINES.reduce(swap, game("expert-ai.js")));
   // Outside moves() and its helpers, engine.js is the original byte for byte.
   const original = readFileSync(new URL("../game/dist/engine.js", import.meta.url), "utf8");
   const copy = files["engine.js"].slice(HEADER.length);

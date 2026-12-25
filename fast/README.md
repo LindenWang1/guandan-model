@@ -47,7 +47,8 @@ On December 25, 2026 it became faster again. Which templates can beat a play
 depends only on the level and the play, so that list is kept and reused. And
 the Expert AI's `isBoss()`, which only asks whether any unseen play that is
 not a bomb beats a move, now stops at the first one instead of listing them
-all. That one line is the only change to `expert-ai.js`; `build.mjs` copies
+all; its `unseenCards()` keeps one deck instead of building it each time. Those
+two lines are the only changes to `expert-ai.js`; `build.mjs` copies
 the rest of the engine and the Expert AI byte for byte, and the test checks it.
 
 ## How It Is Checked

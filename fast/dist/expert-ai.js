@@ -146,7 +146,7 @@ export function unseenCards(g, p) {
   const known = new Set(g.hands[p].map((c) => c.id));
   for (const entry of g.playedCards || [])
     for (const c of entry.move.cards) known.add(c.id);
-  return deck().filter((c) => !known.has(c.id));
+  return (unseenCards.deck ??= deck()).filter((c) => !known.has(c.id));
 }
 
 // True when no unseen cards can form a non-bomb combination that beats m.
