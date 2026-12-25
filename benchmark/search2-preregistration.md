@@ -34,3 +34,10 @@ tuned on these deals or against these opponents.
   secondary ones are.
 - Matches that a bot's crash cuts off are dropped from both sides of their deal (`diff_rows` in ml/stats.py). Expert with the
   planned return plays the code of commit dba5801; the commit of endgame search 2 is added with its settings.
+
+## The choice, December 25, 2026, before any match of endgame search 2
+27 cards scored highest (+0.71 levels per hand against Expert), 20 cards +0.65 (0.07 behind, standard error 0.085: within one) and 12
+cards +0.62 (0.094 behind, standard error 0.085: not within one). So the rule takes **20 cards**
+(`results/tuning/search2/summary.md`, `benchmark/search2.json`). At 20 cards, uniform hands that keep the known facts scored only +0.33,
+so the hand-guessing model carries most of the gain. The version with shuffled hands at 20 cards was cut off by the time limit
+and is not reported. The matches play the code of the commit that adds this note.
