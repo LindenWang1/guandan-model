@@ -50,7 +50,7 @@ export function makeMatchAgent(spec) {
   return {
     play,
     tributeChoice: (g, p, options) => options[0],
-    returnChoice: (g, p, options) => defaultReturnChoice(g, null, options),
+    returnChoice: play.returnChoice ?? ((g, p, options) => defaultReturnChoice(g, null, options)),
   };
 }
 

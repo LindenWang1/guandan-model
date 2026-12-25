@@ -22,7 +22,9 @@
 //         neural-finishnb:<k>:<weights.json> (the same, but it never takes
 //           over with a bomb unless the bomb empties its hand),
 //         expert-nobombout (Expert, but it never goes out with a bomb over a
-//           partner who is winning the trick; it passes instead)
+//           partner who is winning the trick; it passes instead),
+//         expert-planned (Expert; in whole matches it also plans which card
+//           to hand back after a tribute)
 //
 // Each deal is played twice, once with A in seats 0/2 and once in seats 1/3,
 // so both teams get the same cards (the same method as game/ai/arena.mjs, which this
@@ -41,7 +43,7 @@ import {
 } from "node:worker_threads";
 import { Game, chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
-import { DEFAULT_SEARCH, makeSearch } from "./search.mjs";
+import { DEFAULT_SEARCH, makeSearch, plannedReturn } from "./search.mjs";
 import { loadNet, neuralPolicy, isBomb } from "./neural.mjs";
 import { loadBelief } from "./belief.mjs";
 
@@ -76,6 +78,14 @@ export function makeAgent(spec, seed, trace = null) {
         : m;
     };
     policy.label = spec;
+    return policy;
+  }
+  if (spec === "expert-planned") {
+    // Expert, handing back the tribute card that hurts its plan least, as the
+    // web game's online bots do. The same as expert on single hands.
+    const policy = (g, p) => chooseAI(g, p, "expert");
+    policy.label = spec;
+    policy.returnChoice = plannedReturn;
     return policy;
   }
   const [kind, rest = ""] = spec.split(/:(.*)/s);

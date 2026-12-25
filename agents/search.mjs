@@ -32,7 +32,7 @@
 // tribute shows about each hand, and "learned" also draws from the
 // hand-guessing model `belief` (agents/belief.mjs).
 
-import { chooseAI, moves, sorted } from "../fast/dist/engine.js";
+import { chooseAI, moves, sorted, strength, wild } from "../fast/dist/engine.js";
 import { chooseExpert, unseenCards, _test } from "../fast/dist/expert-ai.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { beliefProbs, constraints, sampleLearned, sampleUniform } from "./belief.mjs";
@@ -58,6 +58,7 @@ export const DEFAULT_SEARCH = Object.freeze({
   sampler: "shuffle", // how hidden cards are dealt: "shuffle", "facts" or "learned"
   belief: null, // a hand-guessing model from loadBelief, for "learned"
   positional: 0, // 1: seed each decision from the position alone (positionSeed)
+  returns: "weakest", // the tribute card handed back: "weakest" or "planned" (plannedReturn)
 });
 
 // One possible deal of the unseen cards, consistent with the public counts.
@@ -93,6 +94,21 @@ export function playOut(s, rollout, random) {
     else s.pass(q);
   }
   return s.result;
+}
+
+// The card to hand back after receiving tribute that hurts the hand's plan
+// least, the rule of the web game's online bots (chooseTributeReturn in
+// expert-ai.js), over the cards the rules in force offer. A wild card is never
+// handed back while there is another.
+export function plannedReturn(g, p, options) {
+  let best = null;
+  for (const c of options) {
+    if (wild(c, g.level) && options.length > 1) continue;
+    const rest = g.hands[p].filter((x) => x.id !== c.id);
+    const score = planScore(rest, g.level) + strength(c.r, g.level) * 1.5;
+    if (!best || score < best.score) best = { c, score };
+  }
+  return best?.c ?? options[0];
 }
 
 // The network's k highest-scoring moves (null is passing), best first.
@@ -230,6 +246,8 @@ export function makeSearch(options = {}, random = Math.random) {
     return list[best];
   };
   policy.label = "search";
+  if (cfg.returns === "planned") policy.returnChoice = plannedReturn;
+  else if (cfg.returns !== "weakest") throw Error(`Unknown returns ${cfg.returns}`);
   policy.stats = stats;
   return policy;
 }

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Game, moves } from "../game/dist/engine.js";
+import { Game, deck, moves } from "../game/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
-import { makeSearch, searchCandidates } from "../agents/search.mjs";
+import { makeSearch, plannedReturn, searchCandidates } from "../agents/search.mjs";
 
 test("search plays legal moves and never reads hidden hands", () => {
   const g = new Game({ random: seeded(21), manualTribute: true });
@@ -66,4 +66,19 @@ test("a network can propose candidates and finish the simulated hands", async ()
     assert.ok(moves(g.hands[p], g.level).some((x) => x.key === real.key));
   }
   assert.throws(() => makeSearch({ netRollout: 1 }));
+});
+
+test("the planned return keeps the hand's plan together", () => {
+  const card = (id) => deck().find((c) => c.id === id);
+  const g = new Game({ manualTribute: true });
+  g.level = 2;
+  // A lone 9 beside a straight from 3 to 7: the weakest card is the 3, and
+  // handing it back breaks the straight; the plan hands back the 9.
+  g.hands = [["0-3-♠", "0-4-♦", "0-5-♠", "0-6-♣", "0-7-♠", "0-9-♠", "0-13-♠", "1-13-♠"].map(card), [], [], []];
+  const options = g.hands[0].filter((c) => c.r <= 10);
+  assert.equal(plannedReturn(g, 0, options).id, "0-9-♠");
+  // A wild heart is only handed back when there is nothing else.
+  g.hands[0] = ["0-2-♥", "0-8-♠"].map(card);
+  assert.equal(plannedReturn(g, 0, g.hands[0]).id, "0-8-♠");
+  assert.equal(plannedReturn(g, 0, [g.hands[0][0]]).id, "0-2-♥");
 });

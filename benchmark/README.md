@@ -132,8 +132,13 @@ matched, and the results report those counts.
 
 Our agents were not built to choose tribute and return cards. The seats pay
 the first top card in hand order and return the weakest offered card, the
-web game's own choices (`defaultTributeChoice` and `defaultReturnChoice` in
-`rules/competition.mjs`).
+choices of the web game's practice mode (`defaultTributeChoice` and
+`defaultReturnChoice` in `rules/competition.mjs`). *Added December 25, 2026:*
+the web game's online bots choose better, handing back the card that hurts the
+hand's plan least. Every Expert and endgame search result up to that date used
+the weakest card, so those agents were somewhat handicapped here;
+`expert-planned` and `search:returns=planned` play the online bots' rule.
+@@RETURNS@@
 
 A whole-match agent, `neural2:<weights.json>`, makes both choices itself
 and also sees the match as the seat has followed it in the messages: the

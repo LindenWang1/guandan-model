@@ -418,6 +418,14 @@ export function makeSeat(spec, seed) {
       const i = list.findIndex((a) => a[2][0] === top);
       return i >= 0 ? i : 0;
     }
+    if (msg.stage === "back" && agent.returnChoice) {
+      // An agent for single hands that plans which card it hands back.
+      stats.back++;
+      const { g, hand } = state.tributeGame(msg, fill);
+      const offered = new Set(list.map((a) => a[2][0]));
+      const card = agent.returnChoice(g, state.myPos, hand.filter((c) => offered.has(codeOf(c))));
+      return list.findIndex((a) => a[2][0] === codeOf(card));
+    }
     if (msg.stage === "back") {
       stats.back++;
       const level = levelOf(msg.curRank);
