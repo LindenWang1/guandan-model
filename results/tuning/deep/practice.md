@@ -23,3 +23,11 @@ Written by ml/practice_table.py, which says what these numbers are and are not, 
 | Deals weighed by the plays, weights as they come, at 1 standard error | 279 | -0.94 (0.08) | Search over the tuned Expert, leaving its pick at 1 standard error | -1.49 (0.11) over 279 |
 | Deals weighed by the plays, weights evened out, at 2 standard errors | 400 | +0.78 (0.06) | at 2 standard errors | +0.20 (0.09) over 300 |
 | **Deep search**: the same with the new hand-guessing model | 232 | +0.86 (0.09) | Deals weighed by the plays, weights evened out, at 2 standard errors | +0.06 (0.10) over 232 |
+| A small network over the tuned Expert, first training round, no search | 1000 | +0.49 (0.04) | Tuned Expert: third round, 53 generations | +0.22 (0.05) over 1000 |
+| ... second round | 1000 | +0.61 (0.04) | A small network over the tuned Expert, first training round, no search | +0.12 (0.05) over 1000 |
+| ... third round, with more inputs | 1000 | +0.71 (0.04) | second round | +0.09 (0.04) over 1000 |
+| ... fourth round | 1000 | +0.80 (0.04) | third round, with more inputs | +0.09 (0.04) over 1000 |
+| **Refined Expert**: fifth round | 1000 | +0.80 (0.04) | fourth round | -0.00 (0.04) over 1000 |
+| Search over the third round's, with deep search's hand-guessing model | 120 | +1.11 (0.11) | Deep search: the same with the new hand-guessing model | +0.09 (0.15) over 120 |
+| **Refined search**: over the fifth round's, with a hand-guessing model of its own | 240 | +1.24 (0.08) | Deep search: the same with the new hand-guessing model | +0.38 (0.11) over 231 |
+| ... 256 deals | 240 | +1.10 (0.08) | Refined search: over the fifth round's, with a hand-guessing model of its own | -0.13 (0.09) over 240 |

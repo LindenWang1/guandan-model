@@ -1,0 +1,65 @@
+{
+ "_about": "The hand-guessing model trained on games of the refined Expert (models/deep/belief-refined.json, ml/train_belief.py): sizes, epochs, and the held-out loss next to that of models/deep/belief.json on the same games.",
+ "data": {
+  "train_positions": 2883645,
+  "val_positions": 77768,
+  "test_positions": 76127,
+  "uniform_val": 1.2663549494575859
+ },
+ "epochs": [
+  {
+   "epoch": 1,
+   "train": 1.0615302710370162,
+   "val": 1.0449887439741663,
+   "minutes": 1.4839876731236776
+  },
+  {
+   "epoch": 2,
+   "train": 1.024598594247184,
+   "val": 1.0280989172388764,
+   "minutes": 2.895623962084452
+  },
+  {
+   "epoch": 3,
+   "train": 1.0114142230526006,
+   "val": 1.0211449829737815,
+   "minutes": 4.3898261745770775
+  },
+  {
+   "epoch": 4,
+   "train": 1.0033201444953117,
+   "val": 1.0182554012135245,
+   "minutes": 5.856216593583425
+  },
+  {
+   "epoch": 5,
+   "train": 0.997088414443891,
+   "val": 1.0146639095800567,
+   "minutes": 7.366415635744731
+  },
+  {
+   "epoch": 6,
+   "train": 0.9919336155251716,
+   "val": 1.0128180552784964,
+   "minutes": 8.730184002717335
+  },
+  {
+   "epoch": 7,
+   "train": 0.987849364961865,
+   "val": 1.011703561375914,
+   "minutes": 10.12633463939031
+  },
+  {
+   "epoch": 8,
+   "train": 0.9851933496527127,
+   "val": 1.0108648914070035,
+   "minutes": 11.540496850013733
+  }
+ ],
+ "best_epoch": 8,
+ "val": 1.0108648914070035,
+ "test": 1.0089422862733872,
+ "uniform_val": 1.2663549494575859,
+ "uniform_test": 1.2654507834037396,
+ "test_of_belief_json": 1.024587842203286
+}
