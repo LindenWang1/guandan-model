@@ -66,7 +66,7 @@ opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
   ([results/tuning/search2/summary.md](results/tuning/search2/summary.md)). The
   same held for search on a network: 75% against 64%
   ([ml/SEARCH.md](ml/SEARCH.md)). Weighing the guesses by how well they explain
-  what each player played and passed on helped again, on practice hands
+  what each player played and passed on seems to help again
   ([ml/DEEP.md](ml/DEEP.md)).
 - **Longer training pays, as far as one run can show.** Ten times the training
   added 7.8 percentage points on the hard bots (+6.5 to +9.2 over deals, +0.6 to

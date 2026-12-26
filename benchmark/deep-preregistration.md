@@ -47,3 +47,9 @@ The numbers of deals are set by time and do not depend on the results. Runs are 
   DanZero, as the second bullet says of finished versions.
 - The three outcomes are three separate tests at 95%, without a correction between them.
 - The two standard errors of the search's gate count the 128 deals as independent, which they are not quite (`ml/DEEP.md`).
+
+## Added December 26, 2026, after the matches
+
+- The practice hands of the two versions that weigh the deals had been played by an earlier version of the code, whose choices differ now and then from
+  the planned agent's. Played again on the same deals, they come out within their error: +0.84 (0.06) instead of +0.78 (0.06), and +0.82 (0.06) instead
+  of +0.86 (0.09). The scored matches are the planned agent's.

@@ -80,7 +80,8 @@ At each choice (`agents/deepsearch.mjs`):
 
 What the practice hands showed ([results/tuning/deep/practice.md](../results/tuning/deep/practice.md); a few hundred hands per version, so small differences there mean little):
 
-- **Reading the plays helps, against DanZero too,** although DanZero does not play like the tuned Expert: about 0.2 levels per hand. The weighed deals put about
+- **Reading the plays seems to help, against DanZero too,** although DanZero does not play like the tuned Expert: 0.17 levels per hand, standard error 0.10, and 0.20 (0.09) in
+  the earlier runs that settled the choice (`ml/practice_table.py` says how they differ). The weighed deals put about
   3 more of every 100 hidden cards in the right hand (1 more early in a hand, 5 more in the last cards), in a reviewer's count over 375 positions.
 - **It must not be trusted fully.** The hand-guessing model has already seen the same plays, so they count twice, and the tuned Expert is only a stand-in for
   the other players. Taken as they come, the weights are typically worth about 9 deals, and in one position of seven 2 or fewer. The search then plays as if it saw the cards, and lost 1.5 levels per hand. The
@@ -113,7 +114,7 @@ network and trains on them (from the fourth round on, with the round before); th
 Levels per hand (standard error); the tuned Expert scores +0.27 against DanZero on the same practice hands. The first round was not played against the tuned Expert.
 Neither the training hands nor these have tribute, which the scored matches do. In the third round the network got twice the hidden numbers and
 more inputs: what every seat has passed on, and the hidden cards rank by rank. Training stopped after the fifth, which gained little against the round before and nothing against DanZero. So a policy that
-does not think ahead comes close to deep search on practice hands (0.15 lower, standard error 0.11, on the 232 deals both played), at a thousandth of the computation there.
+does not think ahead comes level with deep search on practice hands (0.02 lower, standard error 0.08, on the 400 deals both played), at a thousandth of the computation there.
 
 The records are in `results/tuning/deep/refiner`; `ml/refine_deep.sh` holds the steps.
 
@@ -123,7 +124,7 @@ The refined Expert takes the tuned Expert's place in deep search, in three ways:
 play and pass so far was, and the candidates are its pick and its next eight moves (eight was set without a test, to spend the play-outs on fewer moves). The hand-guessing model is trained anew on 2.9 million positions of its games
 (held-out loss 1.009, against 1.025 for deep search's model on the same games).
 
-On the practice hands it scores +1.24 (0.08) against DanZero over 240 deals, 0.38 (0.11) more than deep search on the 231 of them that both played and 0.52 (0.10) more than the
+On the practice hands it scores +1.24 (0.08) against DanZero over 240 deals, 0.39 (0.10) more than deep search on the same deals and 0.51 (0.10) more than the
 refined Expert without search. With 256 deals per choice instead of 128 it scored no more (+1.10, 0.08), as before. A trial on the third round's network, with
 deep search's hand-guessing model, had scored +1.11 (0.11) over 120. No other version was played.
 

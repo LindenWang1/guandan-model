@@ -11,9 +11,12 @@ compared with, paired over the deals both played.
 Left out of the table: s-D128.jsonl, search over the second round's Expert
 against that Expert itself, not against DanZero, on deals 797001 to 797150
 (+0.57 levels per hand, standard error 0.11); c8.jsonl and E-c40.jsonl, with 8
-and 40 candidates instead of 20, stopped after a few dozen deals. E-T128b1 and
-E-inf were stopped early too, so they miss some deals near the end of their
-ranges.
+and 40 candidates instead of 20, stopped after a few dozen deals. E-inf was
+stopped early too, so it misses some deals near the end of its range.
+E-T128-old and E-T128b1-old are the runs that chose deep search. An earlier
+version of the code played them (+0.78 and +0.86), and they do not replay deal for deal
+with the committed one, so the table has new runs of the two on the same
+deals, made on December 26.
 
 These deals chose the final agent, so its own margin here is not a clean
 estimate; the matches of benchmark/deep-preregistration.md and
