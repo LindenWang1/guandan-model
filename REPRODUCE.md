@@ -54,7 +54,7 @@ keeps the published networks unless you ask for `--no-models`.
 | DanZero, search budgets, seeds, Expert, search on DanZero | `sh benchmark/run_danzero.sh`, `run_budget.sh`, `run_replicate.sh`, `run_expert.sh`, `run_dzsearch.sh`, `run_budget_gate.sh`, `run_training_eval.sh`, `run_step8_eval.sh` | days in all |
 | Endgame search 2: tuning, then the matches | `bash ml/tune_search2.sh`, `python ml/tune_search2.py`, `sh benchmark/run_arms.sh benchmark/search2.json results/benchmark/search2` | 2 hours, then 4 |
 | Tuned Expert and deep search: tuning, then the matches | `bash ml/tune_deep.sh`, `sh benchmark/run_arms.sh benchmark/tuned.json results/benchmark/tuned`, `sh benchmark/run_arms.sh benchmark/deep.json results/benchmark/deep` | 2 hours, then 7 |
-| Refined Expert and refined search: training, then the matches | `bash ml/refine_deep.sh`, `sh benchmark/run_arms.sh benchmark/refined.json results/benchmark/refined`, `sh benchmark/run_arms.sh benchmark/refined-search.json results/benchmark/refined-search` | 4 hours, then HOURS |
+| Refined Expert and refined search: training, then the matches | `bash ml/refine_deep.sh`, `sh benchmark/run_arms.sh benchmark/refined.json results/benchmark/refined`, `sh benchmark/run_arms.sh benchmark/refined-search.json results/benchmark/refined-search` | 4 hours, then 10 |
 | Expert with the planned tribute return | `sh benchmark/run_arms.sh benchmark/returns.json results/benchmark/returns`, `bash ml/run_returns.sh` | 3 hours |
 | Step 5 with the tribute fact | `bash ml/run_tribute_fact.sh` | 1 hour |
 | The two-move limit | `node agents/proposal_limit.mjs --k 2` (then 5 and 0) | 1 hour |

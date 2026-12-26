@@ -9,7 +9,25 @@
   think ahead either;
 - **refined search** is deep search with the refined Expert in place of the tuned one.
 
-RESULTS_HERE
+In whole matches on OpenGuanDan, by plans committed before the first match ([deep-preregistration.md](../benchmark/deep-preregistration.md),
+[refined-preregistration.md](../benchmark/refined-preregistration.md)):
+
+| Agent | Thinks ahead | Network | Against DanZero | Hard bots |
+| --- | --- | --- | --- | --- |
+| Refined search | yes | small, and one to guess hands | 95.2% (93.0 to 96.8) | 99.9% (99.6 to 100.0) |
+| Deep search | yes | one to guess hands | 87.0% (83.8 to 89.7) | 98.5% (97.6 to 99.3) |
+| Refined Expert | no | small | 84.2% (81.8 to 86.3) | 98.4% (97.9 to 98.8) |
+| Tuned Expert | no | none | 61.6% (58.5 to 64.6) | 94.2% (93.4 to 95.0) |
+| DanZero | no | 1.3 million numbers | (itself) | 91.6% (90.8 to 92.5) |
+| Expert with its planned tribute return, before all this | no | none | 7.0% (5.1 to 9.6) | 71.5% (69.7 to 73.3) |
+
+Win rates with 95% intervals. The search agents played 500 matches against DanZero and 250 against each of the bots `ai2`, `ai3` and `ai7`, the others 1,000 against
+each opponent, Expert 500. The plans' outcomes and every opponent apart are in [benchmark/README.md](../benchmark/README.md). In short:
+
+- All four beat DanZero.
+- The network is worth +22.6 (+19.1 to +26.1) points against DanZero over the tuned Expert, on the same deals.
+- With search, it is worth +8.2 (+4.8 to +11.6) points over deep search.
+- Search still adds to it: +12.0 (+8.4 to +15.8) points against DanZero over the refined Expert alone.
 
 ## 1. A compiled Expert
 

@@ -1088,3 +1088,33 @@ changed no match, DanZero ran from the same files as before without an error,
 and replayed matches came out the same. On 36 deals from seeds never used (20262002 to 20263115), the
 new search won 19 of 72 matches against DanZero (26.4%, 17.6 to 37.6;
 `results/benchmark/search2/fresh-check.jsonl`).
+
+### The agents that beat DanZero
+
+*December 25 and 26, 2026.* Four agents grown from the web game's Expert, none of which uses DanZero's network, games or code; how they work and
+were made is in [ml/DEEP.md](../ml/DEEP.md). Each pair was played by a plan committed before its first match
+([deep-preregistration.md](deep-preregistration.md), [refined-preregistration.md](refined-preregistration.md)). Win rates on the step 6 deals, both sides:
+
+| Agent | DanZero | `ai2` | `ai3` | `ai7` | Hard bots |
+| --- | --- | --- | --- | --- | --- |
+| Refined search | 95.2% (93.0 to 96.8) | 99.6% | 100.0% | 100.0% | 99.9% (99.6 to 100.0) |
+| Deep search | 87.0% (83.8 to 89.7) | 95.6% | 100.0% | 100.0% | 98.5% (97.6 to 99.3) |
+| Refined Expert, no search | 84.2% (81.8 to 86.3) | 95.4% | 99.7% | 100.0% | 98.4% (97.9 to 98.8) |
+| Tuned Expert, no search and no network | 61.6% (58.5 to 64.6) | 85.4% | 97.6% | 99.7% | 94.2% (93.4 to 95.0) |
+| DanZero | (itself) | 76.2% | 99.3% | 99.4% | 91.6% (90.8 to 92.5) |
+
+The search agents played 500 matches against DanZero and 250 against each bot, the others 1,000 against each. The plans' outcomes:
+
+- **Deep search beats DanZero:** 435 of 500 matches. So does **the tuned Expert:** 616 of 1,000.
+- **Deep search is stronger on the hard bots:** +6.5 (+4.7 to +8.4) points, paired by deal.
+- **The refined Expert beats DanZero:** 842 of 1,000 matches, and **the network helps:** +22.6 (+19.1 to +26.1) points more than the tuned Expert.
+- **Refined search minus deep search against DanZero:** +8.2 (+4.8 to +11.6) points.
+
+The last three were tested together ([claims.md](../results/benchmark/claims.md) has every comparison).
+
+What this does not say: that they would beat strong people, or a later program than the published DanZero. Thinking time is not equal either: on
+these processor cores refined search took 67 seconds a match of its own time against DanZero and deep search 53, the refined and tuned Experts about one.
+
+Two reviewers who took no part in the work each checked a pair of these agents before the results were written up. They found no way for an agent to see
+hidden cards (over 145,000 random re-deals of the other hands changed no choice of the refined agents), nothing of DanZero's in the training, and DanZero running as before.
+The first also played fresh matches on other deals: the tuned Expert won 55 of 80 against DanZero, deep search 8 of 8.
