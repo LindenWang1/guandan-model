@@ -38,7 +38,7 @@ export const DEFAULT_DEEP = Object.freeze({
   heat: 10, // how loosely the others are taken to follow the weights, in points of a move's score
   doubt: 0.1, // ...and the chance of a play that the weights do not explain
   least: 128, // the fewest deals the weights may be worth: below it they are evened out
-  net: null, // a small network over Expert's score (ml/train_refiner.py), in all four seats
+  net: null, // a small network over Expert's score (ml/train_refiner.py), in all four seats; its choices are then the candidates
   weights: null, // Expert's scoring numbers in the rollouts (default: its own)
   base: "expert", // the pick to beat: "expert" or "none" (the best mean wins)
   returns: "planned",
@@ -54,6 +54,7 @@ const EVEN = Array.from({ length: 54 }, () => [1, 1, 1, 2, 2, 2]);
 export function makeDeepSearch(options = {}, random = Math.random) {
   const cfg = { ...DEFAULT_DEEP, ...options };
   if (cfg.worlds > MAX_WORLDS) throw Error(`At most ${MAX_WORLDS} deals`);
+  if (cfg.net && !Array.isArray(cfg.net.net)) throw Error("Not a network file of ml/train_refiner.py");
   const W = cfg.weights ?? DEFAULT_WEIGHTS;
   const stats = { decisions: 0, searched: 0, switched: 0, rollouts: 0, worth: 0 };
   const policy = (g, p) => {

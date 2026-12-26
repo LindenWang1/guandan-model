@@ -138,5 +138,6 @@ def new_run_interval(new: list[float], old: list[float]) -> tuple[float, float, 
 
 
 def elo(p: float) -> float:
-    """Win rate as an Elo difference, a scale without a floor or ceiling."""
+    """Win rate as an Elo difference, a scale without a floor or ceiling; 0% and 100% count as 0.01% off."""
+    p = min(max(p, 1e-4), 1 - 1e-4)
     return 400 * math.log10(p / (1 - p))

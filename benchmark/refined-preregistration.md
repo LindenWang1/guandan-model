@@ -40,3 +40,15 @@ Near 87% there is little room, so outcome 3 is also given in Elo; with 250 deals
 - Secondary, in the family of `ml/claims.py`: refined Expert minus DanZero, minus the tuned Expert and minus deep search on the hard bots; refined
   search minus deep search and minus DanZero on the hard bots.
 - Reported with them: seconds per move.
+
+## Added December 26, 2026, after the refined Expert's matches against DanZero and before any scored match of refined search
+
+A reviewer found the account above incomplete. Nothing in the agents, the matches or the outcomes changes.
+
+- **What practice hands against DanZero decided, in full:** each of the five training rounds was played on 1,000 deals, and the larger network with more
+  inputs from the third round on was made after seeing the first two results. Search was tried on the third round's network too (120 deals). The settings that
+  refined search takes over from deep search (the bar for leaving the base pick, weighing the deals, evening the weights out) and the version of the tuned
+  Expert underneath had been chosen on the same practice deals.
+- **"Eight best moves"** means the network's pick and the next eight. Eight was set without a test.
+- **What 250 deals can show:** near 87%, a difference of about 4 points reaches 5% on its own, and one of about 6 would be found four times in five.
+- **A misread pass** in about 6% of hands affects these agents; it is described in `ml/DEEP.md`, section 6, and left as it is.

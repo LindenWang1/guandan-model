@@ -1,9 +1,12 @@
 #!/bin/bash
 # How the small network over the tuned Expert and its hand-guessing model were
 # made (ml/DEEP.md), about 4 hours on 4 cores. Keeps what is there, so a
-# stopped run carries on. The published network does not come out exactly: its
-# first two rounds had a smaller network (41 and 30 inputs, 32 hidden numbers),
-# whose numbers were then the start of the full one.
+# stopped run carries on. The published network does not come out exactly
+# (results/tuning/deep/refiner): its first two rounds had a smaller network (41
+# and 30 inputs, 32 hidden numbers), whose numbers became part of the full
+# one's before the third by a step that is not kept here, and its first round
+# trained for 5 epochs. The hand-guessing model learns from games of the
+# published network, not of the one trained here.
 set -e
 cd "$(dirname "$0")/.."
 PYTHON="${PYTHON:-python3}" R=runs/refiner W=models/deep/weights.json

@@ -94,6 +94,7 @@ action lists and events of seeded random matches, made with
 | `search2.json`, `returns.json` | December 25, 2026: endgame search 2, and Expert with the planned tribute return, against `ai2`, `ai3`, `ai7` and DanZero on 250 step 6 deals (`search2-preregistration.md`) |
 | `search10x.json` | Planned but not played: step 5's search on the 10-times network (`search10x-preregistration.md`) |
 | `run_arms.sh` | Plays every pairing of a config that names its pairings (`returns.json`, `search2.json`, `search10x.json`), one file each, carries on after a stop |
+| `tuned.json`, `deep.json`, `refined.json`, `refined-search.json` | December 25 and 26, 2026: the four agents of [ml/DEEP.md](../ml/DEEP.md) against DanZero, `ai2`, `ai3` and `ai7` on the step 6 deals (`deep-preregistration.md`, `refined-preregistration.md`) |
 | `seeds-preregistration.md`, `topk-preregistration.md` | Plans for two more seeds of the 10-times run and for five proposed moves instead of two; both stopped before they could be scored |
 | `run_replicate.sh` | Runs `replicate.json` one network and bot at a time into `results/benchmark/replicate/`, carries on after a stop, then writes the table (`ml/replicate_table.py`) |
 | `trace.mjs`, `trace.py` | Plays a config's matches with every choice recorded (the cards held, the play to beat and the play chosen), for `ml/loss_study.py`; the matches are the same as `run.mjs` plays |

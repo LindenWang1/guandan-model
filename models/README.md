@@ -158,12 +158,20 @@ AIs, not people. Like the built-in AIs, it sees
 only what a real player knows: its own cards, public card counts and the cards
 already played.
 
-## The Tuned Expert and Deep Search
+## The Agents That Beat DanZero
 
 | File | What it is |
 | --- | --- |
 | `deep/weights.json` | The 65 numbers of the tuned Expert's scoring, set by self-play (`agents/tune_expert.mjs`), generation 53 of the third round. Not a network |
 | `deep/belief.json` | A hand-guessing model like `match/belief.json`, trained on 1.8 million positions of the tuned Expert's games (526 → 768 → 512 → 324; `ml/train_belief.py`) |
+| `deep/refiner.json` | The refined Expert's network: 8,929 numbers that adjust the tuned Expert's score for each move (86 numbers about the table and 36 about the move → 64 → 16 → 1), after five rounds of self-play (`ml/train_refiner.py`). It runs in the compiled engine only |
+| `deep/belief-refined.json` | The hand-guessing model again, trained on 2.9 million positions of the refined Expert's games (526 → 1024 → 512 → 324) |
 
-Play them as `deep:weights=models/deep/weights.json,worlds=0` (the tuned Expert) and
-`deep:weights=models/deep/weights.json,belief=models/deep/belief.json` (deep search). [ml/DEEP.md](../ml/DEEP.md) describes both.
+| Agent | Play it as |
+| --- | --- |
+| Tuned Expert | `deep:weights=models/deep/weights.json,worlds=0` |
+| Deep search | `deep:weights=models/deep/weights.json,belief=models/deep/belief.json` |
+| Refined Expert | `deep:weights=models/deep/weights.json,net=models/deep/refiner.json,worlds=0` |
+| Refined search | `deep:weights=models/deep/weights.json,net=models/deep/refiner.json,belief=models/deep/belief-refined.json,candidates=8` |
+
+[ml/DEEP.md](../ml/DEEP.md) describes them.

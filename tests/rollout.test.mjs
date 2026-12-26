@@ -71,27 +71,33 @@ test("the agent never reads another seat's cards", () => {
     deep = { ...set, belief: loadBelief(read("belief")) },
     refined = { ...set, belief: loadBelief(read("belief-refined")), net: read("refiner"), candidates: 8 };
   const agents = [deep, refined, { ...refined, worlds: 0 }].map((x) => () => makeDeepSearch(x, seeded(5)));
-  // A hand with tribute: the second of a match.
-  const g = new CompetitionGame({ random: seeded(4) }).deal(),
-    random = seeded(9);
-  while (g.phase === "playing") play(g, g.turn, chooseAI(g, g.turn, "expert"));
-  g.deal();
-  assert.ok(g.tributes.length > 0);
-  for (let n = 0; g.phase === "playing" && n < 60; n++) {
-    const p = g.turn,
-      others = [0, 1, 2, 3].filter((q) => q !== p),
-      pool = others.flatMap((q) => g.hands[q]);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
+  // Hands with tribute, from the second hand of up to five matches to its end, so
+  // with one and two seats out too. The first with search, the others without.
+  const random = seeded(9);
+  let after = 0;
+  for (let seed = 4; seed <= 8; seed++) {
+    const g = new CompetitionGame({ random: seeded(seed) }).deal();
+    while (g.phase === "playing") play(g, g.turn, chooseAI(g, g.turn, "expert"));
+    if (g.deal().tributes.length === 0) continue;
+    after++;
+    for (let n = 0; g.phase === "playing"; n++) {
+      const p = g.turn,
+        others = [0, 1, 2, 3].filter((q) => q !== p),
+        pool = others.flatMap((q) => g.hands[q]);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const other = Object.assign(Object.create(Object.getPrototypeOf(g)), g, { hands: g.hands.slice() });
+      let at = 0;
+      for (const q of others) other.hands[q] = pool.slice(at, (at += g.hands[q].length));
+      const now = after === 1 ? agents : agents.slice(2),
+        ms = now.map((agent) => agent()(g, p));
+      now.forEach((agent, i) => assert.equal(keyOf(agent()(other, p)), keyOf(ms[i])));
+      play(g, p, ms[n % now.length]);
     }
-    const other = Object.assign(Object.create(Object.getPrototypeOf(g)), g, { hands: g.hands.slice() });
-    let at = 0;
-    for (const q of others) other.hands[q] = pool.slice(at, (at += g.hands[q].length));
-    const ms = agents.map((agent) => agent()(g, p));
-    agents.forEach((agent, i) => assert.equal(keyOf(agent()(other, p)), keyOf(ms[i])));
-    play(g, p, ms[n % 3]);
   }
+  assert.ok(after >= 3);
 });
 
 const refiner = () => JSON.parse(readFileSync("models/deep/refiner.json", "utf8"));
@@ -117,7 +123,10 @@ test("the network plays the same on its own and inside the rollouts", () => {
   }
 });
 
-test("a network that adds nothing leaves Expert's play as it is", () => {
+test("a network that adds nothing leaves the engine's Expert as it is", () => {
+  // Under the tuned weights it does not quite: with a network every follow is
+  // checked for being unbeatable, and choose() skips some of these checks
+  // without one (the note on followBoss in rollout.c).
   const k = loadRollout(),
     nothing = new Array(k.netSize).fill(0);
   nothing[0] = nothing[1] = 1; // on, and Expert's score at full weight
@@ -138,6 +147,21 @@ test("training positions come out the same from the same seed", () => {
   const a = k.harvest(7, 3, 5, 0.4).slice();
   assert.ok(a.length > 10000);
   assert.deepEqual(k.harvest(7, 3, 5, 0.4).slice(), a);
+  // ...whatever the other side had, which it leaves as it was.
+  k.setNets(null);
+  k.setWeights({}, { lowSingle: 3 });
+  const plain = k.arena(5, 1, 300).sum;
+  k.setNets(refiner().net, null);
+  k.setWeights({}, {});
+  assert.deepEqual(k.harvest(7, 3, 5, 0.4).slice(), a);
+  k.setWeights({}, { lowSingle: 3 });
+  k.setNets(null);
+  k.harvest(7, 3, 5, 0.4);
+  assert.equal(k.arena(5, 1, 300).sum, plain);
+});
+
+test("a file that is no network is refused", () => {
+  assert.throws(() => makeDeepSearch({ net: JSON.parse(readFileSync("models/deep/weights.json", "utf8")) }), /Not a network/);
 });
 
 test("the compiled sampler deals as sampleLearned does", () => {
@@ -208,7 +232,8 @@ test("events() gives every play and pass with the trick it faced", () => {
           assert.equal(e.player, real[i].player);
           assert.equal(e.move, real[i].move);
           // The one unclear case (a partner of a player who just went out)
-          // is read as a new lead, which Expert's play always makes true.
+          // is read as a new lead, which the engine's Expert always makes true
+          // and the tuned one does not (events() in rollout.mjs).
           if (e.trick?.move !== real[i].trick?.move) wrong++;
         });
       }

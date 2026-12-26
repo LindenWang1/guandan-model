@@ -57,12 +57,14 @@ export function loadRollout() {
     likedScore = doubles(x.p_liked_score(), 25),
     results = new Int8Array(x.memory.buffer, x.p_results(), MAX_CANDIDATES * MAX_WORLDS);
   let level = 0;
+  let sides = [{}, {}], refiners = [null, null]; // as last set below
   const netSize = x.net_size(),
     nets = new Float32Array(x.memory.buffer, x.p_net(), 2 * netSize);
   const k = {
     results,
     // Weights of Expert's scoring for each side in the rollouts.
     setWeights(a = DEFAULT_WEIGHTS, b = a) {
+      sides = [a, b];
       WEIGHTS.forEach((n, i) => {
         weights[i] = a[n] ?? BASE_WEIGHTS[n];
         weights[SIZE + i] = b[n] ?? BASE_WEIGHTS[n];
@@ -74,14 +76,21 @@ export function loadRollout() {
     setNets(a = null, b = a) {
       [a, b].forEach((n, i) => {
         if (n && n.length !== netSize) throw Error(`A network of ${n.length} numbers, not ${netSize}`);
+        refiners[i] = n;
         n ? nets.set(n, i * netSize) : nets.fill(0, i * netSize, (i + 1) * netSize);
       });
     },
     netSize,
     // Training positions for such a network, as bytes (harvest in rollout.c).
+    // Both sides play by the first side's weights and network for it.
     harvest(lv, seed, n, rate) {
+      const w = sides, r = refiners;
+      k.setWeights(w[0]);
+      k.setNets(r[0]);
       level = lv;
       const size = x.harvest(lv, seed, n, rate);
+      k.setWeights(...w);
+      k.setNets(...r);
       return new Uint8Array(x.memory.buffer, x.p_harvested(), size);
     },
     // hands: the four hands, or null for a hand to be dealt by search().
@@ -137,6 +146,7 @@ export function loadRollout() {
     // The plays and passes of the hand so far (events() below), for infer()
     // and for the network. Call it after setPosition.
     setHistory(list) {
+      if (list.length > evSeat.length) throw Error(`${list.length} plays and passes, more than ${evSeat.length}`);
       evCards.fill(0, 0, list.length * KINDS);
       list.forEach((e, i) => {
         const t = e.trick;
@@ -177,7 +187,10 @@ export function loadRollout() {
 // The hand's plays and passes in order, each with the trick before it (null
 // for a lead). Passes are not recorded by the engine; they follow from the
 // order of the plays, as in passEvents() of agents/belief.mjs, with the same
-// reading of the one unclear case.
+// reading of the one unclear case: a player goes out and the partner plays
+// next. It is read as everyone passing and the partner leading, though the
+// partner may have played over the finishing play. Expert never does that; the
+// tuned and refined Experts do in about 6% of hands (ml/DEEP.md, section 6).
 export function events(g) {
   const plays = g.playedCards ?? [],
     last = [-1, -1, -1, -1],

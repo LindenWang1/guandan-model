@@ -54,6 +54,7 @@ keeps the published networks unless you ask for `--no-models`.
 | DanZero, search budgets, seeds, Expert, search on DanZero | `sh benchmark/run_danzero.sh`, `run_budget.sh`, `run_replicate.sh`, `run_expert.sh`, `run_dzsearch.sh`, `run_budget_gate.sh`, `run_training_eval.sh`, `run_step8_eval.sh` | days in all |
 | Endgame search 2: tuning, then the matches | `bash ml/tune_search2.sh`, `python ml/tune_search2.py`, `sh benchmark/run_arms.sh benchmark/search2.json results/benchmark/search2` | 2 hours, then 4 |
 | Tuned Expert and deep search: tuning, then the matches | `bash ml/tune_deep.sh`, `sh benchmark/run_arms.sh benchmark/tuned.json results/benchmark/tuned`, `sh benchmark/run_arms.sh benchmark/deep.json results/benchmark/deep` | 2 hours, then 7 |
+| Refined Expert and refined search: training, then the matches | `bash ml/refine_deep.sh`, `sh benchmark/run_arms.sh benchmark/refined.json results/benchmark/refined`, `sh benchmark/run_arms.sh benchmark/refined-search.json results/benchmark/refined-search` | 4 hours, then HOURS |
 | Expert with the planned tribute return | `sh benchmark/run_arms.sh benchmark/returns.json results/benchmark/returns`, `bash ml/run_returns.sh` | 3 hours |
 | Step 5 with the tribute fact | `bash ml/run_tribute_fact.sh` | 1 hour |
 | The two-move limit | `node agents/proposal_limit.mjs --k 2` (then 5 and 0) | 1 hour |
@@ -85,8 +86,10 @@ whole-match networks' commands, with every setting, are in
 
 The selection matches behind `ppo2.json`, the traces of the study of losses to
 `ai2` (450 MB, remade by `benchmark/trace.mjs`), and the training positions of
-the two hand-guessing models were not kept. The tuning of the tuned Expert does not replay exactly either: its first two rounds ran on
-earlier versions of the code, before all its terms existed ([ml/DEEP.md](ml/DEEP.md)). Neither were the review's own counts:
+the four hand-guessing models and of the refined Expert's network were not kept. The tuning of the tuned Expert does not replay exactly either: its first two rounds ran on
+earlier versions of the code, before all its terms existed ([ml/DEEP.md](ml/DEEP.md)), and so did the first two training rounds of the refined
+Expert's network, which was smaller then. The review's own counts
+were not kept either:
 how often sampled hands broke the tribute fact and how well the hand guesser
 does on DanZero's games (`ml/SEARCH.md`), and `ai5`'s results after its repair
 (`CORRECTIONS.md`). Result files made before December 25,
