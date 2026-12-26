@@ -1,7 +1,10 @@
 // Training data for the hand-guessing model (agents/belief.mjs).
 //
 //   node agents/beliefgen.mjs --weights models/match/ppo2.json --first 2050000000 \
-//        --matches 1500 --rate 0.25 --out data.bin [--mix 0.5]
+//        --matches 1500 --rate 0.25 --out data.bin [--mix 0.5] [--agent spec]
+//
+// --agent puts any agent of agents/matcheval.mjs in the network's place, such
+// as the tuned rules (deep:weights=<file>,worlds=0).
 //
 // Plays whole matches under the official rules. Team 0 is the network; team 1
 // is the network too, or with chance --mix Expert or Hard (half each). At a
@@ -21,6 +24,7 @@ import { chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { defaultReturnChoice } from "../rules/competition.mjs";
 import { BELIEF_DIM, KINDS, SCALE, beliefLabels, beliefState } from "./belief.mjs";
+import { makeMatchAgent } from "./matcheval.mjs";
 import { playMatch } from "./matchplay.mjs";
 import { loadNet2, makeAgent2 } from "./neural2.mjs";
 
@@ -34,9 +38,8 @@ export function builtIn(level, random) {
   };
 }
 
-export function generate({ weights, first, matches, rate = 0.25, mix = 0.5 }) {
-  const net = loadNet2(JSON.parse(readFileSync(weights, "utf8")));
-  const self = makeAgent2(net);
+export function generate({ weights, first, matches, rate = 0.25, mix = 0.5, agent = null }) {
+  const self = agent ? makeMatchAgent(agent) : makeAgent2(loadNet2(JSON.parse(readFileSync(weights, "utf8"))));
   const chunks = [];
   let records = 0,
     hands = 0;
@@ -87,6 +90,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     matches: Number(a.matches ?? 100),
     rate: Number(a.rate ?? 0.25),
     mix: Number(a.mix ?? 0.5),
+    agent: a.agent,
   });
   if (a.out) writeFileSync(a.out, data);
   console.log(JSON.stringify({ ...summary, seconds: (Date.now() - t0) / 1000 }));

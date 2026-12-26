@@ -43,6 +43,7 @@ import {
 } from "node:worker_threads";
 import { Game, chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
+import { DEFAULT_DEEP, makeDeepSearch } from "./deepsearch.mjs";
 import { DEFAULT_SEARCH, makeSearch, plannedReturn } from "./search.mjs";
 import { loadNet, neuralPolicy, isBomb } from "./neural.mjs";
 import { loadBelief } from "./belief.mjs";
@@ -66,6 +67,13 @@ const beliefModel = (path) => {
 // A fresh policy per hand, seeded by the deal, so results never depend on how
 // deals are split across workers.
 // trace: an array that a neural agent fills with its predictions (neuralPolicy).
+// Expert's scoring numbers from a JSON file, read once.
+const weightFiles = new Map();
+const weightsFile = (path) => {
+  if (!weightFiles.has(path)) weightFiles.set(path, JSON.parse(readFileSync(path, "utf8")));
+  return weightFiles.get(path);
+};
+
 export function makeAgent(spec, seed, trace = null) {
   if (BUILT_IN.includes(spec)) return spec;
   if (spec === "expert-nobombout") {
@@ -99,6 +107,17 @@ export function makeAgent(spec, seed, trace = null) {
     if (opts.belief) opts.belief = beliefModel(opts.belief);
     for (const k of Object.keys(opts)) if (!(k in DEFAULT_SEARCH)) throw Error(`Unknown search option ${k}`);
     return makeSearch(opts, seeded(seed ^ 0x2545f491));
+  }
+  if (kind === "deep") {
+    const opts = {};
+    for (const kv of rest.split(",").filter(Boolean)) {
+      const [k, v] = kv.split("=");
+      opts[k] = Number.isNaN(Number(v)) ? v : Number(v);
+    }
+    if (opts.belief) opts.belief = beliefModel(opts.belief);
+    if (opts.weights) opts.weights = weightsFile(opts.weights);
+    for (const k of Object.keys(opts)) if (!(k in DEFAULT_DEEP)) throw Error(`Unknown deep search option ${k}`);
+    return makeDeepSearch(opts, seeded(seed ^ 0x2545f491));
   }
   if (kind.startsWith("neural")) {
     // neural-coop:<levels>:<path> lets the partner keep a trick unless taking
