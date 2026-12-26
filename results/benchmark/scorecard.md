@@ -3,6 +3,9 @@ Whole matches on the step 6 deals (500 deals, each played from both sides). Win 
 
 | Agent | vs DanZero | Hard bots (ai2, ai3, ai7) | ai2 | ai3 | ai7 | ai1 and ai4 | All nine bots |
 |---|---|---|---|---|---|---|---|
+| Refined Expert: a small network over the tuned Expert, no search | 84.2% (81.8 to 86.3) | 98.4% (97.9 to 98.8) | 95.4% (93.9 to 96.5) | 99.7% (99.1 to 99.9) | 100.0% (99.6 to 100.0) |  |  |
+| Deep search over the tuned Expert (250 deals; bots 125) | 87.0% (83.8 to 89.7) |  |  |  |  |  |  |
+| Tuned Expert, no search | 61.6% (58.5 to 64.6) | 94.2% (93.4 to 95.0) | 85.4% (83.1 to 87.5) | 97.6% (96.5 to 98.4) | 99.7% (99.1 to 99.9) |  |  |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | 26.2% (22.5 to 30.2) | 84.4% (82.9 to 85.9) | 57.2% (52.8 to 61.5) | 97.8% (96.1 to 98.8) | 98.2% (96.6 to 99.1) |  |  |
 | Expert with the planned return (250 deals) | 7.0% (5.1 to 9.6) | 71.5% (69.7 to 73.3) | 34.4% (30.4 to 38.7) | 88.0% (84.9 to 90.6) | 92.2% (89.5 to 94.2) |  |  |
 | Search on DanZero's network | 60.0% (56.9 to 63.0) |  | 82.2% (78.6 to 85.3) |  |  |  |  |
@@ -26,6 +29,9 @@ Difference from search on the network, budget 600 (step 6), in points, paired by
 
 | Agent | vs DanZero | Hard bots (ai2, ai3, ai7) | ai2 | ai3 | ai7 | ai1 and ai4 | All nine bots |
 |---|---|---|---|---|---|---|---|
+| Refined Expert: a small network over the tuned Expert, no search | +80.2 (+77.6 to +82.7) | +29.9 (+28.7 to +31.0) | +74.2 (+71.5 to +76.9) | +7.1 (+5.5 to +8.8) | +8.3 (+6.7 to +10.0) |  |  |
+| Deep search over the tuned Expert (250 deals; bots 125) | +82.6 (+79.0 to +86.0) |  |  |  |  |  |  |
+| Tuned Expert, no search | +57.6 (+54.6 to +60.6) | +25.7 (+24.4 to +27.1) | +64.2 (+61.0 to +67.4) | +5.0 (+3.2 to +6.8) | +8.0 (+6.3 to +9.7) |  |  |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | +21.8 (+17.8 to +25.8) | +16.7 (+14.7 to +18.8) | +37.2 (+32.0 to +42.4) | +5.4 (+3.0 to +8.0) | +7.6 (+5.0 to +10.4) |  |  |
 | Expert with the planned return (250 deals) | +2.6 (+0.0 to +5.4) | +3.9 (+1.5 to +6.3) | +14.4 (+9.2 to +19.6) | -4.4 (-7.8 to -1.0) | +1.6 (-1.8 to +4.8) |  |  |
 | Search on DanZero's network | +56.0 (+53.1 to +58.9) |  | +62.2 (+57.4 to +67.0) |  |  |  |  |
