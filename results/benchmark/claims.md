@@ -3,6 +3,7 @@ Head to head against DanZero, planned before the matches: a win rate whose 95% i
 
 | Agent | Matches | Won | Win rate | |
 |---|---:|---:|---|---|
+| Refined search: search over the refined Expert (250 deals; bots 125) | 500 | 476 | 95.2% (93.2 to 97.0) | beats DanZero |
 | Refined Expert: a small network over the tuned Expert, no search | 1,000 | 842 | 84.2% (82.0 to 86.4) | beats DanZero |
 | Deep search over the tuned Expert (250 deals; bots 125) | 500 | 435 | 87.0% (84.0 to 89.8) | beats DanZero |
 | Tuned Expert, no search | 1,000 | 616 | 61.6% (58.8 to 64.3) | beats DanZero |
@@ -15,7 +16,16 @@ over deals. A gain counts only if its interval is above 0.
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai2, ai3, ai7 | 1,500 | 84.4% and 75.5% | +8.9 (+6.9 to +10.9) | +97 | < 0.001 |
 | Expert with the planned return (250 deals) | Expert (web game) | ai2, ai3, ai7 | 1,500 | 71.5% and 64.6% | +6.9 (+4.6 to +9.3) | +56 | < 0.001 |
 
-44 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
+The three main outcomes of benchmark/refined-preregistration.md, against DanZero, with Holm's adjusted p-value
+over the three. Points of win rate with a 95% interval over deals.
+
+| Agent | Compared with | Matches each | Difference, points | Elo | Adjusted p | |
+|---|---|---:|---|---:|---:|---|
+| Refined Expert: a small network over the tuned Expert, no search | winning half its matches | 1,000 | +34.2 (+32.0 to +36.4) | +291 | < 0.001 | better |
+| Refined Expert: a small network over the tuned Expert, no search | Tuned Expert, no search | 1,000 | +22.6 (+19.1 to +26.1) | +209 | < 0.001 | better |
+| Refined search: search over the refined Expert (250 deals; bots 125) | Deep search over the tuned Expert (250 deals; bots 125) | 500 | +8.2 (+4.8 to +11.6) | +189 | < 0.001 | better |
+
+45 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
 seen. Points of win rate with a 95% interval over deals; Holm's adjusted p-value over this table. Clear means
 an adjusted p below 0.05. Win rates are on the deals both agents finished.
 
@@ -59,6 +69,7 @@ an adjusted p below 0.05. Win rates are on the deals both agents finished.
 | Deep search over the tuned Expert (250 deals; bots 125) | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | DanZero | 87.0% and 26.2% | +60.8 (+55.8 to +65.6) | +510 | < 0.001 | < 0.001 | clear |
 | Refined Expert: a small network over the tuned Expert, no search | DanZero (published network) | ai2, ai3, ai7 | 98.4% and 91.6% | +6.7 (+5.8 to +7.7) | +296 | < 0.001 | < 0.001 | clear |
 | Refined Expert: a small network over the tuned Expert, no search | Tuned Expert, no search | ai2, ai3, ai7 | 98.4% and 94.2% | +4.1 (+3.3 to +5.0) | +227 | < 0.001 | < 0.001 | clear |
+| Refined search: search over the refined Expert (250 deals; bots 125) | Refined Expert: a small network over the tuned Expert, no search | DanZero | 95.2% and 83.2% | +12.0 (+8.4 to +15.8) | +241 | < 0.001 | < 0.001 | clear |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai2 | 57.2% and 35.8% | +21.4 (+16.0 to +26.8) | +152 | < 0.001 | < 0.001 | clear |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai3 | 97.8% and 94.6% | +3.2 (+1.0 to +5.4) | +162 | 0.004 | 0.065 | not clear |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai7 | 98.2% and 96.2% | +2.0 (+0.0 to +4.2) | +133 | 0.065 | 0.520 | not clear |

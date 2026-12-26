@@ -52,7 +52,7 @@ FAMILY = [
     ("tuned", "danzero", HARD), ("deep", "tuned", HARD), ("deep", "tuned", DZ),
     ("deep", "search2", HARD), ("deep", "search2", DZ),
     ("refined", "danzero", HARD), ("refined", "tuned", HARD), ("refined", "deep", HARD),
-    ("refinedsearch", "deep", HARD), ("refinedsearch", "danzero", HARD),
+    ("refinedsearch", "deep", HARD), ("refinedsearch", "danzero", HARD), ("refinedsearch", "refined", DZ),
     *[(a, b, [o]) for a, b in (("search2", "endgame"), ("expertplanned", "expert"), ("search10x", "long")) for o in HARD],
 ]
 # Main comparisons of the plans in benchmark/: search2-, search10x- and deep-preregistration.md (refined-preregistration.md: REFINED).

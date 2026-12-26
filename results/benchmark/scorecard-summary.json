@@ -11,6 +11,38 @@
  ],
  "agents": [
   {
+   "agent": "refinedsearch",
+   "label": "Refined search: search over the refined Expert (250 deals; bots 125)",
+   "cells": {
+    "danzero": {
+     "wins": 476,
+     "matches": 500,
+     "errors": 0,
+     "winRate": 0.952,
+     "ci95": [
+      0.92957280316411,
+      0.9675347930586469
+     ]
+    }
+   },
+   "minusReference": {
+    "danzero": {
+     "deals": 250,
+     "points": 0.908,
+     "rates": [
+      0.952,
+      0.044
+     ],
+     "ci95": [
+      0.88,
+      0.934
+     ],
+     "se": 0.01355089980422981,
+     "p": 0.0
+    }
+   }
+  },
+  {
    "agent": "refined",
    "label": "Refined Expert: a small network over the tuned Expert, no search",
    "cells": {
