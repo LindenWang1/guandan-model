@@ -593,6 +593,10 @@ static int choose(const State *s, int p) {
     if (m->bomb) {
       v += danger ? w->followBombDanger : rest <= 6 ? w->followBombClose : w->followBomb + rest * w->followBombRest;
       if (s->bomb) v -= 2;
+      // The next line spares most calls of canBeat(): it asks only where the
+      // bonus could make the move the best. A negative followBoss, as the tuned
+      // Expert has, is a charge, so there a move that would lose the lead by it
+      // can escape it (0.4% of the follows). The numbers were tuned with this.
     } else if ((watching || v - (rest <= 10 ? w->followBoss : 2) < bs) && !canBeat(s, p, &u, m)) v -= rest <= 10 ? w->followBoss : 2;
     NOTE(top[j], v);
     if (v < bs) best = top[j], bs = v;

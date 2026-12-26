@@ -14,7 +14,7 @@ import { after, handValues, winChance } from "../agents/matchvalue.mjs";
 import { playMatch } from "../agents/matchplay.mjs";
 import { makeMatchAgent } from "../agents/matcheval.mjs";
 import { keyOf } from "../agents/simulate.mjs";
-import { RULESETS } from "../rules/competition.mjs";
+import { CompetitionGame, RULESETS } from "../rules/competition.mjs";
 
 const start = (deal) => {
   const g = new Game({ random: seeded(deal), manualTribute: true });
@@ -25,8 +25,12 @@ const play = (g, p, m) => (m ? g.play(p, m.cards.map((c) => c.id), m.key) : g.pa
 
 test("rollout.wasm was built from the committed source", () => {
   const dir = "agents/kernel/",
-    built = readFileSync(`${dir}rollout.sha256`, "utf8").split(" ")[0];
-  assert.equal(createHash("sha256").update(readFileSync(`${dir}rollout.c`)).digest("hex"), built);
+    lines = readFileSync(`${dir}rollout.sha256`, "utf8").trim().split("\n");
+  assert.equal(lines.length, 2);
+  for (const line of lines) {
+    const [built, file] = line.split(/\s+/);
+    assert.equal(createHash("sha256").update(readFileSync(dir + file)).digest("hex"), built, file);
+  }
 });
 
 test("the compiled Expert plays whole hands move for move as the engine's", () => {
@@ -61,11 +65,17 @@ test("without search the agent is Expert, card for card", () => {
 });
 
 test("the agent never reads another seat's cards", () => {
-  const belief = loadBelief(JSON.parse(readFileSync("models/match/belief.json", "utf8")));
-  const agent = () => makeDeepSearch({ belief, worlds: 64, first: 16 }, seeded(5));
-  const g = start(4),
+  const read = (f) => JSON.parse(readFileSync(`models/deep/${f}.json`, "utf8")),
+    belief = loadBelief(read("belief")),
+    weights = read("weights");
+  const agent = () => makeDeepSearch({ belief, weights, worlds: 64, first: 16, deals: 256, least: 64 }, seeded(5));
+  // A hand with tribute: the second of a match.
+  const g = new CompetitionGame({ random: seeded(4) }).deal(),
     random = seeded(9);
-  for (let n = 0; g.phase === "playing" && n < 24; n++) {
+  while (g.phase === "playing") play(g, g.turn, chooseAI(g, g.turn, "expert"));
+  g.deal();
+  assert.ok(g.tributes.length > 0);
+  for (let n = 0; g.phase === "playing" && n < 60; n++) {
     const p = g.turn,
       others = [0, 1, 2, 3].filter((q) => q !== p),
       pool = others.flatMap((q) => g.hands[q]);

@@ -6,4 +6,4 @@ cd "$(dirname "$0")"
 clang --target=wasm32 -O3 -msimd128 -mbulk-memory -ffp-contract=off -fno-fast-math -nostdlib \
   -Wl,--no-entry -Wl,--strip-all -o rollout.wasm.new rollout.c
 mv rollout.wasm.new rollout.wasm
-sha256sum rollout.c > rollout.sha256
+sha256sum rollout.c rollout.wasm > rollout.sha256

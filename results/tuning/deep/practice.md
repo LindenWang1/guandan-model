@@ -1,13 +1,13 @@
 Single practice hands against DanZero's published network, net levels per hand (standard error).
-Written by ml/practice_table.py, which says what these numbers are and are not.
+Written by ml/practice_table.py, which says what these numbers are and are not, and which runs are left out.
 
 | Version | Deals | Against DanZero | Minus | Paired difference |
 |---|---:|---|---|---|
 | Expert, the web game's own numbers | 200 | -0.76 (0.09) | | |
 | Endgame search 2 (16 deals, last 20 cards) | 40 | -0.29 (0.24) | Expert, the web game's own numbers | +0.44 (0.26) over 40 |
 | Endgame search 2 with 64 deals | 40 | -0.01 (0.21) | Endgame search 2 (16 deals, last 20 cards) | +0.28 (0.29) over 40 |
-| Expert tuned, first round, 30 generations | 200 | -0.30 (0.11) | Expert, the web game's own numbers | +0.46 (0.14) over 200 |
-| Expert tuned, second round, 31 generations | 300 | +0.04 (0.08) | Expert tuned, first round, 30 generations | +0.40 (0.13) over 200 |
+| Expert tuned, first round, 30 of 39 generations | 200 | -0.30 (0.11) | Expert, the web game's own numbers | +0.46 (0.14) over 200 |
+| Expert tuned, second round, 31 generations | 300 | +0.04 (0.08) | Expert tuned, first round, 30 of 39 generations | +0.40 (0.13) over 200 |
 | Expert tuned, second round, 55 generations | 1000 | +0.24 (0.04) | Expert tuned, second round, 31 generations | +0.14 (0.09) over 300 |
 | **Tuned Expert**: third round, 53 generations | 1000 | +0.27 (0.04) | Expert tuned, second round, 55 generations | +0.03 (0.04) over 1000 |
 | Compiled search over the plain Expert, 128 deals | 160 | +0.11 (0.12) | Expert, the web game's own numbers | +0.90 (0.16) over 160 |

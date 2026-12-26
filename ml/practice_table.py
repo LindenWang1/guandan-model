@@ -8,6 +8,13 @@ at a random level, without tribute. The table gives each version's net levels
 per hand with its standard error, and its difference from the version it was
 compared with, paired over the deals both played.
 
+Left out of the table: s-D128.jsonl, search over the second round's Expert
+against that Expert itself, not against DanZero, on deals 797001 to 797150
+(+0.57 levels per hand, standard error 0.11); c8.jsonl and E-c40.jsonl, with 8
+and 40 candidates instead of 20, stopped after a few dozen deals. E-T128b1 and
+E-inf were stopped early too, so they miss some deals near the end of their
+ranges.
+
 These deals chose the final agent, so its own margin here is not a clean
 estimate; the matches of benchmark/deep-preregistration.md are.
 """
@@ -64,7 +71,7 @@ def main() -> None:
     data = {n: load(args.folder, n) for n, _, _ in ROWS}
     names = {n: label for n, label, _ in ROWS}
     lines = ["Single practice hands against DanZero's published network, net levels per hand (standard error).",
-             "Written by ml/practice_table.py, which says what these numbers are and are not.", "",
+             "Written by ml/practice_table.py, which says what these numbers are and are not, and which runs are left out.", "",
              "| Version | Deals | Against DanZero | Minus | Paired difference |", "|---|---:|---|---|---|"]
     for n, label, base in ROWS:
         m, s = mean_se(list(data[n].values()))

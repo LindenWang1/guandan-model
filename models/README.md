@@ -162,7 +162,7 @@ already played.
 
 | File | What it is |
 | --- | --- |
-| `deep/weights.json` | The 65 numbers of the tuned Expert's scoring, set by self-play (`agents/tune_expert.mjs`). Not a network |
+| `deep/weights.json` | The 65 numbers of the tuned Expert's scoring, set by self-play (`agents/tune_expert.mjs`), generation 53 of the third round. Not a network |
 | `deep/belief.json` | A hand-guessing model like `match/belief.json`, trained on 1.8 million positions of the tuned Expert's games (526 → 768 → 512 → 324; `ml/train_belief.py`) |
 
 Play them as `deep:weights=models/deep/weights.json,worlds=0` (the tuned Expert) and

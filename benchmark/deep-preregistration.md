@@ -40,3 +40,10 @@ The numbers of deals are set by time and do not depend on the results. Runs are 
   win for the agent, not for equal thinking time. The tuned Expert takes less.
 - What this cannot show: which part of deep search matters how much in whole matches. The practice hands give an indication for some
   parts; valuing results by the match was adopted from the rules alone and was not tested apart.
+
+## Added December 25, 2026, after the tuned Expert's matches against DanZero and before any match of deep search
+
+- "Self-play only" holds for how the numbers were set. When to stop and which version to keep were judged on practice hands against
+  DanZero, as the second bullet says of finished versions.
+- The three outcomes are three separate tests at 95%, without a correction between them.
+- The two standard errors of the search's gate count the 128 deals as independent, which they are not quite (`ml/DEEP.md`).
