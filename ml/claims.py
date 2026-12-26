@@ -8,7 +8,7 @@ after earlier results were seen, so a 95% interval that misses 0 is weaker
 evidence than it looks. The table gives Holm's adjusted p-value over all of
 them: a comparison with an adjusted p below 0.05 is called clear, the others
 suggestive at most. Head to head against DanZero, the question is instead whether an agent wins more
-than half its matches. The step 8 primary and the main comparisons of the plans of December 25, 2026
+than half its matches. The step 8 primary and the main comparisons of the plans of December 25 and 26, 2026
 were fixed before their runs and are tested on their own, outside the family.
 
 It also gives each difference in Elo, because points shrink near 0% and 100%:
@@ -51,16 +51,21 @@ FAMILY = [
     ("search10x", "long", DZ), ("search10x", "endgame", DZ),
     ("tuned", "danzero", HARD), ("deep", "tuned", HARD), ("deep", "tuned", DZ),
     ("deep", "search2", HARD), ("deep", "search2", DZ),
+    ("refined", "danzero", HARD), ("refined", "tuned", HARD), ("refined", "deep", HARD),
+    ("refinedsearch", "deep", HARD), ("refinedsearch", "danzero", HARD),
     *[(a, b, [o]) for a, b in (("search2", "endgame"), ("expertplanned", "expert"), ("search10x", "long")) for o in HARD],
 ]
-# Main comparisons of the plans in benchmark/: search2-, search10x- and deep-preregistration.md.
+# Main comparisons of the plans in benchmark/: search2-, search10x- and deep-preregistration.md (refined-preregistration.md: REFINED).
 PLANNED = [
     ("deep", "danzero", HARD),
     ("search2", "endgame", HARD), ("expertplanned", "expert", HARD),
     ("search10x", "long", HARD), ("search10x", "endgame", HARD),
 ]
 # Agents whose plan asks whether they win more than half their matches against DanZero.
-HEAD = ["deep", "tuned"]
+HEAD = ["refinedsearch", "refined", "deep", "tuned"]
+# The three main outcomes of refined-preregistration.md, corrected among themselves:
+# a win rate against DanZero above one half, and two differences on DanZero.
+REFINED = [("refined", None, DZ), ("refined", "tuned", DZ), ("refinedsearch", "deep", DZ)]
 STEP4 = ["network", "ppo12", "ppo13"]
 
 
@@ -96,6 +101,17 @@ def main() -> None:
         r["holm"] = q
         r["clear"] = q < 0.05
 
+    refined = []
+    if all(DZ[0] in runs.get(k, {}) for c in REFINED for k in c[:2] if k):
+        for a, b, opps in REFINED:
+            r = compare(a, b, opps) if b else {"agent": a, "against": None, "opponents": opps}
+            if not b:
+                x = next(h for h in head if h["agent"] == a)
+                r |= {"deals": x["matches"] // 2, "points": x["winRate"] - 0.5, "ci95": [v - 0.5 for v in x["ci95"]], "elo": elo(x["winRate"]), "p": x["pEven"]}
+            refined.append(r)
+        for r, q in zip(refined, holm([r["p"] for r in refined])):
+            r["holm"] = q
+
     # Training recipes: every run of each, on the hard bots pooled.
     arms = [("The step 4 recipe run 10 times as long, against the step 4 recipe", [k for k in runs if k.startswith("long") and k in LONG_RUNS and all(o in runs[k] for o in HARD)], STEP4),
             ("Trained on against DanZero and Expert, against self-play for as long", ["pool"], ["control"])]
@@ -111,7 +127,7 @@ def main() -> None:
         recipes.append(entry)
 
     with open(args.out + "-summary.json", "w") as f:
-        json.dump({"head": head, "planned": planned, "family": rows, "recipes": recipes}, f, indent=1)
+        json.dump({"head": head, "planned": planned, "refined": refined, "family": rows, "recipes": recipes}, f, indent=1)
         f.write("\n")
 
     pts = lambda x: f"{100 * x:+.1f}"
@@ -134,6 +150,15 @@ def main() -> None:
             lines.append(f"| {labels[r['agent']]} | {labels[r['against']]} | {', '.join(names.get(o, o) for o in r['opponents'])} | {2 * r['deals']:,} | "
                          f"{100 * r['rates'][0]:.1f}% and {100 * r['rates'][1]:.1f}% | {pts(r['points'])} ({pts(r['ci95'][0])} to {pts(r['ci95'][1])}) | "
                          f"{r['elo']:+.0f} | {ps(r['p'])} |")
+        lines.append("")
+    if refined:
+        lines += ["The three main outcomes of benchmark/refined-preregistration.md, against DanZero, with Holm's adjusted p-value",
+                  "over the three. Points of win rate with a 95% interval over deals.", "",
+                  "| Agent | Compared with | Matches each | Difference, points | Elo | Adjusted p | |", "|---|---|---:|---|---:|---:|---|"]
+        for r in refined:
+            lines.append(f"| {labels[r['agent']]} | {labels[r['against']] if r['against'] else 'winning half its matches'} | {2 * r['deals']:,} | "
+                         f"{pts(r['points'])} ({pts(r['ci95'][0])} to {pts(r['ci95'][1])}) | {r['elo']:+.0f} | {ps(r['holm'])} | "
+                         f"{'better' if r['holm'] < 0.05 and r['points'] > 0 else 'worse' if r['holm'] < 0.05 else 'not shown'} |")
         lines.append("")
     lines += [f"{len(rows)} other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were",
              "seen. Points of win rate with a 95% interval over deals; Holm's adjusted p-value over this table. Clear means",

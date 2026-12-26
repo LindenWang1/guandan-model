@@ -48,6 +48,10 @@ ALL = [f"ai{i}" for i in range(1, 10)]
 
 # label, short key, {opponent: path relative to --root}
 AGENTS = [
+    ("Refined search: search over the refined Expert (250 deals; bots 125)", "refinedsearch",
+     {b: f"refined-search/refined-search-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
+    ("Refined Expert: a small network over the tuned Expert, no search", "refined",
+     {b: f"refined/refined-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
     ("Deep search over the tuned Expert (250 deals; bots 125)", "deep",
      {b: f"deep/deep-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
     ("Tuned Expert, no search", "tuned",

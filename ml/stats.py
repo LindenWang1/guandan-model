@@ -70,9 +70,12 @@ def pooled_rate(dls: list[dict], name: str) -> dict:
     seeds = sorted(set().union(*dls))
     rows = np.array([[sum(sum(w for w in d.get(s, []) if w is not None) for d in dls),
                       sum(sum(w is not None for w in d.get(s, [])) for d in dls)] for s in seeds], float)
-    lo, hi = np.percentile(ratio_boot(rows, rng_for(name)), [2.5, 97.5])
+    boots = ratio_boot(rows, rng_for(name))
+    lo, hi = np.percentile(boots, [2.5, 97.5])
     wins, n = rows.sum(0)
-    return {"wins": int(wins), "matches": int(n), "winRate": wins / n, "ci95": [float(lo), float(hi)]}
+    # p against a win rate of one half, two-sided, as in paired_diff.
+    p = 2 * st.norm.sf(abs(wins / n - 0.5) / boots.std(ddof=1)) if boots.std() > 0 else 1.0
+    return {"wins": int(wins), "matches": int(n), "winRate": wins / n, "ci95": [float(lo), float(hi)], "pEven": float(p)}
 
 
 def diff_rows(a: list[dict], b: list[list[dict]]) -> np.ndarray:
