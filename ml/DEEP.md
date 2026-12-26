@@ -1,10 +1,13 @@
 # Beating DanZero without its network
 
-*December 25, 2026.* Two agents, both built on the web game's hand-tuned Expert and neither on DanZero's network, games or code:
+*December 25 and 26, 2026.* Four agents, all built on the web game's hand-tuned Expert and none on DanZero's network, games or code:
 
 - the **tuned Expert** keeps Expert's way of choosing a move and changes the numbers in it. It has no network and does not think
   ahead;
-- **deep search** thinks ahead over the tuned Expert, from the first card, with compiled play-outs and better guesses of the hidden hands.
+- **deep search** thinks ahead over the tuned Expert, from the first card, with compiled play-outs and better guesses of the hidden hands;
+- the **refined Expert** is the tuned Expert with a small network that adjusts its score for each move, trained by self-play. It does not
+  think ahead either;
+- **refined search** is deep search with the refined Expert in place of the tuned one.
 
 RESULTS_HERE
 
@@ -68,10 +71,45 @@ What the practice hands showed ([results/tuning/deep/practice.md](../results/tun
 - **More deals than 128 added nothing visible.** What is left is not noise but the method: each simulated player acts on one
   dealt hand at a time, and the play-outs are Expert's.
 
-## 4. What could make these results wrong
+## 4. The refined Expert
+
+The tuned Expert's score has one form for every situation. A small network now adds to it: 86 numbers about the table and 36 about each move, 64
+and 16 hidden numbers, 8,929 weights in all, against DanZero's 1.3 million. It sees only the moves Expert rates best (up to 24, and passing), and never anything hidden.
+It is small so that it can run inside the play-outs, where it takes about 0.25 ms a hand.
+
+It learns from self-play (`agents/harvest.mjs`, `ml/train_refiner.py`). At 40% of the choices in a self-play hand, *every* move considered is played
+out once from the real position by the current policy, and the levels each one won are recorded. The scores make a softmax policy, and training raises
+that policy's expected levels directly. One play-out says little, but its noise does not depend on the network, so over 4 million choices it
+averages out, and comparing the moves of one position on the same hidden cards takes most of the luck of the deal away. A round makes 4 million such choices with the last
+network and trains on them (from the fourth round on, with the round before); there were five rounds, about 40 minutes each on 4 cores.
+
+| Round | Against the round before | Against the tuned Expert | Against DanZero |
+|---:|---|---|---|
+| 1 | | | +0.49 (0.04) |
+| 2 | +0.13 (0.01) | +0.47 (0.01) | +0.62 (0.04) |
+| 3 | +0.10 (0.01) | +0.50 (0.01) | +0.71 (0.04) |
+| 4 | +0.08 (0.01) | +0.57 (0.01) | +0.80 (0.04) |
+| 5 | +0.03 (0.01) | +0.62 (0.01) | +0.80 (0.04) |
+
+Levels per hand (standard error); the tuned Expert scores +0.27 against DanZero on the same practice hands. In the third round the network got twice the hidden numbers and
+more inputs: what every seat has passed on, and the hidden cards rank by rank. Training stopped after the fifth, which gained little against the round before and nothing against DanZero. So a policy that
+does not think ahead ends up level, on practice hands, with deep search's +0.78, at a thousandth of the computation.
+
+The records are in `results/tuning/deep/refiner`; `ml/refine_deep.sh` holds the steps.
+
+## 5. Refined search
+
+The refined Expert takes the tuned Expert's place in deep search, in three ways: it plays all four seats in the play-outs, it judges how likely each
+play and pass so far was, and its eight best moves are the candidates. The hand-guessing model is trained anew on 2.9 million positions of its games
+(held-out loss 1.009, against 1.025 for deep search's model on the same games).
+
+On the practice hands it scores +1.24 (0.08) against DanZero over 240 deals, 0.38 (0.11) more than deep search on the same deals and 0.52 (0.10) more than the
+refined Expert without search. With 256 deals per choice instead of 128 it scored no more (+1.10, 0.08), as before. Those two versions are all that were compared.
+
+## 6. What could make these results wrong
 
 - **Chosen on DanZero.** The versions were compared on practice hands against DanZero, so the agent was selected against it. The scored matches use other deals, and the
-  plan was committed first ([deep-preregistration.md](../benchmark/deep-preregistration.md)).
+  plans were committed first ([deep-preregistration.md](../benchmark/deep-preregistration.md), [refined-preregistration.md](../benchmark/refined-preregistration.md)).
 - **Unequal thinking time.** Deep search uses far more computation per move than DanZero. The tuned Expert uses less than DanZero, which runs a network over every legal move.
 - **DanZero played wrongly.** It runs from its authors' own files and client. Its win rates against the bots agree with its paper only in part: within 7 points on six bots, but 10 to 12 points higher here on `ai1`
   and `ai4`. Our own port of its client gives the same values and choices ([benchmark/README.md](../benchmark/README.md)).
