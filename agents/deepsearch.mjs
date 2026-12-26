@@ -38,6 +38,7 @@ export const DEFAULT_DEEP = Object.freeze({
   heat: 10, // how loosely the others are taken to follow the weights, in points of a move's score
   doubt: 0.1, // ...and the chance of a play that the weights do not explain
   least: 128, // the fewest deals the weights may be worth: below it they are evened out
+  net: null, // a small network over Expert's score (ml/train_refiner.py), in all four seats
   weights: null, // Expert's scoring numbers in the rollouts (default: its own)
   base: "expert", // the pick to beat: "expert" or "none" (the best mean wins)
   returns: "planned",
@@ -63,30 +64,36 @@ export function makeDeepSearch(options = {}, random = Math.random) {
     const finish = options.find((m) => m.cards.length === hand.length);
     if (finish) return finish;
     const k = (shared ??= loadRollout());
-    if (k.current !== W) k.setWeights((k.current = W));
+    if (k.current !== W || k.currentNet !== cfg.net) {
+      k.setWeights((k.current = W));
+      k.setNets((k.currentNet = cfg.net)?.net ?? null);
+    }
     const cons = constraints(g, p, { tributeTop: true }),
       searching = hand.length <= cfg.maxCards && cfg.worlds > 0;
+    const past = cfg.net || (searching && cfg.deals > 0) ? events(g) : [];
     k.setPosition(g, g.hands.map((h, q) => (q === p ? h : null)));
+    k.setHistory(past);
     k.setBelief(cons, cfg.belief && searching ? beliefProbs(cfg.belief, g, p) : EVEN);
-    const { index, planned } = k.pick();
+    const { index, planned, liked } = k.pick();
     if (planned.length !== options.length) throw Error("The compiled moves differ from the engine's.");
     const own = index < 0 ? null : options[index];
     if (!searching) return own;
-    // The base pick first, then the best-planned moves and passing. Moves of
-    // the same cards (a straight and the same straight as a flush) both count.
+    // The base pick first, then the network's next choices, or without one the
+    // best-planned moves and passing. Moves of the same cards (a straight and
+    // the same straight as a flush) both count.
     const order = Array.from(planned.keys()).sort((a, b) => planned[a] - planned[b] || a - b),
       list = [own];
-    if (g.trick && own) list.push(null);
+    if (liked.length) order.splice(0, order.length, ...liked.map((x) => x.index));
+    else if (g.trick && own) list.push(null);
     for (const i of order) {
       if (list.length >= Math.min(cfg.candidates + 1, MAX_CANDIDATES)) break;
-      if (i !== index) list.push(options[i]);
+      if (i !== index) list.push(i < 0 ? null : options[i]);
     }
     if (list.length === 1) return own;
     stats.searched++;
     k.setCandidates(list);
     const seed = Math.floor(random() * 2 ** 31), R = k.results;
-    const past = cfg.deals > 0 ? events(g) : [];
-    if (past.length) stats.worth += k.infer(past, cfg.deals, cfg.worlds, seed, cfg.heat, cfg.doubt, cfg.least);
+    if (cfg.deals > 0 && past.length) stats.worth += k.infer(cfg.deals, cfg.worlds, seed, cfg.heat, cfg.doubt, cfg.least);
     else k.plainDeals();
     const U = cfg.utility === "match" ? handValues(g, p % 2) : LEVELS;
     const sums = new Float64Array(list.length);

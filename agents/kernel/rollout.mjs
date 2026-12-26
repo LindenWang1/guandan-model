@@ -53,8 +53,12 @@ export function loadRollout() {
     evMove = bytes(x.p_ev_move(), 1024),
     evCards = bytes(x.p_ev_cards(), 256 * KINDS),
     planned = doubles(x.p_planned(), 1024),
+    likedIndex = new Int32Array(x.memory.buffer, x.p_liked_index(), 25),
+    likedScore = doubles(x.p_liked_score(), 25),
     results = new Int8Array(x.memory.buffer, x.p_results(), MAX_CANDIDATES * MAX_WORLDS);
   let level = 0;
+  const netSize = x.net_size(),
+    nets = new Float32Array(x.memory.buffer, x.p_net(), 2 * netSize);
   const k = {
     results,
     // Weights of Expert's scoring for each side in the rollouts.
@@ -64,6 +68,21 @@ export function loadRollout() {
         weights[SIZE + i] = b[n] ?? BASE_WEIGHTS[n];
       });
       if (level) x.init(level);
+    },
+    // Small networks over Expert's choice for each side (rollout.c, Net), as
+    // flat arrays from ml/train_refiner.py, or null for none.
+    setNets(a = null, b = a) {
+      [a, b].forEach((n, i) => {
+        if (n && n.length !== netSize) throw Error(`A network of ${n.length} numbers, not ${netSize}`);
+        n ? nets.set(n, i * netSize) : nets.fill(0, i * netSize, (i + 1) * netSize);
+      });
+    },
+    netSize,
+    // Training positions for such a network, as bytes (harvest in rollout.c).
+    harvest(lv, seed, n, rate) {
+      level = lv;
+      const size = x.harvest(lv, seed, n, rate);
+      return new Uint8Array(x.memory.buffer, x.p_harvested(), size);
     },
     // hands: the four hands, or null for a hand to be dealt by search().
     setPosition(g, hands) {
@@ -111,13 +130,13 @@ export function loadRollout() {
     // setPosition and setBelief first.
     pick() {
       const index = x.pick();
-      return { index, planned: planned.subarray(0, x.options()) };
+      // liked: with a network, the choices it scored, best first.
+      const liked = Array.from({ length: x.n_liked() }, (_, i) => ({ index: likedIndex[i], score: likedScore[i] })).sort((a, b) => b.score - a.score);
+      return { index, planned: planned.subarray(0, x.options()), liked };
     },
-    // Weighs `from` deals by how well they explain the plays so far (events()
-    // below) and keeps `worlds` of them for search(). temperature and epsilon:
-    // how loosely the others are taken to follow these weights. least: the
-    // fewest deals the weights may be worth.
-    infer(list, from, worlds, seed, temperature, epsilon, least) {
+    // The plays and passes of the hand so far (events() below), for infer()
+    // and for the network. Call it after setPosition.
+    setHistory(list) {
       evCards.fill(0, 0, list.length * KINDS);
       list.forEach((e, i) => {
         const t = e.trick;
@@ -126,8 +145,15 @@ export function loadRollout() {
         evMove.set([typeOf(e.move), e.move?.value ?? 0, 0, 0], 4 * i);
         e.move?.cards.forEach((c) => evCards[i * KINDS + kindOf(c)]++);
       });
+      x.remember(list.length);
+    },
+    // Weighs `from` deals by how well they explain the history and keeps
+    // `worlds` of them for search(). temperature and epsilon: how loosely the
+    // others are taken to follow these weights. least: the fewest deals the
+    // weights may be worth.
+    infer(from, worlds, seed, temperature, epsilon, least) {
       x.use_inferred(1);
-      return x.infer(from, worlds, seed, list.length, temperature, epsilon, least);
+      return x.infer(from, worlds, seed, temperature, epsilon, least);
     },
     // Deal `w`'s hands by kind (the seats of setBelief's cons.rel).
     showDeal(seed, w) {

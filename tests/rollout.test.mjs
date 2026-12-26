@@ -66,9 +66,11 @@ test("without search the agent is Expert, card for card", () => {
 
 test("the agent never reads another seat's cards", () => {
   const read = (f) => JSON.parse(readFileSync(`models/deep/${f}.json`, "utf8")),
-    belief = loadBelief(read("belief")),
-    weights = read("weights");
-  const agent = () => makeDeepSearch({ belief, weights, worlds: 64, first: 16, deals: 256, least: 64 }, seeded(5));
+    weights = read("weights"),
+    set = { weights, worlds: 64, first: 16, deals: 256, least: 64 },
+    deep = { ...set, belief: loadBelief(read("belief")) },
+    refined = { ...set, belief: loadBelief(read("belief-refined")), net: read("refiner"), candidates: 8 };
+  const agents = [deep, refined, { ...refined, worlds: 0 }].map((x) => () => makeDeepSearch(x, seeded(5)));
   // A hand with tribute: the second of a match.
   const g = new CompetitionGame({ random: seeded(4) }).deal(),
     random = seeded(9);
@@ -86,10 +88,56 @@ test("the agent never reads another seat's cards", () => {
     const other = Object.assign(Object.create(Object.getPrototypeOf(g)), g, { hands: g.hands.slice() });
     let at = 0;
     for (const q of others) other.hands[q] = pool.slice(at, (at += g.hands[q].length));
-    const m = agent()(g, p);
-    assert.equal(keyOf(agent()(other, p)), keyOf(m));
-    play(g, p, m);
+    const ms = agents.map((agent) => agent()(g, p));
+    agents.forEach((agent, i) => assert.equal(keyOf(agent()(other, p)), keyOf(ms[i])));
+    play(g, p, ms[n % 3]);
   }
+});
+
+const refiner = () => JSON.parse(readFileSync("models/deep/refiner.json", "utf8"));
+test("the network plays the same on its own and inside the rollouts", () => {
+  const weights = JSON.parse(readFileSync("models/deep/weights.json", "utf8")),
+    net = refiner(),
+    agent = makeDeepSearch({ weights, net, worlds: 0 }),
+    k = loadRollout();
+  k.setWeights(weights);
+  k.setNets(net.net);
+  for (let deal = 1; deal <= 40; deal++) {
+    const g = start(deal);
+    k.setPosition(g, g.hands.map((h) => h.slice()));
+    const { moves } = k.replay(),
+      real = [];
+    while (g.phase === "playing") {
+      const p = g.turn,
+        m = agent(g, p);
+      real.push(m ? [p, typeOf(m), m.value, m.type === "Full house" ? m.ranks[3] : m.suit ? SUITS.indexOf(m.suit) : 0] : [p, 255, 0, 0]);
+      play(g, p, m);
+    }
+    assert.deepEqual(moves, real, `deal ${deal}`);
+  }
+});
+
+test("a network that adds nothing leaves Expert's play as it is", () => {
+  const k = loadRollout(),
+    nothing = new Array(k.netSize).fill(0);
+  nothing[0] = nothing[1] = 1; // on, and Expert's score at full weight
+  for (let deal = 1; deal <= 20; deal++) {
+    const g = start(deal), hands = () => g.hands.map((h) => h.slice());
+    k.setNets(null);
+    k.setPosition(g, hands());
+    const plain = k.replay();
+    k.setNets(nothing);
+    k.setPosition(g, hands());
+    assert.deepEqual(k.replay(), plain, `deal ${deal}`);
+  }
+});
+
+test("training positions come out the same from the same seed", () => {
+  const k = loadRollout();
+  k.setNets(refiner().net);
+  const a = k.harvest(7, 3, 5, 0.4).slice();
+  assert.ok(a.length > 10000);
+  assert.deepEqual(k.harvest(7, 3, 5, 0.4).slice(), a);
 });
 
 test("the compiled sampler deals as sampleLearned does", () => {
@@ -188,7 +236,8 @@ test("weighing deals by the plays puts more hidden cards in the right hands", ()
     g.hands.forEach((h, q) => h.forEach((c) => truth[q][kindOf(c)]++));
     k.setPosition(g, g.hands.map((h, q) => (q === p ? h : null)));
     k.setBelief(cons, beliefProbs(belief, g, p));
-    k.infer(events(g), M, 128, deal, 10, 0.1, LEAST);
+    k.setHistory(events(g));
+    k.infer(M, 128, deal, 10, 0.1, LEAST);
     let sum = 0, squares = 0, weighed = 0, plain = 0;
     for (let w = 0; w < M; w++) {
       const h = k.showDeal(deal, w), x = k.weight[w];

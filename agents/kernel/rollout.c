@@ -68,9 +68,13 @@ typedef struct {
   Hand h[4];
   u8 type, value, bomb, leader; // the trick; type NONE on a lead
   u8 turn, passes, norder, order[4], over;
+  // What each seat has passed on while an opponent held the trick, by form of
+  // play (form(): single to plate): 20 less the lowest value, 0 for none.
+  u8 weak[4][8];
 } State;
 
 static int level;
+static inline int form(int type) { return type <= FULL ? type : type == STRAIGHT ? 4 : type == TUBE ? 5 : type == PLATE ? 6 : -1; }
 static Weights W[2]; // by team
 static State root;
 static u8 candCards[MAXC][54], candInfo[MAXC][4]; // cards by kind (wild included); type, value, bomb, length
@@ -509,7 +513,148 @@ static double heat = 10, seenScore, scores[25];
 static int nscores;
 #define NOTE(I, V) do { if (watching) { scores[nscores++] = V; if ((I) == seen) seenScore = V; } } while (0)
 
-// Expert's move in opts[], or -1 for a pass.
+static inline void notePass(State *s, int p) {
+  if (!s->h[p].n || ((s->leader ^ p) & 1) == 0) return;
+  const int f = form(s->type), low = 20 - s->value;
+  if (f >= 0 && low > s->weak[p][f]) s->weak[p][f] = low;
+}
+
+// ---- a small network over Expert ----
+// It sees the choices choose() scored (the 24 best plans, and passing) as whole
+// numbers: NCTX about the table and NOPT about each choice. Its output is
+// added to Expert's own score for the choice; the highest sum is played. The
+// differences between the sums are in the units of a softmax policy.
+#define NCTX 86
+#define NOPT 36
+#define NH 64
+#define NG 16
+typedef struct {
+  float on, skip; // skip: what a point of Expert's score counts for
+  float a[NCTX][NH], b[NOPT][NH], h0[NH], g[NH][NG], g0[NG], y[NG];
+} Net;
+static Net net[2];
+float *EXPORT(p_net)(void) { return (float *)net; }
+int EXPORT(net_size)(void) { return sizeof(Net) / sizeof(float); }
+static int8_t ctx[NCTX], alt[25][NOPT];
+static int nalt, altIndex[25], harvesting;
+static double altScore[25];
+
+static inline int8_t fit(double x) { return x > 127 ? 127 : x < -127 ? -127 : (int8_t)(x < 0 ? x - 0.5 : x + 0.5); }
+static inline int bombsIn(u64 key) {
+  const u64 four = (key >> 2 | key >> 3) & 0x1111111111111ull;
+  return __builtin_popcountll(four) + ((key >> 52 & 15) == 10);
+}
+
+static void describe(const State *s, int p, Unseen *u, const int *top, const int *tp, const double *ts, int nt) {
+  const Hand *h = &s->h[p];
+  const int team = p & 1, lead = s->type == NONE;
+  const int q[3] = {s->h[(p + 2) & 3].n, s->h[(p + 1) & 3].n, s->h[(p + 3) & 3].n};
+  const double before = planScore(h->key, team);
+  const int playsBefore = fewest, bombs = bombsIn(h->key);
+  readUnseen(s, p, u);
+  int k = 0;
+  ctx[k++] = lead;
+  for (int i = 0; i < 3; i++) ctx[k++] = !lead && s->leader == ((p + (i == 0 ? 2 : i == 1 ? 1 : 3)) & 3);
+  ctx[k++] = h->n;
+  for (int i = 0; i < 3; i++) ctx[k++] = q[i];
+  for (int i = 0; i < 3; i++) ctx[k++] = q[i] == 0, ctx[k++] = q[i] == 1, ctx[k++] = q[i] == 2, ctx[k++] = q[i] >= 3 && q[i] <= 5;
+  ctx[k++] = fit(before / 4);
+  ctx[k++] = playsBefore;
+  ctx[k++] = bombs;
+  ctx[k++] = h->wild;
+  ctx[k++] = h->rc[15] + h->rc[16];
+  ctx[k++] = u->rc[16];
+  ctx[k++] = u->rc[15];
+  ctx[k++] = u->wild;
+  ctx[k++] = u->rc[level];
+  ctx[k++] = level == 14 ? 0 : u->rc[14];
+  int quads = 0;
+  for (int r = 2; r <= 14; r++) quads += u->rc[r] >= 4;
+  ctx[k++] = quads;
+  ctx[k++] = lead ? 0 : s->value > 20 ? 20 : s->value;
+  ctx[k++] = lead ? 0 : s->bomb;
+  const int f = lead ? -1 : form(s->type);
+  for (int i = 0; i < 7; i++) ctx[k++] = i == f;
+  ctx[k++] = level;
+  for (int r = 2; r <= 16; r++) ctx[k++] = h->rc[r];
+  for (int r = 2; r <= 16; r++) ctx[k++] = u->rc[r];
+  for (int i = 0; i < 3; i++) for (int t = 0; t < 5; t++) ctx[k++] = s->weak[(p + (i == 0 ? 2 : i == 1 ? 1 : 3)) & 3][t];
+  double low = 1e300;
+  for (int j = 0; j < nalt; j++) if (altScore[j] < low) low = altScore[j];
+  int first = 1;
+  for (int j = 0; j < nalt; j++) {
+    int8_t *o = alt[j];
+    __builtin_memset(o, 0, NOPT);
+    o[0] = fit(altScore[j] - low);
+    if (first && altScore[j] == low) o[1] = 1, first = 0;
+    const int i = altIndex[j];
+    if (i < 0) { o[2] = 1; o[4] = playsBefore; o[20] = h->n; continue; }
+    int at = 0;
+    while (top[at] != i) at++;
+    const Move *m = &opts[i];
+    const int plays = tp[at], boss = !m->bomb && !canBeat(s, p, u, m), g = form(m->type);
+    o[3] = fit((ts[at] - before) / 4);
+    o[4] = plays;
+    o[5] = plays == 1; o[6] = plays == 2; o[7] = plays == 3;
+    if (g >= 0) o[8 + g] = 1;
+    o[15] = m->bomb > 0;
+    o[16] = m->bomb;
+    o[17] = m->type == FLUSH;
+    o[18] = m->value > 20 ? 20 : m->value;
+    o[19] = m->len;
+    o[20] = h->n - m->len;
+    o[21] = boss;
+    o[22] = m->wilds;
+    o[23] = (m->d >> 52 & 3) + (m->d >> 54 & 3);
+    o[24] = bombsIn(h->key - m->d) - bombs;
+    o[25] = boss && plays == 1;
+    o[26] = !boss && m->len == q[1];
+    o[27] = !boss && m->len == q[2];
+    o[28] = m->len == q[0];
+    o[29] = !m->bomb && m->value >= 14;
+    // whether each other seat has passed on something no higher of this form
+    if (g >= 0) for (int x = 0; x < 3; x++) {
+      const int weak = s->weak[(p + (x == 0 ? 2 : x == 1 ? 1 : 3)) & 3][g];
+      o[30 + x] = weak && 20 - weak <= m->value;
+    }
+    // hidden cards that top it: ranks held as often as this play needs
+    if (g >= 0 && g <= 3) {
+      const int need = g == 0 ? 1 : g == 1 ? 2 : 3;
+      for (int r = 2; r <= (g < 2 ? 16 : 14); r++) o[33] += strength(r) > m->value && u->rc[r] >= need;
+    }
+    // what the play takes apart: naturals of its first rank left behind, and a level card used
+    if (m->type <= BOMB) o[34] = h->rc[m->r] - (int)(m->r <= 14 ? m->d >> 4 * (m->r - 2) & 15 : m->d >> (52 + (m->r - 15) * 2) & 3);
+    o[35] = m->d >> 4 * (level - 2) & 15;
+  }
+}
+// The index into alt[] of the choice the network likes best.
+static int refine(const Net *t) {
+  float base[NH], h[NH], g[NG];
+  for (int i = 0; i < NH; i++) base[i] = t->h0[i];
+  for (int k = 0; k < NCTX; k++) if (ctx[k]) {
+    const float x = ctx[k];
+    for (int i = 0; i < NH; i++) base[i] += x * t->a[k][i];
+  }
+  int best = 0;
+  double top = -1e300, low = 1e300;
+  for (int j = 0; j < nalt; j++) if (altScore[j] < low) low = altScore[j];
+  for (int j = 0; j < nalt; j++) {
+    for (int i = 0; i < NH; i++) h[i] = base[i];
+    for (int k = 0; k < NOPT; k++) if (alt[j][k]) {
+      const float x = alt[j][k];
+      for (int i = 0; i < NH; i++) h[i] += x * t->b[k][i];
+    }
+    for (int i = 0; i < NG; i++) g[i] = t->g0[i];
+    for (int k = 0; k < NH; k++) if (h[k] > 0) for (int i = 0; i < NG; i++) g[i] += h[k] * t->g[k][i];
+    float y = 0;
+    for (int i = 0; i < NG; i++) if (g[i] > 0) y += g[i] * t->y[i];
+    altScore[j] = y - t->skip * (altScore[j] - low);
+    if (altScore[j] > top) top = altScore[j], best = j;
+  }
+  return best;
+}
+
+// Expert's move in opts[], or -1 for a pass, with the network's say if it is on.
 static int choose(const State *s, int p) {
   const Hand *h = &s->h[p];
   const int lead = s->type == NONE, team = p & 1;
@@ -526,6 +671,8 @@ static int choose(const State *s, int p) {
   double ts[24];
   Unseen u; u.ready = 0;
   setTop(s, p, &u, w);
+  const int learned = net[team].on != 0, all = learned || harvesting;
+  nalt = 0;
   for (int i = 0; i < n; i++) {
     const double v = planScore(h->key - opts[i].d, team);
     const int left = fewest;
@@ -561,9 +708,13 @@ static int choose(const State *s, int p) {
           if (!boss) v += w->feedOpponent;
         }
       }
-      NOTE(top[j], v);
+      if (all) altIndex[nalt] = top[j], altScore[nalt++] = v;
+      if (!learned) NOTE(top[j], v);
       if (best < 0 || v < bs) best = top[j], bs = v;
     }
+    if (all) describe(s, p, &u, top, tp, ts, nt);
+    if (learned) best = altIndex[refine(&net[team])];
+    if (learned && watching) for (int j = 0; j < nalt; j++) NOTE(altIndex[j], -altScore[j] * heat);
     return best;
   }
   const int lc = s->h[s->leader].n;
@@ -577,7 +728,8 @@ static int choose(const State *s, int p) {
   bs += h->n * w->passCards + (partner ? 0 : s->value * w->passHeight + (oppMin < 10 ? (10 - oppMin) * w->passNear : 0));
   if (pa && pa < 10) bs += (10 - pa) * w->passPartnerNear;
   if (pa == 1 || pa == 2) bs += w->passPartner;
-  NOTE(-1, bs);
+  if (all) altIndex[nalt] = -1, altScore[nalt++] = bs;
+  if (!learned) NOTE(-1, bs);
   for (int j = 0; j < nt; j++) {
     const Move *m = &opts[top[j]];
     const int t = m->bomb ? 20 : m->value, rest = h->n - m->len;
@@ -597,15 +749,20 @@ static int choose(const State *s, int p) {
       // bonus could make the move the best. A negative followBoss, as the tuned
       // Expert has, is a charge, so there a move that would lose the lead by it
       // can escape it (0.4% of the follows). The numbers were tuned with this.
-    } else if ((watching || v - (rest <= 10 ? w->followBoss : 2) < bs) && !canBeat(s, p, &u, m)) v -= rest <= 10 ? w->followBoss : 2;
-    NOTE(top[j], v);
+    } else if ((watching || all || v - (rest <= 10 ? w->followBoss : 2) < bs) && !canBeat(s, p, &u, m)) v -= rest <= 10 ? w->followBoss : 2;
+    if (all) altIndex[nalt] = top[j], altScore[nalt++] = v;
+    if (!learned) NOTE(top[j], v);
     if (v < bs) best = top[j], bs = v;
   }
+  if (all) describe(s, p, &u, top, tp, ts, nt);
+  if (learned) best = altIndex[refine(&net[team])];
+  if (learned && watching) for (int j = 0; j < nalt; j++) NOTE(altIndex[j], -altScore[j] * heat);
   return best;
 }
 
 // ---- turn order ----
 static void doPass(State *s) {
+  notePass(s, s->turn);
   if (++s->passes == 3) {
     s->turn = s->h[s->leader].n ? s->leader : (s->leader + 2) & 3;
     s->type = NONE;
@@ -718,6 +875,7 @@ static u8 evSeat[MAXE], evTrick[MAXE][4], evMove[MAXE][4], evCards[MAXE][54];
 static u32 dealt[MAXW]; // which deal each world of search() uses
 static double weight[4 * MAXW], logw[4 * MAXW], doubt = 0.05;
 static int nev, inferring;
+static u8 evWeak[MAXE][4][8]; // State.weak before each event
 u8 *EXPORT(p_ev_seat)(void) { return evSeat; }
 u8 *EXPORT(p_ev_trick)(void) { return &evTrick[0][0]; }
 u8 *EXPORT(p_ev_move)(void) { return &evMove[0][0]; }
@@ -805,19 +963,20 @@ static double power(int m, double b, double top, double *sum) {
   *sum = a;
   return a * a / q;
 }
-double EXPORT(infer)(int m, int n, u32 seed, int events, double temperature, double epsilon, double least) {
-  heat = temperature; doubt = epsilon; nev = events;
+double EXPORT(infer)(int m, int n, u32 seed, double temperature, double epsilon, double least) {
+  heat = temperature; doubt = epsilon;
   double top = -1e300;
   for (int w = 0; w < m; w++) {
     State s;
     dealWorld(&s, seed, w);
     double x = 0;
-    for (int e = events - 1; e >= 0; e--) {
+    for (int e = nev - 1; e >= 0; e--) {
       const int p = evSeat[e];
       if (evMove[e][0] != NONE) giveBack(&s.h[p], evCards[e]);
       if (p == root.turn) continue;
       s.turn = p;
       s.type = evTrick[e][0]; s.value = evTrick[e][1]; s.bomb = evTrick[e][2]; s.leader = evTrick[e][3];
+      __builtin_memcpy(s.weak, evWeak[e], sizeof s.weak);
       x += ln(likely(&s, p, e));
     }
     logw[w] = x;
@@ -846,6 +1005,20 @@ double EXPORT(infer)(int m, int n, u32 seed, int events, double temperature, dou
     dealt[i] = dealt[j]; dealt[j] = t;
   }
   return b;
+}
+// Takes in the `n` events of the hand so far, after position(): what each seat
+// passed on, before every event and now.
+void EXPORT(remember)(int n) {
+  State s;
+  __builtin_memset(&s, 0, sizeof s);
+  for (int p = 0; p < 4; p++) s.h[p].n = 1;
+  nev = n;
+  for (int e = 0; e < n; e++) {
+    __builtin_memcpy(evWeak[e], s.weak, sizeof s.weak);
+    s.type = evTrick[e][0]; s.value = evTrick[e][1]; s.leader = evTrick[e][3];
+    if (evMove[e][0] == NONE) notePass(&s, evSeat[e]);
+  }
+  __builtin_memcpy(root.weak, s.weak, sizeof s.weak);
 }
 // Writes deal `w` to `given`, for the seats in rel.
 void EXPORT(show_deal)(u32 seed, u32 w) {
@@ -876,6 +1049,8 @@ void EXPORT(position)(int turn, int type, int value, int bomb, int leader, int p
   root.turn = turn; root.passes = passes; root.norder = norder; root.over = 0;
   root.order[0] = o0; root.order[1] = o1; root.order[2] = o2;
   for (int p = 0; p < 4; p++) setHand(&root.h[p], given[p]);
+  __builtin_memset(root.weak, 0, sizeof root.weak);
+  nev = 0;
 }
 // Plays the root position out as it stands; keeps the moves in `trace`.
 int EXPORT(replay)(void) {
@@ -892,8 +1067,13 @@ int EXPORT(traced)(void) { return ntrace; }
 // matter, so the hidden cards may be dealt in any way that keeps to them.
 static double planned[1024];
 double *EXPORT(p_planned)(void) { return planned; }
-static int count;
+static int count, likedIndex[25], liked;
+static double likedScore[25];
 int EXPORT(options)(void) { return count; }
+// With a network: the choices it scored (indices like pick()'s) and the scores.
+int EXPORT(n_liked)(void) { return liked; }
+int *EXPORT(p_liked_index)(void) { return likedIndex; }
+double *EXPORT(p_liked_score)(void) { return likedScore; }
 int EXPORT(pick)(void) {
   const int p = root.turn, lead = root.type == NONE;
   State s = root;
@@ -901,7 +1081,10 @@ int EXPORT(pick)(void) {
   rs = 1;
   sample(deal);
   for (int i = 0; i < 3; i++) setHand(&s.h[rel[i]], deal[i]);
+  nalt = 0;
   const int best = choose(&s, p);
+  liked = net[p & 1].on != 0 ? nalt : 0;
+  for (int j = 0; j < liked; j++) likedIndex[j] = altIndex[j], likedScore[j] = altScore[j];
   count = genMoves(&s.h[p], s.type, lead ? -1 : s.value, lead ? 0 : s.bomb, opts);
   Unseen u; u.ready = 0;
   setTop(&s, p, &u, &W[p & 1]);
@@ -941,6 +1124,72 @@ int EXPORT(arena)(int lv, u32 seed, int n) {
   return total;
 }
 double EXPORT(arena_squares)(void) { return squares; }
+// ---- training positions for the network ----
+// Plays `n` self-play hands at one level with side 0's weights and network on
+// both sides. At a share `rate` of the choices it plays every alternative out
+// from the real position, all by the same policy, and writes a record: the
+// number of alternatives, the one played, the seat's sign, ctx, then for each
+// its description and the levels it won for the chooser's side. The real
+// hidden cards are one fair draw of what the chooser could face, so the
+// results are noisy but not biased, and the description holds nothing hidden.
+// Returns the bytes written; stops early rather than overflow.
+static int8_t harvested[1 << 22];
+int8_t *EXPORT(p_harvested)(void) { return harvested; }
+int EXPORT(harvest)(int lv, u32 seed, int n, double rate) {
+  init(lv);
+  __builtin_memcpy(&W[1], &W[0], sizeof W[0]);
+  __builtin_memcpy(&net[1], &net[0], sizeof net[0]);
+  int out = 0;
+  for (int d = 0; d < n; d++) {
+    rs = ((u64)seed << 32 | (u32)d) * 0xD1342543DE82EF95ull;
+    u8 c[108], hand[4][54];
+    for (int i = 0; i < 108; i++) c[i] = i % 54;
+    for (int i = 107; i > 0; i--) {
+      const int j = rnd() % (u64)(i + 1), t = c[i];
+      c[i] = c[j]; c[j] = t;
+    }
+    __builtin_memset(hand, 0, sizeof hand);
+    for (int i = 0; i < 108; i++) hand[i & 3][c[i]]++;
+    State s;
+    __builtin_memset(&s, 0, sizeof s);
+    s.type = NONE;
+    s.turn = rnd() & 3;
+    for (int p = 0; p < 4; p++) setHand(&s.h[p], hand[p]);
+    while (!s.over) {
+      const int p = s.turn, take = unif() < rate;
+      harvesting = take;
+      nalt = 0;
+      const int best = choose(&s, p);
+      harvesting = 0;
+      const Move played_ = best < 0 ? opts[0] : opts[best];
+      if (take && nalt > 1) {
+        if (out + 3 + NCTX + nalt * (NOPT + 1) > (int)sizeof harvested) return out;
+        const int k = nalt;
+        Move ms[25];
+        int index[25];
+        for (int j = 0; j < k; j++) { index[j] = altIndex[j]; if (index[j] >= 0) ms[j] = opts[index[j]]; }
+        harvested[out] = k;
+        harvested[out + 1] = 0;
+        for (int j = 0; j < k; j++) if (index[j] == best) harvested[out + 1] = j;
+        harvested[out + 2] = p;
+        __builtin_memcpy(&harvested[out + 3], ctx, NCTX);
+        int8_t *o = &harvested[out + 3 + NCTX];
+        for (int j = 0; j < k; j++) __builtin_memcpy(o + j * (NOPT + 1), alt[j], NOPT);
+        for (int j = 0; j < k; j++) {
+          State x = s;
+          if (index[j] < 0) { doPass(&x); skipFinished(&x); }
+          else { removeMove(&x.h[p], &ms[j]); played(&x, p, ms[j].type, ms[j].value, ms[j].bomb); }
+          const int v = playOut(&x);
+          o[j * (NOPT + 1) + NOPT] = p & 1 ? -v : v;
+        }
+        out += 3 + NCTX + k * (NOPT + 1);
+      }
+      if (best < 0) { doPass(&s); skipFinished(&s); }
+      else { removeMove(&s.h[p], &played_); played(&s, p, played_.type, played_.value, played_.bomb); }
+    }
+  }
+  return out;
+}
 // Deals worlds from..to-1 and plays every candidate whose bit is set in each.
 // results[c][w] is the outcome for the searcher's side. World w is dealt from
 // the seed and w alone (or is the deal infer() picked for it), so calls can be

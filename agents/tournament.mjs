@@ -116,6 +116,7 @@ export function makeAgent(spec, seed, trace = null) {
     }
     if (opts.belief) opts.belief = beliefModel(opts.belief);
     if (opts.weights) opts.weights = weightsFile(opts.weights);
+    if (opts.net) opts.net = weightsFile(opts.net);
     for (const k of Object.keys(opts)) if (!(k in DEFAULT_DEEP)) throw Error(`Unknown deep search option ${k}`);
     return makeDeepSearch(opts, seeded(seed ^ 0x2545f491));
   }
