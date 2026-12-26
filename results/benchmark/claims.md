@@ -25,7 +25,7 @@ over the three. Points of win rate with a 95% interval over deals.
 | Refined Expert: a small network over the tuned Expert, no search | Tuned Expert, no search | 1,000 | +22.6 (+19.1 to +26.1) | +209 | < 0.001 | better |
 | Refined search: search over the refined Expert (250 deals; bots 125) | Deep search over the tuned Expert (250 deals; bots 125) | 500 | +8.2 (+4.8 to +11.6) | +189 | < 0.001 | better |
 
-45 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
+46 other comparisons on the step 6 deals, paired by deal, most of them chosen after earlier results were
 seen. Points of win rate with a 95% interval over deals; Holm's adjusted p-value over this table. Clear means
 an adjusted p below 0.05. Win rates are on the deals both agents finished.
 
@@ -69,6 +69,7 @@ an adjusted p below 0.05. Win rates are on the deals both agents finished.
 | Deep search over the tuned Expert (250 deals; bots 125) | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | DanZero | 87.0% and 26.2% | +60.8 (+55.8 to +65.6) | +510 | < 0.001 | < 0.001 | clear |
 | Refined Expert: a small network over the tuned Expert, no search | DanZero (published network) | ai2, ai3, ai7 | 98.4% and 91.6% | +6.7 (+5.8 to +7.7) | +296 | < 0.001 | < 0.001 | clear |
 | Refined Expert: a small network over the tuned Expert, no search | Tuned Expert, no search | ai2, ai3, ai7 | 98.4% and 94.2% | +4.1 (+3.3 to +5.0) | +227 | < 0.001 | < 0.001 | clear |
+| Refined search: search over the refined Expert (250 deals; bots 125) | DanZero (published network) | ai2, ai3, ai7 | 99.9% and 92.0% | +7.9 (+6.3 to +9.5) | +726 | < 0.001 | < 0.001 | clear |
 | Refined search: search over the refined Expert (250 deals; bots 125) | Refined Expert: a small network over the tuned Expert, no search | DanZero | 95.2% and 83.2% | +12.0 (+8.4 to +15.8) | +241 | < 0.001 | < 0.001 | clear |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai2 | 57.2% and 35.8% | +21.4 (+16.0 to +26.8) | +152 | < 0.001 | < 0.001 | clear |
 | Endgame search 2: learned hands, lighter gate, planned return (250 deals) | Search, the step 2 baseline (endgame search over Expert) | ai3 | 97.8% and 94.6% | +3.2 (+1.0 to +5.4) | +162 | 0.004 | 0.065 | not clear |
