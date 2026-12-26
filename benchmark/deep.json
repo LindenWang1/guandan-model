@@ -1,0 +1,32 @@
+{
+  "_about": "Deep search on the step 6 deals, both sides. Planned in benchmark/deep-preregistration.md. Run with: sh benchmark/run_arms.sh benchmark/deep.json results/benchmark/deep",
+  "seed": 20261212,
+  "maxHands": 500,
+  "timeout": 1800,
+  "pairings": [
+    {
+      "name": "deep-danzero",
+      "agent": "deep:weights=models/deep/weights.json,belief=models/deep/belief.json",
+      "opponent": "bot:danzero",
+      "seeds": 250
+    },
+    {
+      "name": "deep-ai2",
+      "agent": "deep:weights=models/deep/weights.json,belief=models/deep/belief.json",
+      "opponent": "bot:ai2",
+      "seeds": 125
+    },
+    {
+      "name": "deep-ai3",
+      "agent": "deep:weights=models/deep/weights.json,belief=models/deep/belief.json",
+      "opponent": "bot:ai3",
+      "seeds": 125
+    },
+    {
+      "name": "deep-ai7",
+      "agent": "deep:weights=models/deep/weights.json,belief=models/deep/belief.json",
+      "opponent": "bot:ai7",
+      "seeds": 125
+    }
+  ]
+}
