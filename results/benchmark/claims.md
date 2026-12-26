@@ -1,5 +1,5 @@
 Head to head against DanZero, planned before the matches: a win rate whose 95% interval over deals lies above
-50% beats it.
+50% beats it. For refined search the plan expected this and does not count it as a finding of its own.
 
 | Agent | Matches | Won | Win rate | |
 |---|---:|---:|---|---|

@@ -1,0 +1,20 @@
+{
+  "_about": "A check, not planned beforehand: the refined agents against DanZero on deals no agent had played (seed 731000001). Run with: node benchmark/run.mjs --config benchmark/refined-fresh.json --out results/benchmark/refined-fresh/refined-fresh.json",
+  "seed": 731000001,
+  "maxHands": 500,
+  "timeout": 1800,
+  "pairings": [
+    {
+      "name": "fresh-refined",
+      "agent": "deep:weights=models/deep/weights.json,net=models/deep/refiner.json,worlds=0",
+      "opponent": "bot:danzero",
+      "seeds": 200
+    },
+    {
+      "name": "fresh-refined-search",
+      "agent": "deep:weights=models/deep/weights.json,net=models/deep/refiner.json,belief=models/deep/belief-refined.json,candidates=8",
+      "opponent": "bot:danzero",
+      "seeds": 30
+    }
+  ]
+}

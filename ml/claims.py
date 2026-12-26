@@ -136,7 +136,7 @@ def main() -> None:
     lines = []
     if head:
         lines += ["Head to head against DanZero, planned before the matches: a win rate whose 95% interval over deals lies above",
-                  "50% beats it.", "", "| Agent | Matches | Won | Win rate | |", "|---|---:|---:|---|---|"]
+                  "50% beats it. For refined search the plan expected this and does not count it as a finding of its own.", "", "| Agent | Matches | Won | Win rate | |", "|---|---:|---:|---|---|"]
         for r in head:
             lines.append(f"| {labels[r['agent']]} | {r['matches']:,} | {r['wins']:,} | {100 * r['winRate']:.1f}% ({100 * r['ci95'][0]:.1f} to "
                          f"{100 * r['ci95'][1]:.1f}) | {'beats DanZero' if r['ci95'][0] > 0.5 else 'does not beat DanZero' if r['ci95'][1] < 0.5 else 'not decided'} |")

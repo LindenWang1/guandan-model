@@ -9,7 +9,7 @@ ai9, every other agent at most 2); ai1 and ai4 are nearly the same program
 nine is therefore mostly a count of easy wins. This table reports instead,
 for each agent:
 
-- head to head against DanZero, the strongest agent that can be played;
+- head to head against DanZero, the published network;
 - the hard bots: ai2, ai3 and ai7 pooled, each with equal weight (1,000
   matches each), the three bots that beat our search and our networks most
   often;

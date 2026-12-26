@@ -14,10 +14,10 @@ In whole matches on OpenGuanDan, by plans committed before the first match ([dee
 
 | Agent | Thinks ahead | Network | Against DanZero | Hard bots |
 | --- | --- | --- | --- | --- |
-| Refined search | yes | small, and one to guess hands | 95.2% (93.0 to 96.8) | 99.9% (99.6 to 100.0) |
-| Deep search | yes | one to guess hands | 87.0% (83.8 to 89.7) | 98.5% (97.6 to 99.3) |
-| Refined Expert | no | small | 84.2% (81.8 to 86.3) | 98.4% (97.9 to 98.8) |
-| Tuned Expert | no | none | 61.6% (58.5 to 64.6) | 94.2% (93.4 to 95.0) |
+| Refined search | yes | small, and one to guess hands | 95.2% (93.2 to 97.0) | 99.9% (99.6 to 100.0) |
+| Deep search | yes | one to guess hands | 87.0% (84.0 to 89.8) | 98.5% (97.6 to 99.3) |
+| Refined Expert | no | small | 84.2% (82.0 to 86.4) | 98.4% (97.9 to 98.8) |
+| Tuned Expert | no | none | 61.6% (58.8 to 64.3) | 94.2% (93.4 to 95.0) |
 | DanZero | no | 1.3 million numbers | (itself) | 91.6% (90.8 to 92.5) |
 | Expert with its planned tribute return, before all this | no | none | 7.0% (5.1 to 9.6) | 71.5% (69.7 to 73.3) |
 
@@ -26,20 +26,21 @@ each opponent, Expert 500. The plans' outcomes and every opponent apart are in [
 
 - All four beat DanZero.
 - The network is worth +22.6 (+19.1 to +26.1) points against DanZero over the tuned Expert, on the same deals.
-- With search, it is worth +8.2 (+4.8 to +11.6) points over deep search.
+- Refined search wins +8.2 (+4.8 to +11.6) points more than deep search. The two differ in the network, in the hand-guessing model trained on its games and in the moves
+  they try, and these were not tested apart.
 - Search still adds to it: +12.0 (+8.4 to +15.8) points against DanZero over the refined Expert alone.
 
 ## 1. A compiled Expert
 
 The search spends nearly all its time playing hands out with Expert. `agents/kernel/rollout.c` is that Expert over card counts instead of
 card objects, compiled to WebAssembly. It plays the engine's Expert move for move: `tests/rollout.test.mjs` compares whole hands and
-single choices, card for card. A hand takes about 0.1 ms, 20 to 50 times less than in JavaScript. That changed what was affordable: 128 dealt hands
+single choices, card for card. A hand takes about 0.1 ms, 20 to 70 times less than in JavaScript, depending on how busy the machine is. That changed what was affordable: 128 dealt hands
 instead of 16, from the first card instead of the last 20, and thousands of whole hands per second for tuning.
 
 ## 2. The tuned Expert
 
 Expert scores a move by a plan for the cards left (how many plays, which bombs and high cards) and by the state of the table. The 19
-numbers in it were set by hand. `agents/tune_expert.mjs` sets them by evolution (separable CMA-ES): each generation draws 24 or 32
+numbers in it were set by hand. `agents/tune_expert.mjs` sets them by evolution (separable CMA-ES, which keeps a mean and a spread for every number): each generation draws 24 or 32
 variants, plays them all on the same 2,080 fresh deals from both sides, against Expert and against up to two earlier versions of itself,
 and moves toward the better half. DanZero takes no part in this. It did serve to judge the versions: when to stop and which one to
 keep were decided on practice hands against it.
@@ -47,7 +48,7 @@ keep were decided on practice hands against it.
 Expert's form was also too narrow, so 46 terms were added, each switched off at 0. What changed most, measured in plays (what one more
 play needed to empty the hand costs):
 
-- **A bomb kept back is worth 4.4 plays,** up from 0.9. Playing one gets cheap once an opponent has 16 cards or fewer, where Expert waits for 6.
+- **A bomb kept back is worth 4.4 plays,** up from 0.9. Following with one gets cheap once an opponent has 16 cards or fewer, where Expert waits for 6.
 - **Letting an opponent with 6 cards or fewer win the trick** costs nearly twice as much, 5.7 plays instead of 3.0 (less for each card it holds).
 - **Passing when the partner has already passed** costs 2 plays: nobody else on the side can take the trick. Expert ignored this.
 - **It may take a trick from its partner** when the partner's play is low, which Expert never does except to go out.
@@ -69,7 +70,7 @@ At each choice (`agents/deepsearch.mjs`):
 
 1. **Candidates:** the tuned Expert's pick, the 20 moves that leave the best plans, and passing.
 2. **Deals:** 1,024 deals of the hidden cards from a hand-guessing model like step 5's ([SEARCH.md](SEARCH.md)), trained on 1.8 million positions of the
-   tuned Expert's games. Its loss on held-out games is 1.043, against 1.071 for step 5's model and 1.290 for even dealing.
+   tuned Expert's games. Its loss on held-out games (how surprised it is by the true hands, lower is better) is 1.043, against 1.071 for step 5's model and 1.290 for even dealing.
 3. **Reading the plays:** each deal is weighed by how likely the tuned Expert, in each other seat, was to play and pass as that seat
    did. The search draws its 128 deals by these weights.
 4. **Play-outs:** every candidate in the first 32 deals, then the better half in 64, and so on.
@@ -84,8 +85,8 @@ What the practice hands showed ([results/tuning/deep/practice.md](../results/tun
 - **It must not be trusted fully.** The hand-guessing model has already seen the same plays, so they count twice, and the tuned Expert is only a stand-in for
   the other players. Taken as they come, the weights are typically worth about 9 deals, and in one position of seven 2 or fewer. The search then plays as if it saw the cards, and lost 1.5 levels per hand. The
   weights are therefore evened out until they are worth at least 128 deals.
-- **Leaving the base pick for any higher mean loses 0.4 levels** against asking for a standard error. This is the winner's curse the first search was
-  already guarded against.
+- **Leaving the base pick for any higher mean loses 0.4 levels** against asking for a standard error. This is the winner's curse, which the first search was already
+  guarded against: the best of many noisy estimates is mostly the luckiest.
 - **More deals than 128 added nothing visible.** What is left is not noise but the method: each simulated player acts on one
   dealt hand at a time, and the play-outs are Expert's.
 
@@ -93,7 +94,7 @@ What the practice hands showed ([results/tuning/deep/practice.md](../results/tun
 
 The tuned Expert's score has one form for every situation. A small network now adds to it: 86 numbers about the table and 36 about each move, 64
 and 16 hidden numbers, 8,929 weights in all, against DanZero's 1.3 million. It sees only the moves Expert rates best (up to 24, and passing), and never anything hidden.
-It is small so that it can run inside the play-outs, where it takes about 0.25 ms a hand.
+It is small so that it can run inside the play-outs, where a hand takes 0.25 to 0.4 ms with it.
 
 It learns from self-play (`agents/harvest.mjs`, `ml/train_refiner.py`). At 40% of the choices in a self-play hand, *every* move considered is played
 out once from the real position by the current policy, and the levels each one won are recorded. For training, the scores are turned into chances of playing
@@ -112,7 +113,7 @@ network and trains on them (from the fourth round on, with the round before); th
 Levels per hand (standard error); the tuned Expert scores +0.27 against DanZero on the same practice hands. The first round was not played against the tuned Expert.
 Neither the training hands nor these have tribute, which the scored matches do. In the third round the network got twice the hidden numbers and
 more inputs: what every seat has passed on, and the hidden cards rank by rank. Training stopped after the fifth, which gained little against the round before and nothing against DanZero. So a policy that
-does not think ahead comes close to deep search on practice hands (0.15 lower, standard error 0.11, on the 232 deals both played), at a thousandth of the computation.
+does not think ahead comes close to deep search on practice hands (0.15 lower, standard error 0.11, on the 232 deals both played), at a thousandth of the computation there.
 
 The records are in `results/tuning/deep/refiner`; `ml/refine_deep.sh` holds the steps.
 

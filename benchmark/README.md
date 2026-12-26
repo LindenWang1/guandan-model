@@ -94,6 +94,7 @@ action lists and events of seeded random matches, made with
 | `search2.json`, `returns.json` | December 25, 2026: endgame search 2, and Expert with the planned tribute return, against `ai2`, `ai3`, `ai7` and DanZero on 250 step 6 deals (`search2-preregistration.md`) |
 | `search10x.json` | Planned but not played: step 5's search on the 10-times network (`search10x-preregistration.md`) |
 | `run_arms.sh` | Plays every pairing of a config that names its pairings (`returns.json`, `search2.json`, `search10x.json`), one file each, carries on after a stop |
+| `refined-fresh.json` | A later check of the refined agents against DanZero on new deals |
 | `tuned.json`, `deep.json`, `refined.json`, `refined-search.json` | December 25 and 26, 2026: the four agents of [ml/DEEP.md](../ml/DEEP.md) against DanZero, `ai2`, `ai3` and `ai7` on the step 6 deals (`deep-preregistration.md`, `refined-preregistration.md`) |
 | `seeds-preregistration.md`, `topk-preregistration.md` | Plans for two more seeds of the 10-times run and for five proposed moves instead of two; both stopped before they could be scored |
 | `run_replicate.sh` | Runs `replicate.json` one network and bot at a time into `results/benchmark/replicate/`, carries on after a stop, then writes the table (`ml/replicate_table.py`) |
@@ -570,7 +571,7 @@ The full tables are in
 [results/benchmark/danzero-summary.json](../results/benchmark/danzero-summary.json);
 each run's matches are in `results/benchmark/danzero/`.
 
-- **DanZero is much stronger than our agents.** It beats the nine bots
+- **DanZero is much stronger than our agents of that step** (December 14; the last section has later ones that beat it). It beats the nine bots
   8.5 points more often than search and 11.8 more than the network alone,
   on the same deals, and it beats both of our agents in about 96 to 98% of
   matches. Search gains 1.8 points over the network alone against it (+0.3
@@ -873,7 +874,7 @@ seat plays DanZero's network (`benchmark/dzsearch.json`,
 
 - **Search on DanZero's network beats DanZero** in 60.0% of matches, and
   beats `ai2` more often than DanZero does (not clear once all comparisons are
-  counted). It is the strongest agent tested here, on DanZero's network.
+  counted). It was the strongest agent tested here until December 25, on DanZero's network.
 - **Against DanZero its play-outs copy the opponent's policy exactly**
   (DanZero plays its highest-valued action), though not its cards, which are
   guessed. Against `ai2` they do not, so that is the fairer test of the
@@ -1069,8 +1070,8 @@ endgame search on the same deals:
 made on these deals are counted together, even if its own interval is above 0
 ([claims.md](../results/benchmark/claims.md)).
 
-The main comparison is a gain by the rule fixed in advance. It is the first agent
-here without DanZero's network to beat `ai2`, the strongest rule-based bot. DanZero
+The main comparison is a gain by the rule fixed in advance. It was the first agent
+here without DanZero's network to beat `ai2`, the strongest rule-based bot (the next section has much stronger ones). DanZero
 itself wins 91.9% on the three bots on these deals, 7.5 points more. Against Expert
 with the planned return, the search alone adds 12.9 points (+10.7 to +15.1) on the
 three bots and 19.2 on DanZero (+15.0 to +23.4).
@@ -1097,10 +1098,10 @@ were made is in [ml/DEEP.md](../ml/DEEP.md). Each pair was played by a plan comm
 
 | Agent | DanZero | `ai2` | `ai3` | `ai7` | Hard bots |
 | --- | --- | --- | --- | --- | --- |
-| Refined search | 95.2% (93.0 to 96.8) | 99.6% | 100.0% | 100.0% | 99.9% (99.6 to 100.0) |
-| Deep search | 87.0% (83.8 to 89.7) | 95.6% | 100.0% | 100.0% | 98.5% (97.6 to 99.3) |
-| Refined Expert, no search | 84.2% (81.8 to 86.3) | 95.4% | 99.7% | 100.0% | 98.4% (97.9 to 98.8) |
-| Tuned Expert, no search and no network | 61.6% (58.5 to 64.6) | 85.4% | 97.6% | 99.7% | 94.2% (93.4 to 95.0) |
+| Refined search | 95.2% (93.2 to 97.0) | 99.6% | 100.0% | 100.0% | 99.9% (99.6 to 100.0) |
+| Deep search | 87.0% (84.0 to 89.8) | 95.6% | 100.0% | 100.0% | 98.5% (97.6 to 99.3) |
+| Refined Expert, no search | 84.2% (82.0 to 86.4) | 95.4% | 99.7% | 100.0% | 98.4% (97.9 to 98.8) |
+| Tuned Expert, no search and no network | 61.6% (58.8 to 64.3) | 85.4% | 97.6% | 99.7% | 94.2% (93.4 to 95.0) |
 | DanZero | (itself) | 76.2% | 99.3% | 99.4% | 91.6% (90.8 to 92.5) |
 
 The search agents played 500 matches against DanZero and 250 against each bot, the others 1,000 against each. The plans' outcomes:
@@ -1110,11 +1111,16 @@ The search agents played 500 matches against DanZero and 250 against each bot, t
 - **The refined Expert beats DanZero:** 842 of 1,000 matches, and **the network helps:** +22.6 (+19.1 to +26.1) points more than the tuned Expert.
 - **Refined search minus deep search against DanZero:** +8.2 (+4.8 to +11.6) points.
 
-The last three were tested together ([claims.md](../results/benchmark/claims.md) has every comparison).
+The three outcomes in the last two points were tested together, with Holm's correction; those of the first plan were each tested on their own. Intervals
+against DanZero are over deals, as planned. [claims.md](../results/benchmark/claims.md) has every comparison.
 
-What this does not say: that they would beat strong people, or a later program than the published DanZero. Thinking time is not equal either: on
-these processor cores refined search took 67 seconds a match of its own time against DanZero and deep search 53, the refined and tuned Experts about one.
+What this does not say: that they would beat strong people, or a later program than the published DanZero. Thinking time is not equal
+either: on these processor cores refined search took 67 seconds a match of its own time against DanZero and deep search 53, the refined and
+tuned Experts about one, DanZero 1 to 3.
 
-Two reviewers who took no part in the work each checked a pair of these agents before the results were written up. They found no way for an agent to see
-hidden cards (over 145,000 random re-deals of the other hands changed no choice of the refined agents), nothing of DanZero's in the training, and DanZero running as before.
-The first also played fresh matches on other deals: the tuned Expert won 55 of 80 against DanZero, deep search 8 of 8.
+Two automated reviews, separate from the work itself, each checked a pair of these agents before the results were written up. They found no
+way for an agent to see hidden cards (over 145,000 random re-deals of the other hands changed no choice of the refined agents), nothing of
+DanZero's in the training, and DanZero running as before. The first also played fresh matches on other deals, whose files were not kept: the
+tuned Expert won 55 of 80 against DanZero, deep search 8 of 8.
+After the planned matches the refined agents played DanZero on deals no agent had seen ([refined-fresh.md](../results/benchmark/refined-fresh/refined-fresh.md)):
+the refined Expert won 351 of 400 (87.8%, 84.2 to 90.6), refined search 56 of 60 (93.3%, 84.1 to 97.4).

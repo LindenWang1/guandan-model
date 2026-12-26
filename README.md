@@ -13,10 +13,10 @@ national AI competition, and DanZero, the published network.
 ## What we found
 
 **An agent built here now beats DanZero, on 4 processor cores and without using
-its network.** DanZero is the published network, trained for 30 days on 160
-CPUs. Four agents beat it in whole matches, by plans fixed before the matches
-([ml/DEEP.md](ml/DEEP.md)). All four grew from the web game's hand-written
-Expert:
+its network.** DanZero is the published network, trained for 30 days on 160 CPUs
+and one GPU. Four agents beat it in whole matches, by plans fixed before the
+matches ([ml/DEEP.md](ml/DEEP.md)). All four grew from the web game's
+hand-written Expert:
 
 - **The tuned Expert** wins 616 of 1,000 matches (61.6%) against DanZero. It is
   Expert with 65 numbers in its scoring set by self-play, half an hour's work on
@@ -28,14 +28,14 @@ Expert:
   tuned Expert over many guesses of the hidden hands, drawn from a trained model
   and from what the others have played and passed on.
 - **Refined search** wins 476 of 500 matches (95.2%): the same search with the
-  refined Expert.
+  refined Expert and a hand-guessing model of its own.
 
 | Agent | DanZero | Hard bots |
 | --- | --- | --- |
-| **Refined search**† | 95.2% (93.0 to 96.8) | 99.9% (99.6 to 100.0) |
-| **Deep search**† | 87.0% (83.8 to 89.7) | 98.5% (97.6 to 99.3) |
-| **Refined Expert**, no search | 84.2% (81.8 to 86.3) | 98.4% (97.9 to 98.8) |
-| **Tuned Expert**, no search and no network | 61.6% (58.5 to 64.6) | 94.2% (93.4 to 95.0) |
+| **Refined search**† | 95.2% (93.2 to 97.0) | 99.9% (99.6 to 100.0) |
+| **Deep search**† | 87.0% (84.0 to 89.8) | 98.5% (97.6 to 99.3) |
+| **Refined Expert**, no search | 84.2% (82.0 to 86.4) | 98.4% (97.9 to 98.8) |
+| **Tuned Expert**, no search and no network | 61.6% (58.8 to 64.3) | 94.2% (93.4 to 95.0) |
 | DanZero, the published network | (itself) | 91.6% (90.8 to 92.5) |
 | Endgame search 2: the original Expert, thinking ahead over learned guesses* | 26.2% (22.5 to 30.2) | 84.4% (82.9 to 85.9) |
 | Endgame search, as first scored | 7.4% (5.9 to 9.2) | 74.5% (73.5 to 75.5) |
@@ -50,47 +50,49 @@ opponent, each played from both sides. Rows marked * played the first 250 of
 those deals; rows marked † the first 250 against DanZero and the first 125
 against each bot. The hard bots are `ai2`, `ai3` and `ai7` pooled; the other six
 lose nearly every match to every agent or nearly repeat one another. Intervals
-are 95% and cover the luck of the deals. Every agent and opponent:
-[results/benchmark/scorecard.md](results/benchmark/scorecard.md).
+are 95%. They cover the luck of the deals; in the DanZero column that holds for
+the top four rows, and the others count each match as separate. Every agent and
+opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
 
 - **A small network over a good hand-written player went much further than
   larger ones that started from nothing.** Those reach 68.8% on the hard bots,
   the refined Expert 98.4%. Its network only has to correct the tuned Expert,
-  and it learns from positions where every move was tried on the same cards.
-  Which of the two matters more was not tested apart.
+  and it learns from positions where every move it considers was tried on the
+  same cards. Which of the two matters more was not tested apart.
 - **Good guesses of the hidden cards make search work.** In tuning, the endgame
-  search gained 0.65 levels per hand on Expert with hands dealt by a model
-  trained to guess them, and 0.33 with uniform guesses
-  ([results/tuning/search2/summary.md](results/tuning/search2/summary.md)). Step
-  5 found the same for search on a network: 75% against 64%
+  search gained 0.65 levels per hand on Expert (a hand won moves a side up by 1
+  to 3 levels) with hands dealt by a model trained to guess them, and 0.33 with
+  uniform guesses
+  ([results/tuning/search2/summary.md](results/tuning/search2/summary.md)). The
+  same held for search on a network: 75% against 64%
   ([ml/SEARCH.md](ml/SEARCH.md)). Weighing the guesses by how well they explain
   what each player played and passed on helped again, on practice hands
   ([ml/DEEP.md](ml/DEEP.md)).
 - **Longer training pays, as far as one run can show.** Ten times the training
-  added 7.8 points on the hard bots (+6.5 to +9.2 over deals, +0.6 to +15.1 if
-  the luck of training runs counts too).
-- **The self-taught networks were held back by their setup.** They can only play one of two
-  moves that a weak earlier network proposes. DanZero itself, held to those two
-  moves and the networks' other limits, wins 12.5% against DanZero, and 46.0%
-  with the other limits alone ([ml/MATCHES.md](ml/MATCHES.md)).
-- **Small rules matter.** Handing back a planned tribute card instead of the
-  weakest one adds 6.9 points to Expert (+4.6 to +9.3; 71.5% against 64.6% on the
-  same deals). The first whole-match
-  results left it out ([CORRECTIONS.md](CORRECTIONS.md)).
+  added 7.8 percentage points on the hard bots (+6.5 to +9.2 over deals, +0.6 to
+  +15.1 if the luck of training runs counts too).
+- **The self-taught networks were held back by their setup.** They can only play
+  one of two moves that a weak earlier network proposes. DanZero itself, held to
+  those two moves and the networks' other limits, wins 12.5% against DanZero,
+  and 46.0% with the other limits alone ([ml/MATCHES.md](ml/MATCHES.md)).
+- **Small rules matter.** After a hand the losers give the winners their best
+  card, the tribute, and get one back. Planning which card to hand back instead
+  of giving the weakest one adds 6.9 points to Expert (+4.6 to +9.3; 71.5%
+  against 64.6% on the same deals). The first whole-match results left it out
+  ([CORRECTIONS.md](CORRECTIONS.md)).
 - **Search improves DanZero too:** on top of its network it wins 60.0% against
   DanZero (56.9 to 63.0).
 
 ## What this does not show
 
 - **Chosen on DanZero, though not trained on it.** Which versions to keep was
-  decided on practice hands against DanZero. The matches above use other
-  deals, but another opponent of its strength might do better against these
-  agents.
-- **Unequal thinking time.** The two search agents take up to a minute or so
-  of one core per match. The tuned and refined Experts take about a second.
+  decided on practice hands against DanZero. The matches above use other deals,
+  but another opponent of its strength might do better against these agents.
+- **Unequal thinking time.** Against DanZero, deep search takes 53 seconds of
+  one core per match on average and refined search 67, at most two and a half
+  minutes. The tuned and refined Experts take about a second, DanZero 1 to 3.
 - **No games against people.** Published tests of DanZero against people
-  disagree with each other, so its strength does not place these agents
-  either.
+  disagree with each other, so its strength does not place these agents either.
 - **One long training run.** Two more seeds of it, and three runs that choose
   among five moves instead of two, were planned and stopped far too early to
   score. Whether the gain holds for other seeds, and what five moves would do,
