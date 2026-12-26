@@ -28,7 +28,7 @@ did not play that opponent.
 
 Reads the run files of benchmark/run_step6.sh, run_danzero.sh,
 run_replicate.sh, run_budget.sh, run_budget_gate.sh, run_expert.sh,
-run_dzsearch.sh, run_training_eval.sh and run_step8_eval.sh; an agent whose
+run_dzsearch.sh, run_training_eval.sh, run_step8_eval.sh and run_arms.sh; an agent whose
 files are missing is left out. Search on DanZero's network played 250 deals
 against ai2, so its differences there use those deals only. Writes <out>.md
 and <out>-summary.json. ml/claims.py tests the differences the README relies
@@ -48,6 +48,10 @@ ALL = [f"ai{i}" for i in range(1, 10)]
 
 # label, short key, {opponent: path relative to --root}
 AGENTS = [
+    ("Deep search over the tuned Expert (250 deals; bots 125)", "deep",
+     {b: f"deep/deep-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
+    ("Tuned Expert, no search", "tuned",
+     {b: f"tuned/tuned-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
     ("Endgame search 2: learned hands, lighter gate, planned return (250 deals)", "search2",
      {b: f"search2/search2-{b}.json" for b in ("danzero", "ai2", "ai3", "ai7")}),
     ("Search on the 10-times network (250 deals)", "search10x",

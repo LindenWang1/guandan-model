@@ -2,9 +2,8 @@
 // tens of times faster than the same rollouts in JavaScript.
 //
 // loadRollout() returns { setPosition, setWeights, replay, setCandidates,
-// setBelief, search } over one WebAssembly instance. rollout.wasm is built by
-//   clang --target=wasm32 -O3 -msimd128 -mbulk-memory -ffp-contract=off -fno-fast-math -nostdlib \
-//     -Wl,--no-entry -Wl,--strip-all -o rollout.wasm rollout.c
+// setBelief, pick, infer, arena, search } over one WebAssembly instance.
+// rollout.wasm is built from rollout.c by build.sh.
 
 import { readFileSync } from "node:fs";
 import { SUITS, wild } from "../../fast/dist/engine.js";

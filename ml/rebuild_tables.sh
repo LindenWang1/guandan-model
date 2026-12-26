@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 PYTHON="${PYTHON:-python3}"
 pids=
-for script in step6_table replicate_table danzero_table budget_table scorecard claims; do
+for script in step6_table replicate_table danzero_table budget_table scorecard claims practice_table; do
   "$PYTHON" "ml/$script.py" > /dev/null & pids="$pids $!"
 done
 "$PYTHON" ml/step8_analysis.py --out results/benchmark/step8-summary.json > /dev/null & pids="$pids $!"

@@ -7,7 +7,8 @@ deal (ml/stats.py). Many were made on the same 500 deals, most of them chosen
 after earlier results were seen, so a 95% interval that misses 0 is weaker
 evidence than it looks. The table gives Holm's adjusted p-value over all of
 them: a comparison with an adjusted p below 0.05 is called clear, the others
-suggestive at most. The step 8 primary and the main comparisons of the plans of December 25, 2026
+suggestive at most. Head to head against DanZero, the question is instead whether an agent wins more
+than half its matches. The step 8 primary and the main comparisons of the plans of December 25, 2026
 were fixed before their runs and are tested on their own, outside the family.
 
 It also gives each difference in Elo, because points shrink near 0% and 100%:
@@ -25,7 +26,7 @@ import json
 import os
 
 from scorecard import AGENTS, HARD
-from stats import deals, elo, holm, new_run_interval, paired_diff
+from stats import deals, elo, holm, new_run_interval, paired_diff, pooled_rate
 
 DZ = ["danzero"]
 # (agent, compared with, opponents)
@@ -48,13 +49,18 @@ FAMILY = [
     ("expertplanned", "long", HARD), ("expertplanned", "endgame", HARD),
     ("search2", "endgame", DZ), ("expertplanned", "expert", DZ),
     ("search10x", "long", DZ), ("search10x", "endgame", DZ),
+    ("tuned", "danzero", HARD), ("deep", "tuned", HARD), ("deep", "tuned", DZ),
+    ("deep", "search2", HARD), ("deep", "search2", DZ),
     *[(a, b, [o]) for a, b in (("search2", "endgame"), ("expertplanned", "expert"), ("search10x", "long")) for o in HARD],
 ]
-# Main comparisons of benchmark/search2-preregistration.md and search10x-preregistration.md.
+# Main comparisons of the plans in benchmark/: search2-, search10x- and deep-preregistration.md.
 PLANNED = [
+    ("deep", "danzero", HARD),
     ("search2", "endgame", HARD), ("expertplanned", "expert", HARD),
     ("search10x", "long", HARD), ("search10x", "endgame", HARD),
 ]
+# Agents whose plan asks whether they win more than half their matches against DanZero.
+HEAD = ["deep", "tuned"]
 STEP4 = ["network", "ppo12", "ppo13"]
 
 
@@ -84,6 +90,7 @@ def main() -> None:
 
     ready = lambda c: all(o in runs[k] for k in c[:2] for o in c[2])
     planned = [compare(*c) for c in PLANNED if ready(c)]
+    head = [{"agent": k, **pooled_rate([runs[k]["danzero"]], f"{k} against danzero")} for k in HEAD if "danzero" in runs.get(k, {})]
     rows = [compare(*c) for c in FAMILY if ready(c)]
     for r, q in zip(rows, holm([r["p"] for r in rows])):
         r["holm"] = q
@@ -104,13 +111,20 @@ def main() -> None:
         recipes.append(entry)
 
     with open(args.out + "-summary.json", "w") as f:
-        json.dump({"planned": planned, "family": rows, "recipes": recipes}, f, indent=1)
+        json.dump({"head": head, "planned": planned, "family": rows, "recipes": recipes}, f, indent=1)
         f.write("\n")
 
     pts = lambda x: f"{100 * x:+.1f}"
     ps = lambda p: "< 0.001" if p < 0.001 else f"{p:.3f}"
     names = {"danzero": "DanZero"}
     lines = []
+    if head:
+        lines += ["Head to head against DanZero, planned before the matches: a win rate whose 95% interval over deals lies above",
+                  "50% beats it.", "", "| Agent | Matches | Won | Win rate | |", "|---|---:|---:|---|---|"]
+        for r in head:
+            lines.append(f"| {labels[r['agent']]} | {r['matches']:,} | {r['wins']:,} | {100 * r['winRate']:.1f}% ({100 * r['ci95'][0]:.1f} to "
+                         f"{100 * r['ci95'][1]:.1f}) | {'beats DanZero' if r['ci95'][0] > 0.5 else 'does not beat DanZero' if r['ci95'][1] < 0.5 else 'not decided'} |")
+        lines.append("")
     if planned:
         lines += ["Comparisons fixed before their matches were played, paired by deal: points of win rate with a 95% interval",
                   "over deals. A gain counts only if its interval is above 0.", "",

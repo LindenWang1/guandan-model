@@ -2,6 +2,7 @@
 // (agents/deepsearch.mjs) and the match values (agents/matchvalue.mjs).
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Game, SUITS, chooseAI } from "../fast/dist/engine.js";
@@ -21,6 +22,12 @@ const start = (deal) => {
   return g.deal();
 };
 const play = (g, p, m) => (m ? g.play(p, m.cards.map((c) => c.id), m.key) : g.pass(p));
+
+test("rollout.wasm was built from the committed source", () => {
+  const dir = "agents/kernel/",
+    built = readFileSync(`${dir}rollout.sha256`, "utf8").split(" ")[0];
+  assert.equal(createHash("sha256").update(readFileSync(`${dir}rollout.c`)).digest("hex"), built);
+});
 
 test("the compiled Expert plays whole hands move for move as the engine's", () => {
   const k = loadRollout();
