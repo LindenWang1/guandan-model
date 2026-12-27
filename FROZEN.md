@@ -13,6 +13,9 @@ deal decides, and calibration, which holds overall but not early in a hand).
 [CORRECTIONS.md](CORRECTIONS.md) has them. The tag was never pushed to GitHub;
 the commit it names is `1c27b90`, so use `git checkout 1c27b90` below.
 
+*Note, December 26, 2026:* the tag is on GitHub now, so the commands below work
+as written.
+
 Work after the talk builds on this tag and goes in later commits. It does not
 change any number below. To return to this state:
 

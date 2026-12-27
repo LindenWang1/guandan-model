@@ -129,8 +129,8 @@ than chance allows on 300 matches (72.3% against 75.7% for learned guesses,
   step 6 nothing committed shows the plan came first; its own file says it was
   written 11 minutes after the run started. Phases 1 to 6 were all committed
   before their results.
-- **The tag** `v1.0-df-final` was never pushed. The commit it names is
-  `1c27b90`.
+- **The tag** `v1.0-df-final` was missing from GitHub until December 26, 2026.
+  The commit it names is `1c27b90`.
 - **`ai5` is broken as published:** an error in its code makes it play the first
   listed move on every lead with a choice (434 of 434 seen). With that line
   repaired it won 49 of 157 hands against Hard instead of 1 of 91, and still
