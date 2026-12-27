@@ -65,6 +65,14 @@ def ratio_boot(rows: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return b[:, 0] / b[:, 1]
 
 
+def p_value(est: float, boots: np.ndarray) -> float:
+    """Two-sided p of an estimate from the spread of its resampled values. With no spread at all
+    (the same result in every deal) it is 1 for no difference and 0 for any."""
+    if boots.std() > 1e-12:
+        return float(2 * st.norm.sf(abs(est) / boots.std(ddof=1)))
+    return 1.0 if abs(est) < 1e-12 else 0.0
+
+
 def pooled_rate(dls: list[dict], name: str) -> dict:
     """Win rate over several opponents; every finished match counts."""
     seeds = sorted(set().union(*dls))
@@ -74,7 +82,7 @@ def pooled_rate(dls: list[dict], name: str) -> dict:
     lo, hi = np.percentile(boots, [2.5, 97.5])
     wins, n = rows.sum(0)
     # p against a win rate of one half, two-sided, as in paired_diff.
-    p = 2 * st.norm.sf(abs(wins / n - 0.5) / boots.std(ddof=1)) if boots.std() > 0 else 1.0
+    p = p_value(wins / n - 0.5, boots)
     return {"wins": int(wins), "matches": int(n), "winRate": wins / n, "ci95": [float(lo), float(hi)], "pEven": float(p)}
 
 
@@ -104,7 +112,7 @@ def paired_diff(a: list[dict], b: list[dict] | list[list[dict]], name: str) -> d
     n = rows[:, 1].sum()
     rates = [float(rows[:, 2].sum() / n), float(rows[:, 3].sum() / n)]
     # Two-sided p from the normal approximation to the same resampled estimate.
-    p = 2 * st.norm.sf(abs(est) / boots.std(ddof=1)) if boots.std() > 0 else 1.0
+    p = p_value(est, boots)
     return {"deals": int(rows[:, 1].sum() / 2), "points": float(est), "rates": rates, "ci95": [float(lo), float(hi)],
             "se": float(boots.std(ddof=1)), "p": float(p)}
 

@@ -169,7 +169,7 @@ def main() -> None:
             loss.backward()
             opt.step()
             sched.step()
-        log.append({"epoch": ep + 1, **evaluate(model, val), "skip": float(model.skip), "minutes": (time.time() - t0) / 60})
+        log.append({"epoch": ep + 1, **evaluate(model, val), "skip": float(model.skip.detach()), "minutes": (time.time() - t0) / 60})
         print(json.dumps(log[-1]), flush=True)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({"refiner": 1, "log": log, "net": model.flat()}) + "\n")

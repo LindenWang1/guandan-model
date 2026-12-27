@@ -14,8 +14,9 @@ node agents/tune_expert.mjs --out $R/evolution-3 --from $R/evolution-2/weights.j
 # The hand-guessing model, on games of the tuned Expert.
 A=deep:weights=models/deep/weights.json,worlds=0
 gen() { [ -f "$R/$1.bin" ] || node agents/beliefgen.mjs --agent $A --first $2 --matches $3 --mix 0.3 --out "$R/$1.bin"; }
-for w in 0 1 2 3; do gen train$w $((2060000000 + 100000 * w)) 2500 & done
-wait
+pids=
+for w in 0 1 2 3; do gen train$w $((2060000000 + 100000 * w)) 2500 & pids="$pids $!"; done
+for p in $pids; do wait "$p"; done # one at a time, so that a failure stops the script
 gen val 2061000000 400
 gen test 2062000000 400
 [ -f $R/belief.json ] || "$PYTHON" ml/train_belief.py --train "$R/train*.bin" --val $R/val.bin --test $R/test.bin --out $R/belief.json --hidden 768,512 --epochs 10 --threads 3

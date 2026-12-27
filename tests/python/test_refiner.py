@@ -47,6 +47,36 @@ class RefinerTest(unittest.TestCase):
         self.assertLess(short.max(), 2 * model.skip.item())
         self.assertGreater((short <= 0).mean(), 0.99)
 
+    def test_training_moves_towards_the_moves_that_win(self):
+        import io
+        from unittest import mock
+
+        import train_refiner as tr
+
+        # Expert's score (option number 0) always favors the first choice, but
+        # whichever choice has option number 5 set wins a level and the rest lose.
+        rng = np.random.default_rng(0)
+        rows = []
+        for _ in range(4000):
+            good = int(rng.integers(3))
+            rows.append(np.array([3, 0, 0], np.int8).tobytes() + rng.integers(0, 2, tr.NCTX, np.int8).tobytes())
+            for i in range(3):
+                o = np.zeros(tr.NOPT + 1, np.int8)
+                o[0], o[1], o[5], o[tr.NOPT] = 2 * i, i == 0, i == good, 1 if i == good else -1
+                rows.append(o.tobytes())
+        with tempfile.TemporaryDirectory() as tmp:
+            for k, part in (("t", rows[:12000]), ("v", rows[12000:])):
+                (Path(tmp) / k).mkdir()
+                (Path(tmp) / k / "part0.bin").write_bytes(b"".join(part))
+            argv = ["x", "--train", tmp + "/t", "--val", tmp + "/v", "--out", tmp + "/net.json",
+                    "--epochs", "6", "--batch", "256", "--lr", "1e-2", "--threads", "1"]
+            with mock.patch.object(sys, "argv", argv), mock.patch("sys.stdout", io.StringIO()):
+                tr.main()
+            log = json.loads((Path(tmp) / "net.json").read_text())["log"]
+        # The best choice is two levels better in the two thirds of cases where
+        # Expert's is not it, so 1.33 is the most a network can gain.
+        self.assertGreater(log[-1]["gain"], 1.2)
+
 
 if __name__ == "__main__":
     unittest.main()

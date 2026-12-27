@@ -27,6 +27,18 @@ class Intervals(unittest.TestCase):
         self.assertTrue(0 < d["ci95"][0] < 0.25 < d["ci95"][1])
         self.assertAlmostEqual(stats.paired_diff([b], [a], "t")["points"], -0.25)
 
+    def test_the_same_result_in_every_deal(self):
+        won, lost = {s: [True, True] for s in range(50)}, {s: [False, False] for s in range(50)}
+        self.assertEqual(stats.pooled_rate([won], "t")["pEven"], 0)  # as far from even as can be
+        self.assertEqual(stats.paired_diff([won], [lost], "t")["p"], 0)
+        self.assertEqual(stats.paired_diff([won], [won], "t")["p"], 1)
+        even = {s: [True, False] for s in range(50)}
+        self.assertEqual(stats.pooled_rate([even], "t")["pEven"], 1)
+
+    def test_the_p_value_of_an_even_match(self):
+        d = {s: [s % 5 < 3, s % 5 < 3] for s in range(100)}  # 60 of 100 deals, both matches alike
+        self.assertAlmostEqual(stats.pooled_rate([d], "t")["pEven"], 0.0412, delta=0.006)
+
     def test_unfinished_deals_are_left_out(self):
         a = {1: [True, True], 2: [None, True], 3: [True, True]}
         b = {1: [False, False], 2: [False, False], 3: [False, False]}

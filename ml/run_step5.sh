@@ -20,10 +20,12 @@ gen() { # gen <out> <first> <matches>
   node agents/beliefgen.mjs --weights "$NET" --first "$2" --matches "$3" \
     --rate 0.25 --mix 0.5 --out "$1"
 }
+pids=()
 for w in 0 1 2 3; do
   gen "$DATA/train$w.bin" $((2050000000 + 100000 * w)) 1700 &
+  pids+=($!)
 done
-wait
+for p in "${pids[@]}"; do wait "$p"; done # one at a time, so that a failure stops the script
 gen "$DATA/val.bin" 2051000000 400
 gen "$DATA/test.bin" 2052000000 400
 

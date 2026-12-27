@@ -116,6 +116,65 @@ class Main(unittest.TestCase):
         self.assertEqual(sorted(set(seen[0]["index"].tolist())), list(range(8)))
 
 
+class Training(unittest.TestCase):
+    """main() on made-up games: what it learns, and that a stopped run goes on as if unbroken."""
+
+    def train(self, folder, rows, *more):
+        S, A = ppo.feature_dims()
+
+        class Actor:
+            returncode = 0
+            def __init__(self, cmd, **_):
+                Path(cmd[cmd.index("--out") + 1]).write_bytes(rows(int(cmd[cmd.index("--seed") + 1]), S, A))
+            def communicate(self):
+                return json.dumps({"matches": 4, "team0Wins": 2}) + "\n", None
+
+        argv = ["x", "--run", folder, "--init", str(ROOT / "models/match/dmc.json"), "--actors", "1",
+                "--matches", "4", "--top-k", "0", "--entropy", "0", "--lr", "1e-3", "--seed", "3", *more]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(ppo, "feature_dims", lambda: (S, A)), \
+             mock.patch.object(ppo.subprocess, "Popen", Actor), mock.patch("sys.stdout", io.StringIO()):
+            ppo.main()
+        return S, A
+
+    def test_choices_that_win_become_likelier(self):
+        def rows(seed, S, A):  # the team that picks the first option wins, the other loses
+            acts = np.zeros((2, A), np.uint8)
+            acts[0, :40] = 255
+            state = np.zeros(S, np.uint8)
+            return b"".join(record(t, m, state, acts, (t + m) % 2, *([1.0, -1.0][(t + m) % 2],) * 2)
+                            for m in range(4) for t in (0, 1))
+
+        with tempfile.TemporaryDirectory() as d:
+            S, A = self.train(d + "/r", rows, "--max-iters", "1", "--epochs", "20", "--temperature", "10")
+            acts = torch.zeros(2, A)
+            acts[0, :40] = 1
+            def gap(path):
+                q = dmc2.import_json(path)(torch.zeros(2, S), acts).detach()
+                return (q[0] - q[1]).item()
+            self.assertGreater(gap(Path(d) / "r/latest.json"), gap(ROOT / "models/match/dmc.json"))
+
+    def test_a_resumed_run_equals_an_unbroken_one(self):
+        def rows(seed, S, A):
+            rng = np.random.default_rng(seed)
+            return b"".join(record(t, m, rng.integers(0, 256, S, np.uint8), rng.integers(0, 256, (3, A), np.uint8),
+                                   int(rng.integers(3)), float(rng.normal()), float(rng.normal()), logp=np.log(1 / 3))
+                            for m in range(4) for t in (0, 1, 0, 1))
+
+        with tempfile.TemporaryDirectory() as d:
+            same = ("--state-every", "2", "--minibatch", "5")
+            self.train(d + "/whole", rows, "--max-iters", "4", *same)
+            self.train(d + "/parts", rows, "--max-iters", "2", *same)
+            self.train(d + "/parts", rows, "--max-iters", "4", *same, "--resume")
+            whole, parts = (torch.load(f"{d}/{k}/state.pt", weights_only=True) for k in ("whole", "parts"))
+            for net in ("policy", "value"):
+                for k, v in whole[net].items():
+                    self.assertTrue(torch.equal(v, parts[net][k]), f"{net} {k}")
+            self.assertEqual((Path(d) / "whole/latest.json").read_text(), (Path(d) / "parts/latest.json").read_text())
+            logs = [[r.split(",")[:3] + r.split(",")[4:] for r in (Path(d) / k / "train_log.csv").read_text().splitlines()]
+                    for k in ("whole", "parts")]  # but for the seconds
+            self.assertEqual(*logs)
+
+
 class Version1(unittest.TestCase):
     def test_from_version1_scores_alike(self):
         path = ROOT / "models/selfplay-phase6.json"
