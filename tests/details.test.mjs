@@ -4,11 +4,10 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deck, moves, sorted, strength } from "../fast/dist/engine.js";
-import { chooseExpert } from "../fast/dist/expert-ai.js";
+import { deck, sorted, strength } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { CompetitionGame } from "../rules/competition.mjs";
-import { encodeState2, MATCH_DIM } from "../agents/features2.mjs";
+import { encodeState2 } from "../agents/features2.mjs";
 import { STATE_DIM as S1 } from "../agents/features.mjs";
 import { BELIEF_DIM, KINDS, OUTCOMES, beliefLogits, constraints, kindOf, loadBelief, sampleUniform } from "../agents/belief.mjs";
 import { makeSearch, plannedReturn } from "../agents/search.mjs";

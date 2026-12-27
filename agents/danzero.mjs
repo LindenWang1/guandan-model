@@ -477,19 +477,11 @@ export function dzValues(net, state, actions) {
   return out;
 }
 
-const argmax = (q) => {
+export const argmax = (q) => {
   let best = 0;
   for (let i = 1; i < q.length; i++) if (q[i] > q[best]) best = i;
   return best;
 };
-
-// The network's choice for seat p of game g, from the given legal actions.
-export function dzChoose(net, g, p, options = legalActions(g, p), state) {
-  if (options.length <= 1) return { index: 0, values: null };
-  const s = state ?? stateFeatures(g, p);
-  const values = dzValues(net, s, options.map(actionFeatures));
-  return { index: argmax(values), values };
-}
 
 // client0.py tribute(): pay the second offered card when the first is the
 // level's heart, otherwise the first.

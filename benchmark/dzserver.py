@@ -11,8 +11,8 @@ side can wait for each answer synchronously.
 A request is little-endian: int32 number of positions S, int32 number of
 actions R, S x 513 float32 states (agents/danzero.mjs stateFeatures), S
 int32 action counts, then R x 54 int8 actions (card2array of each action).
-The answer is R float32 values, in request order. A request with S = 0 ends
-the server.
+The answer is R float32 values, in request order. A request with S = 0, or
+the end of the request pipe, ends the server.
 
 The network is the one in benchmark/bothost.py (DMCNetwork): the same
 weights, loaded by the same safe loader, and the same float32 sums, its
@@ -28,18 +28,13 @@ import sys
 for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[var] = "1"
 
-import numpy as np  # noqa: E402
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bothost import load_weights  # noqa: E402
-
 
 def read_exact(f, n):
     data = bytearray()
     while len(data) < n:
         chunk = f.read(n - len(data))
         if not chunk:
-            raise EOFError("request cut short")
+            raise SystemExit("request cut short" if data else 0)
         data += chunk
     return bytes(data)
 
@@ -50,12 +45,19 @@ def main():
     ap.add_argument("--requests", required=True)
     ap.add_argument("--answers", required=True)
     args = ap.parse_args()
+    # First of all, since the Node side waits here: a failure below (no numpy,
+    # a broken file) then closes the pipes, which it notices.
+    req = open(args.requests, "rb", buffering=0)
+    ans = open(args.answers, "wb", buffering=0)
+    import numpy as np
+
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from bothost import load_weights
+
     w = load_weights(args.model)
     w1, b1 = w[0], w[1]
     w1s, w1a = w1[:513], w1[513:]
     rest = list(zip(w[2::2], w[3::2]))
-    req = open(args.requests, "rb", buffering=0)
-    ans = open(args.answers, "wb", buffering=0)
     while True:
         s, r = struct.unpack("<ii", read_exact(req, 8))
         if s == 0:

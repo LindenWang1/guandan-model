@@ -3,10 +3,11 @@
 //   node benchmark/seat.mjs --agent <spec> --seed <n>
 //
 // <spec> is any agent agents/tournament.mjs accepts (hard, expert,
-// search[:...], neural-pass:<weights.json>, ...). A relative weights path is
-// read from the repository root, wherever the seat is started. The seat reads the
-// competition's JSON messages from standard input, one per line, and answers
-// each with one line: {"actIndex": i} for an "act" message, {} otherwise.
+// search[:...], deep[:...], neural-pass:<weights.json>, ...). A relative
+// weights path is read from the repository root, wherever the seat is started.
+// The seat reads the competition's JSON messages from standard input, one per
+// line, and answers each with one line: {"actIndex": i} for an "act" message,
+// {} otherwise.
 //
 // The agent sees only what a player at the table sees. Before each decision
 // the seat rebuilds a game in our engine from the messages so far: its own
@@ -20,7 +21,11 @@
 // Tribute and return are not choices the hand-level agents were built for:
 // for them the seat pays the first top card in hand order and returns its
 // weakest card, the web game's own rules (rules/competition.mjs,
-// defaultTributeChoice and defaultReturnChoice). A whole-match agent,
+// defaultTributeChoice and defaultReturnChoice). Those that plan their return
+// (deep, expert-planned, and search with returns=planned) hand back the card
+// whose loss leaves the best plan (agents/search.mjs, plannedReturn). deep
+// also gets the table as netsearch does below, since it values a hand by what
+// its result does to the match. A whole-match agent,
 // neural2:<weights.json> (agents/neural2.mjs), makes both choices itself and
 // also sees the match: the levels, the last hand's result, the tribute and
 // the Ace attempts that failed, as the seat has followed them in the
@@ -52,7 +57,7 @@
 import { parseArgs } from "node:util";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { Game, chooseAI, deck, sorted } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
 import { makeAgent } from "../agents/tournament.mjs";
@@ -281,6 +286,7 @@ export class SeatState {
 }
 
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
+const DANZERO = ".cache/benchmark/danzero-net.json";
 
 // The empty table a netsearch seat fills: OpenGuanDan's rules, so simulated
 // hands end and move the levels as they do in the benchmark.
@@ -296,7 +302,8 @@ function makeDanZeroSeat(spec, seed) {
   // The network in Node, for DanZero's own choice over the platform's list
   // (danzero-port's every play, and the reading dzsearch plays when it keeps
   // DanZero's cards).
-  const portNet = loadDanZero(readJson(".cache/benchmark/danzero-net.json"));
+  if (!existsSync(DANZERO)) throw Error(`${DANZERO} not found: run sh benchmark/fetch.sh, then python3 ml/export_danzero.py`);
+  const portNet = loadDanZero(readJson(DANZERO));
   const fill = seeded(seed ^ 0x5bd1e995);
   const draw = seeded(seed ^ 0x27d4eb2f);
   const randint = (n) => Math.floor(draw() * n);

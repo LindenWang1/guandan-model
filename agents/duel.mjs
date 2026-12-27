@@ -35,6 +35,7 @@ export function duel(deal, a, b) {
   let ms = 0;
   for (const swap of [false, true]) {
     const agents = swap ? [agent(b, deal), agent(a, deal)] : [agent(a, deal), agent(b, deal)];
+    const random = seeded(deal ^ 0x9e3779b9); // only the Easy level draws from it
     const g = new Game({ random: seeded(deal), manualTribute: true });
     g.levels = [level, level];
     g.deal();
@@ -43,7 +44,7 @@ export function duel(deal, a, b) {
       const p = g.turn,
         ai = agents[p % 2],
         t = performance.now(),
-        m = typeof ai === "function" ? ai(g, p) : chooseAI(g, p, ai);
+        m = typeof ai === "function" ? ai(g, p) : chooseAI(g, p, ai, random);
       if ((p % 2 === 1) === swap) ms += performance.now() - t;
       recordPlay(g, p, m);
     }
@@ -74,6 +75,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   const first = Number(o.first), n = Number(o.deals), jobs = Number(o.jobs);
   mkdirSync(dirname(o.out), { recursive: true });
+  // A line cut off by a stop gets its end, so the next deal starts afresh.
+  if (o.part === undefined && existsSync(o.out) && !/(^|\n)$/.test(readFileSync(o.out, "utf8"))) appendFileSync(o.out, "\n");
   if (o.part !== undefined) {
     const done = finished(o.out);
     for (let d = first + Number(o.part); d < first + n; d += jobs)

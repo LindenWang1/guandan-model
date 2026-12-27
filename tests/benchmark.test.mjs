@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -323,6 +323,36 @@ test("seat: endgame search 2 never reads the randomly filled hands", () => {
   for (const run of runs.slice(1)) assert.deepEqual(run, runs[0]);
 });
 
+test("seat: the deep agents play and return as a seat, whatever fills the hidden hands", () => {
+  const weights = "deep:weights=models/deep/weights.json";
+  for (const spec of [
+    `${weights},worlds=0`,
+    `${weights},net=models/deep/refiner.json,belief=models/deep/belief-refined.json,candidates=8,worlds=32,first=8,deals=256`,
+  ]) {
+    // A seat's seed fills the hidden hands and draws the search's deals, so
+    // only the agent that samples nothing must answer the same under every seed.
+    const runs = [1, 2, 3].map((seed) => answers(spec, seed, positions));
+    for (const r of runs.flat()) {
+      assert.equal(r.stats.match.exact, 1);
+      assert.equal(r.stats.countMismatches, 0);
+    }
+    const again = answers(spec, 1, positions);
+    assert.deepEqual(again.map((r) => r.index), runs[0].map((r) => r.index));
+    if (spec.endsWith("worlds=0")) for (const run of runs) assert.deepEqual(run.map((r) => r.index), runs[0].map((r) => r.index));
+  }
+  // It hands back the card whose loss leaves the best plan. Here the two
+  // lowest cards on offer belong to a straight, and the ten stands alone.
+  const cards = ["S3", "H4", "D5", "C6", "S7", "ST", "HK", "DK"];
+  const back = { type: "act", stage: "back", handCards: cards, curRank: "2", actionList: ["S3", "H4", "ST"].map((c) => ["back", "back", [c]]) };
+  const returned = (spec) => {
+    const seat = makeSeat(spec, 1);
+    seat.handle({ type: "notify", stage: "beginning", handCards: cards, myPos: 0 });
+    return back.actionList[seat.handle(back).actIndex][2][0];
+  };
+  assert.equal(returned(`${weights},worlds=0`), "ST");
+  assert.equal(returned("hard"), "S3");
+});
+
 test("seat: netsearch with search switched off answers as the network alone", () => {
   const off = answers(SEARCH + ",maxCards=0", 1, positions);
   const net = answers("neural2:models/match/ppo2.json", 1, positions);
@@ -383,6 +413,34 @@ test("run: wins are counted for our team on each side, with the seat check for m
   assert.ok(!a.seatCheck);
   assert.equal(a.seconds, 30);
   assert.deepEqual([b.seatCheck.matches, b.seatCheck.team0Wins], [2, 1]);
+});
+
+test("run: a pairing that could not play a single match is an error, not a result", () => {
+  const dir = mkdtempSync(join(tmpdir(), "setup-test-"));
+  try {
+    const out = join(dir, "x.json"),
+      config = join(dir, "config.json");
+    writeFileSync(config, JSON.stringify({ seed: 0, pairings: [{ agent: "neural2:missing.json", opponent: "agent:hard", seeds: 1 }] }));
+    // A table that only deals: the seats stop at their missing network.
+    const engine = join(dir, "cache/OpenGuanDan/guandan-java/engine");
+    mkdirSync(engine, { recursive: true });
+    writeFileSync(join(engine, "table.py"), [
+      "class Table:",
+      "    def add_player(self, name, seat): pass",
+      "    def start(self): return [(0, {'type': 'notify', 'stage': 'beginning', 'handCards': [], 'myPos': 0})]",
+    ].join("\n"));
+    const r = spawnSync(process.execPath, ["benchmark/run.mjs", "--config", config, "--cache", join(dir, "cache"), "--jobs", "1", "--resume", "--out", out], {
+      cwd: fileURLToPath(new URL("..", import.meta.url)),
+      encoding: "utf8",
+    });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /No match could be played: neural2:missing.json/);
+    assert.equal(existsSync(out), false);
+    const partial = readFileSync(join(dir, "x.partial.jsonl"), "utf8");
+    assert.ok(!partial.includes('"id"'), partial);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("run: a resumed run keeps each saved match once and drops a line cut off by a stop", () => {

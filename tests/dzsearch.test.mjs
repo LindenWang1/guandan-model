@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { chooseAI } from "../fast/dist/engine.js";
 import { seeded } from "../game/ai/arena.mjs";
@@ -45,6 +48,39 @@ function position(seed, cardsLeft, fill) {
 }
 
 const keyOf = (m) => (m ? m.cards.map((c) => c.id).sort().join(",") : "PASS");
+
+test("DanZero's server fails at once without a usable network, and nothing hangs", () => {
+  assert.throws(() => startDzServer({ model: "no/such/file.ckpt" }), /not found/);
+  const dir = mkdtempSync(join(tmpdir(), "dz-test-"));
+  try {
+    const broken = join(dir, "broken.ckpt");
+    writeFileSync(broken, "not a network");
+    assert.throws(() => startDzServer({ model: broken, python: "no-such-python" }), /did not start/);
+    // In a process of its own, which must also end by itself.
+    const ask = `
+      import { startDzServer } from "./agents/dzsearch.mjs";
+      const server = startDzServer({ model: ${JSON.stringify(broken)} });
+      try {
+        server.values([{ state: new Float32Array(513), actions: [new Float32Array(54)] }]);
+      } catch (e) {
+        console.log("failed: " + e.message);
+      }`;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", ask], { encoding: "utf8", timeout: 60000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^failed: /);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a dzsearch seat ends with its input and leaves nothing behind", { skip: skip || !existsSync(".cache/benchmark/danzero-net.json") }, () => {
+  const left = () => readdirSync(tmpdir()).filter((f) => f.startsWith("dzserver-")).length;
+  const before = left();
+  const spec = "dzsearch:belief=models/match/belief.json";
+  const r = spawnSync(process.execPath, ["benchmark/seat.mjs", "--agent", spec, "--seed", "1"], { input: "\n", encoding: "utf8", timeout: 60000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(left() <= before);
+});
 
 test("dzsearch never reads the other seats' hands", { skip }, () => {
   const server = startDzServer({ model: MODEL });

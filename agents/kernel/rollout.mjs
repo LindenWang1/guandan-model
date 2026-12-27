@@ -1,16 +1,19 @@
 // The compiled rollouts (rollout.c): sampled deals played out by Expert,
 // tens of times faster than the same rollouts in JavaScript.
 //
-// loadRollout() returns { setPosition, setWeights, replay, setCandidates,
-// setBelief, pick, infer, arena, search } over one WebAssembly instance.
+// loadRollout() returns one WebAssembly instance with setWeights and setNets
+// (how the seats play), setPosition, setHistory, setBelief and setCandidates
+// (the position), and pick, infer, plainDeals, search, showDeal, replay, arena
+// and harvest (the work), each described below.
 // rollout.wasm is built from rollout.c by build.sh.
 
 import { readFileSync } from "node:fs";
-import { SUITS, wild } from "../../fast/dist/engine.js";
+import { SUITS } from "../../fast/dist/engine.js";
 import { DEFAULT_WEIGHTS } from "../../fast/dist/expert-ai.js";
 
 export const MAX_WORLDS = 4096;
 export const MAX_CANDIDATES = 64;
+export const MAX_DEALS = 16384; // weighed by infer (4 * MAXW in rollout.c)
 const KINDS = 54,
   TYPE = { Single: 0, Pair: 1, Triple: 2, "Full house": 3, Straight: 5, "Straight flush": 6, Tube: 7, Plate: 8, "Four-joker bomb": 9 };
 const typeOf = (m) => (m ? (TYPE[m.type] ?? 4) : 255);
@@ -107,7 +110,8 @@ export function loadRollout() {
       return { value, moves: Array.from({ length: x.traced() }, (_, i) => [...trace.subarray(4 * i, 4 * i + 4)]) };
     },
     // a's weights (setWeights) against b's on n deals at one level, both sides
-    // each: a's levels per hand, and the mean square of a deal's.
+    // each: the sum over the deals of a's levels in the two hands, and of its
+    // square.
     arena(lv, seed, n) {
       level = lv;
       const sum = x.arena(lv, seed, n);
@@ -144,9 +148,10 @@ export function loadRollout() {
       return { index, planned: planned.subarray(0, x.options()), liked };
     },
     // The plays and passes of the hand so far (events() below), for infer()
-    // and for the network. Call it after setPosition.
+    // and for the network. Call it after setPosition. The compiled code has
+    // room for 256; of a longer hand (none has been seen) it takes the last.
     setHistory(list) {
-      if (list.length > evSeat.length) throw Error(`${list.length} plays and passes, more than ${evSeat.length}`);
+      list = list.slice(-evSeat.length);
       evCards.fill(0, 0, list.length * KINDS);
       list.forEach((e, i) => {
         const t = e.trick;
@@ -160,7 +165,8 @@ export function loadRollout() {
     // Weighs `from` deals by how well they explain the history and keeps
     // `worlds` of them for search(). temperature and epsilon: how loosely the
     // others are taken to follow these weights. least: the fewest deals the
-    // weights may be worth.
+    // weights may be worth. A play counts as explained by its type and ranks:
+    // which suits of them it used is not looked at.
     infer(from, worlds, seed, temperature, epsilon, least) {
       x.use_inferred(1);
       return x.infer(from, worlds, seed, temperature, epsilon, least);

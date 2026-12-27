@@ -11,6 +11,9 @@
 //           with netCandidates=<k> or netRollout=1 lets a network guide it;
 //           sampler=learned,belief=<model.json> deals the hidden cards from
 //           the hand-guessing model),
+//         deep[:weights=<numbers.json>,belief=<model.json>,net=<net.json>,...]
+//           (any option of DEFAULT_DEEP in deepsearch.mjs; worlds=0 plays the
+//           weights and the network without search; see ml/DEEP.md),
 //         neural:<weights.json>,
 //         neural-pass:<weights.json> (the same network, but it always passes
 //           when its partner is winning the trick, like the built-in levels),
@@ -64,9 +67,6 @@ const beliefModel = (path) => {
   return beliefCache.get(path);
 };
 
-// A fresh policy per hand, seeded by the deal, so results never depend on how
-// deals are split across workers.
-// trace: an array that a neural agent fills with its predictions (neuralPolicy).
 // Expert's scoring numbers from a JSON file, read once.
 const weightFiles = new Map();
 const weightsFile = (path) => {
@@ -74,6 +74,9 @@ const weightsFile = (path) => {
   return weightFiles.get(path);
 };
 
+// A fresh policy per hand, seeded by the deal, so results never depend on how
+// deals are split across workers.
+// trace: an array that a neural agent fills with its predictions (neuralPolicy).
 export function makeAgent(spec, seed, trace = null) {
   if (BUILT_IN.includes(spec)) return spec;
   if (spec === "expert-nobombout") {

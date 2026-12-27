@@ -3,8 +3,9 @@
 // for every sensible move as a candidate, from the first card of the hand.
 //
 // At each real choice it
-//   1. lists Expert's pick, the `candidates` moves that leave the best-planned
-//      hands, and passing;
+//   1. lists Expert's pick and `candidates` more: passing when there is a trick
+//      to beat, and the moves that leave the best-planned hands (or, with
+//      `net`, the network's next choices, passing among them);
 //   2. deals the hidden cards `deals` times from the hand-guessing model
 //      (agents/belief.mjs), weighs each deal by how well it explains what the
 //      other three have played and passed on so far, and draws the search's
@@ -20,16 +21,15 @@
 
 import { moves } from "../fast/dist/engine.js";
 import { DEFAULT_WEIGHTS } from "../fast/dist/expert-ai.js";
-import { seeded } from "../game/ai/arena.mjs";
 import { beliefProbs, constraints } from "./belief.mjs";
-import { MAX_CANDIDATES, MAX_WORLDS, events, loadRollout } from "./kernel/rollout.mjs";
+import { MAX_CANDIDATES, MAX_DEALS, MAX_WORLDS, events, loadRollout } from "./kernel/rollout.mjs";
 import { handValues } from "./matchvalue.mjs";
 import { plannedReturn } from "./search.mjs";
 
 export const DEFAULT_DEEP = Object.freeze({
   worlds: 128, // sampled deals for the last candidates
   first: 32, // ...and for all of them
-  candidates: 20, // moves examined besides Expert's pick and passing
+  candidates: 20, // choices examined besides Expert's pick, passing among them
   margin: 0,
   z: 2,
   maxCards: 27, // search only when holding this many cards or fewer
@@ -41,7 +41,7 @@ export const DEFAULT_DEEP = Object.freeze({
   net: null, // a small network over Expert's score (ml/train_refiner.py), in all four seats; its choices are then the candidates
   weights: null, // Expert's scoring numbers in the rollouts (default: its own)
   base: "expert", // the pick to beat: "expert" or "none" (the best mean wins)
-  returns: "planned",
+  returns: "planned", // the card handed back after a tribute: "planned" or "weakest"
   utility: "match", // what a result is worth: "match" (agents/matchvalue.mjs) or "levels"
 });
 
@@ -53,7 +53,11 @@ const EVEN = Array.from({ length: 54 }, () => [1, 1, 1, 2, 2, 2]);
 
 export function makeDeepSearch(options = {}, random = Math.random) {
   const cfg = { ...DEFAULT_DEEP, ...options };
-  if (cfg.worlds > MAX_WORLDS) throw Error(`At most ${MAX_WORLDS} deals`);
+  if (!(cfg.worlds >= 0 && cfg.worlds <= MAX_WORLDS)) throw Error(`worlds: 0 to ${MAX_WORLDS} deals`);
+  if (!(cfg.deals >= 0 && cfg.deals <= MAX_DEALS)) throw Error(`deals: 0 to ${MAX_DEALS}`);
+  if (!(cfg.first >= 1)) throw Error("first: at least 1 deal");
+  for (const [k, known] of Object.entries({ base: ["expert", "none"], utility: ["match", "levels"], returns: ["planned", "weakest"] }))
+    if (!known.includes(cfg[k])) throw Error(`${k}: ${known.join(" or ")}`);
   if (cfg.net && !Array.isArray(cfg.net.net)) throw Error("Not a network file of ml/train_refiner.py");
   const W = cfg.weights ?? DEFAULT_WEIGHTS;
   const stats = { decisions: 0, searched: 0, switched: 0, rollouts: 0, worth: 0 };

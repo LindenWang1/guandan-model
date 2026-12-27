@@ -35,16 +35,16 @@
 // Tribute and return are DanZero's own fixed rules (the seat applies them).
 //
 // Randomness comes from a stream seeded by the position itself
-// (positionSeed of netsearch) and `seed`, so a run reproduces exactly.
+// (positionSeed of agents/simulate.mjs) and `seed`, so a run reproduces exactly.
 
 import { execFileSync, spawn } from "node:child_process";
-import { closeSync, mkdtempSync, openSync, readSync, rmSync, writeSync } from "node:fs";
+import { closeSync, existsSync, mkdtempSync, openSync, readSync, rmSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seeded } from "../game/ai/arena.mjs";
 import { beliefProbs, constraints, loadBelief, sampleLearned, sampleUniform } from "./belief.mjs";
-import { DZ_STATE_DIM, actionFeatures, backIndex, cardNum, events, legalActions, recordPlay, stateFeatures } from "./danzero.mjs";
+import { DZ_STATE_DIM, actionFeatures, argmax, backIndex, events, legalActions, recordPlay, stateFeatures } from "./danzero.mjs";
 import { codeOf } from "../benchmark/wire.mjs";
 import { handValue } from "./matchplay.mjs";
 import { gatedBest, positionSeed, simulation } from "./simulate.mjs";
@@ -65,6 +65,7 @@ export const DEFAULT_DZSEARCH = Object.freeze({
 
 // A numpy process that values batches of positions (benchmark/dzserver.py).
 export function startDzServer({ model, python = "python3" } = {}) {
+  if (!existsSync(model)) throw Error(`${model} not found: run sh benchmark/fetch.sh`);
   const dir = mkdtempSync(join(tmpdir(), "dzserver-"));
   const req = join(dir, "requests"),
     ans = join(dir, "answers");
@@ -73,8 +74,19 @@ export function startDzServer({ model, python = "python3" } = {}) {
   const child = spawn(python, ["-I", script, "--model", model, "--requests", req, "--answers", ans], {
     stdio: ["ignore", "ignore", "inherit"],
   });
+  if (child.pid === undefined) {
+    child.on("error", () => {});
+    rmSync(dir, { recursive: true, force: true });
+    throw Error(`${python} did not start`);
+  }
+  // Python opens the pipes before it loads anything, so these two calls cannot
+  // wait forever, and if it then fails, reading its answer finds the pipe closed.
   const wfd = openSync(req, "w");
   const rfd = openSync(ans, "r");
+  // Open pipes need no names, and the server alone does not keep Node running:
+  // it ends when the request pipe closes, however this process ends.
+  rmSync(dir, { recursive: true, force: true });
+  child.unref();
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -88,7 +100,6 @@ export function startDzServer({ model, python = "python3" } = {}) {
       closeSync(rfd);
     } catch {}
     child.kill();
-    rmSync(dir, { recursive: true, force: true });
   };
   process.on("exit", close);
   // positions: [{ state: Float32Array(513), actions: Float32Array(54)[] }]
@@ -133,12 +144,6 @@ export function startDzServer({ model, python = "python3" } = {}) {
   };
   return { values, close };
 }
-
-const argmax = (q) => {
-  let best = 0;
-  for (let i = 1; i < q.length; i++) if (q[i] > q[best]) best = i;
-  return best;
-};
 
 // Returns { play, stats }: play(g, p) is DanZero's choice with search on top.
 // server: from startDzServer; belief: from loadBelief (for "learned").

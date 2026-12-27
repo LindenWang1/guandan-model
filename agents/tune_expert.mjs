@@ -36,7 +36,7 @@ const START = {
   passLastPlay: [0, 5], leadNear: [0, 0.3], followNear: [0, 0.3],
 };
 const NAMES = Object.keys(START);
-export const weightsOf = (x) => Object.fromEntries(NAMES.map((k, i) => [k, START[k][0] + START[k][1] * x[i]]));
+const weightsOf = (x) => Object.fromEntries(NAMES.map((k, i) => [k, START[k][0] + START[k][1] * x[i]]));
 
 if (process.argv.includes("--worker")) {
   const k = loadRollout();

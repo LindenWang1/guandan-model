@@ -6,12 +6,13 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { loadBelief } from "../agents/belief.mjs";
-import { evaluate } from "../agents/matcheval.mjs";
+import { evaluate, evaluateJobs, makeMatchAgent } from "../agents/matcheval.mjs";
 import { ACTION_DIM, STATE_DIM } from "../agents/features2.mjs";
 import { PPO_HEADER_BYTES, playMatch, ppoRecords, runActor } from "../agents/matchplay.mjs";
 import { makeNetSearch } from "../agents/netsearch.mjs";
 import { loadNet2 } from "../agents/neural2.mjs";
-import { playDeal, summarize } from "../agents/tournament.mjs";
+import { duel } from "../agents/duel.mjs";
+import { makeAgent, playDeal, summarize } from "../agents/tournament.mjs";
 
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const plain = (row) => ({
@@ -73,6 +74,63 @@ test("golden: the network search's choices over three hands of a match", () => {
   playMatch(990000001, [seat, seat], { maxHands: 3 });
   assert.equal(search.stats.switched, 2);
   assert.equal(digest.digest("hex"), "a314fa95164a12e0acd42fa2d7c11706dab5a715e4c0dfa1cc3b92b4fcd088ba");
+});
+
+// The same for the agents of ml/DEEP.md and for endgame search 2: whole hands
+// and the cards handed back between them, as chosen by the code of commit
+// 1029188, which played the published matches. The searches look at fewer
+// deals than those did, to keep the test short.
+const DEEP = "deep:weights=models/deep/weights.json",
+  FEW = "worlds=32,first=8,deals=256";
+for (const [name, spec, maxHands, back, switched, expected] of [
+  ["the tuned Expert", `${DEEP},worlds=0`, 3, 4, 0, "dcab1774009d30a838ad62da0c409f4dc731fef7e1b2e56823e4acc2f7bbb501"],
+  ["the refined Expert", `${DEEP},net=models/deep/refiner.json,worlds=0`, 3, 4, 0, "5b121ecc8eff3308318431b4845a3d97b9fa8b21e6273125fc0495baa905de7d"],
+  ["the deep search", `${DEEP},belief=models/deep/belief.json,${FEW}`, 2, 2, 5, "ded6f320942f45abe83f71b9663ce9108bbd5cda1061c4c0e6caf78be8ee3f2e"],
+  ["the refined search", `${DEEP},net=models/deep/refiner.json,belief=models/deep/belief-refined.json,candidates=8,${FEW}`, 2, 2, 4,
+    "5be124e4b726cae664db0610c6a5358df275240fc46ae0394fb0c0ff31e293e6"],
+  ["endgame search 2", "search:sampler=learned,belief=models/match/belief.json,z=1,margin=0,maxCards=20,returns=planned,worlds=12", 2, 1, 11,
+    "4b2cb182ac672d2ad8719bbc53969b5343b00f3b363a7a4ede222b045e213436"],
+])
+  test(`golden: the choices of ${name} over ${maxHands} hands of a match`, () => {
+    const agent = makeMatchAgent(spec),
+      digest = createHash("sha256");
+    let returns = 0;
+    const seat = {
+      ...agent,
+      play: (g, p) => {
+        const m = agent.play(g, p);
+        digest.update(m ? m.cards.map((c) => c.id).join() + "|" + m.key : "pass");
+        return m;
+      },
+      returnChoice: (...at) => {
+        const c = agent.returnChoice(...at);
+        returns++;
+        digest.update("return " + c.id);
+        return c;
+      },
+    };
+    playMatch(990000002, [seat, seat], { maxHands });
+    assert.deepEqual([returns, agent.play.stats.switched], [back, switched]);
+    assert.equal(digest.digest("hex"), expected);
+  });
+
+test("a duel comes out the same every time, with the Easy level too", () => {
+  const net = ({ nets }) => nets;
+  for (const deal of [5, 6, 7]) assert.deepEqual(net(duel(deal, "easy", "hard")), net(duel(deal, "easy", "hard")));
+});
+
+test("matches are split over processes only for agents whose choices that cannot change", async () => {
+  for (const spec of ["deep", `${DEEP},belief=models/deep/belief.json`, "search", "search:worlds=8"])
+    await assert.rejects(evaluateJobs(spec, "hard", { matches: 2, jobs: 2 }), /--jobs/);
+  const settings = { matches: 2, first: 990000100, maxHands: 2 };
+  const [one, two] = [evaluate(`${DEEP},worlds=0`, "expert", settings), await evaluateJobs(`${DEEP},worlds=0`, "expert", { ...settings, jobs: 2 })];
+  assert.deepEqual(two.rows, one.rows);
+});
+
+test("deep search refuses settings it cannot play with", () => {
+  for (const [option, said] of [["worlds=5000", /worlds/], ["deals=20000", /deals/], ["first=0", /first/], ["base=hard", /base/],
+    ["utility=win", /utility/], ["returns=best", /returns/], ["world=8", /Unknown/]])
+    assert.throws(() => makeAgent(`deep:${option}`, 1), said, option);
 });
 
 test("DMC records: hand and match results carry the chooser's sign", () => {

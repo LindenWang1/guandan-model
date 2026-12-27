@@ -124,6 +124,14 @@ export function savedResults(file, matches) {
   return [...byId.values()];
 }
 
+const lineId = (line) => {
+  try {
+    return JSON.parse(line).id;
+  } catch {
+    return undefined;
+  }
+};
+
 function runJob(job, file, save) {
   writeFileSync(file, JSON.stringify(job));
   return new Promise((done, fail) => {
@@ -367,6 +375,17 @@ async function main() {
   const order = new Map(matches.map((m, i) => [m.id, i]));
   results.sort((a, b) => order.get(a.id) - order.get(b.id));
   const summary = summarise(config, matches, results);
+  // Every match of a pairing in error is a broken setup, not a result: save
+  // nothing as finished, and let --resume play those matches again.
+  const broken = summary.filter((s) => s.matches === 0 && s.errors.length);
+  if (broken.length) {
+    if (values.resume) {
+      const failed = new Set(broken.flatMap((s) => s.errors.map((e) => e.id)));
+      const lines = readFileSync(partial, "utf8").split("\n").filter((l) => l.trim());
+      writeFileSync(partial, lines.filter((l) => !failed.has(lineId(l))).map((l) => l + "\n").join(""));
+    }
+    throw Error(`No match could be played: ${broken.map((s) => `${s.pairing} (${s.errors[0].error})`).join("; ")}`);
+  }
   const atEnd = softwareOf(config, { cache, bots });
   const out = {
     config,

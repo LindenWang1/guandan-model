@@ -7,16 +7,18 @@
 // pay and return tribute as the web game does), neural2:<weights.json>, or
 // any other agent of agents/tournament.mjs, such as the published
 // single-hand network as neural-pass:models/selfplay-phase6.json: it plays
-// the cards, and pays and returns tribute as the built-in levels do. Search
+// the cards, pays tribute as the built-in levels do, and returns it as they
+// do too, unless it plans its return (expert-planned, search and deep). Search
 // on top of a network (step 5, agents/netsearch.mjs) is
 // netsearch:weights=<file>,belief=<file>,budget=200,... with the options of
 // DEFAULT_NETSEARCH.
 //
 // --jobs N splits the matches over N processes and joins their rows in seed
 // order; every agent it accepts then decides from the position alone, so the
-// result is the same as one process (search over Expert draws from one stream
-// for the whole run unless given positional=1, so it is refused without it). Agents that keep statistics (netsearch) add them
-// to the output as "stats", summed over the processes.
+// result is the same as one process. Two kinds of agent draw from one stream
+// for the whole run and are refused: search without positional=1, and deep
+// unless worlds=0 (it then samples nothing). Agents that keep statistics
+// (netsearch) add them to the output as "stats", summed over the processes.
 //
 // Each match seed is played twice, with A as team 0 and then as team 1, so
 // both sides get the same deals while the play is the same. A match is won
@@ -81,9 +83,12 @@ export function evaluate(a, b, { matches = 100, first = 700000, ruleset = "offic
 
 // The same evaluation split over `jobs` processes (consecutive seed ranges).
 export async function evaluateJobs(a, b, { matches = 100, first = 700000, ruleset = "official", maxHands = 80, jobs = 1 } = {}) {
-  for (const spec of [a, b])
+  for (const spec of [a, b]) {
     if (/^search(:|$)/.test(spec) && !/[:,]positional=1(,|$)/.test(spec))
       throw Error(`--jobs needs positional=1 for ${spec}`);
+    if (/^deep(:|$)/.test(spec) && !/[:,]worlds=0(,|$)/.test(spec))
+      throw Error(`--jobs would change the deals that ${spec} samples: leave it out, or give worlds=0`);
+  }
   const dir = mkdtempSync(join(tmpdir(), "matcheval-")),
     run = promisify(execFile),
     script = fileURLToPath(import.meta.url),
