@@ -3,11 +3,11 @@
 Question: does the step 4 network (models/match/ppo2.json) stop short of DanZero and the stronger bots because it trained too briefly?
 
 ## The run
-- Code: a separate worktree, /home/claude/step8, detached at f335519 (branch danzero-search), so later work on the
+- Code: a separate worktree, step8/, detached at f335519 (branch danzero-search), so later work on the
   branch cannot reach the run. Training, scoring and the analysis all run from it, and all three are committed there:
   ml/train_ppo.py (fc3629e), benchmark/step8-eval.json, benchmark/run_step8_eval.sh and ml/step8_analysis.py
-  (f335519). Checked after the run with `git -C /home/claude/step8 status --short` (no changes to tracked files) and
-  `git -C /home/claude/step8 rev-parse HEAD`. Its .cache is a link to the main clone's cache, which holds the
+  (f335519). Checked after the run with `git -C step8 status --short` (no changes to tracked files) and
+  `git -C step8 rev-parse HEAD`. Its .cache is a link to the main clone's cache, which holds the
   OpenGuanDan clone and DanZero's weights; nothing in the run writes there.
 - Command (train_step8.sh): the PPO command behind ppo2.json as written in ml/MATCHES.md (from models/match/dmc.json,
   sha256 dba2ceca...; ruleset official; 2 actors x 4 matches per iteration; every other setting the same) with four
@@ -67,3 +67,6 @@ that changes only how long things take. Error and draw counts are reported for e
 Caveats to state with the result: one long run (a second seed would take another 36 hours or so); checkpoints within a run
 can differ by several points, and the final network is a single checkpoint; the run trains under the official rules and
 is scored under OpenGuanDan's, as the step 4 networks were.
+
+*Note, December 27, 2026:* the worktree's full path on the machine was shortened to `step8` in the first section. Nothing else
+changed.
