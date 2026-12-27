@@ -68,7 +68,7 @@ the code, before all the terms existed.
 
 At each choice (`agents/deepsearch.mjs`):
 
-1. **Candidates:** the tuned Expert's pick, the 20 moves that leave the best plans, and passing.
+1. **Candidates:** the tuned Expert's pick and 20 more: passing, when there is a trick to beat, and the moves that leave the best plans.
 2. **Deals:** 1,024 deals of the hidden cards from a hand-guessing model like step 5's ([SEARCH.md](SEARCH.md)), trained on 1.8 million positions of the
    tuned Expert's games. Its loss on held-out games (how surprised it is by the true hands, lower is better) is 1.043, against 1.071 for step 5's model and 1.290 for even dealing.
 3. **Reading the plays:** each deal is weighed by how likely the tuned Expert, in each other seat, was to play and pass as that seat

@@ -39,6 +39,11 @@ recordings of what these programs output, not their code.
   [2602.00676](https://arxiv.org/abs/2602.00676), 2026.
 - D. Zha et al. *DouZero: Mastering DouDizhu with Self-Play Deep Reinforcement
   Learning.* ICML 2021, arXiv [2106.06135](https://arxiv.org/abs/2106.06135).
+- R. Ros, N. Hansen. *A Simple Modification in CMA-ES Achieving Linear Time
+  and Space Complexity.* PPSN X, 2008 (the separable CMA-ES of
+  `agents/tune_expert.mjs`).
+- Z. Karnin, T. Koren, O. Somekh. *Almost Optimal Exploration in Multi-Armed
+  Bandits.* ICML 2013 (the sequential halving of `agents/deepsearch.mjs`).
 - M. Buro, J. Long, T. Furtak, N. Sturtevant. *Improving State Evaluation,
   Inference, and Search in Trick-Based Card Games.* IJCAI 2009.
 - C. Solinas, D. Rebstock, M. Buro. *Improving Search with Supervised Learning

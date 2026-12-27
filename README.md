@@ -51,8 +51,10 @@ those deals; rows marked † the first 250 against DanZero and the first 125
 against each bot. The hard bots are `ai2`, `ai3` and `ai7` pooled; the other six
 lose nearly every match to every agent or nearly repeat one another. Intervals
 are 95%. They cover the luck of the deals; in the DanZero column that holds for
-the top four rows, and the others count each match as separate. Every agent and
-opponent: [results/benchmark/scorecard.md](results/benchmark/scorecard.md).
+the top four rows (from [claims.md](results/benchmark/claims.md)), and the
+others count each match as separate. Every agent and opponent:
+[results/benchmark/scorecard.md](results/benchmark/scorecard.md), whose
+intervals there differ from claims.md's by a few tenths for this reason.
 
 - **A small network over a good hand-written player went much further than
   larger ones that started from nothing.** Those reach 68.8% on the hard bots,

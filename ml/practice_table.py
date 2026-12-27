@@ -42,26 +42,26 @@ ROWS = [
     ("base-wD", "Expert tuned, second round, 55 generations", "base-wC"),
     ("base-wE", "**Tuned Expert**: third round, 53 generations", "base-wD"),
     ("w128", "Compiled search over the plain Expert, 128 deals", "expert"),
-    ("w512", "... 512 deals", "w128"),
+    ("w512", "Compiled search over the plain Expert, 512 deals", "w128"),
     ("wA-w128", "Search over the first round's Expert", "w128"),
     ("wC-w128", "Search over the second round's, 31 generations", "w128"),
     ("D128", "Search over the second round's, 55 generations", "w128"),
     ("E-w128", "Search over the tuned Expert, leaving its pick at 1 standard error", "base-wE"),
-    ("E-z0", "... for any higher mean", "E-w128"),
-    ("E-z2", "... at 2 standard errors", "E-w128"),
-    ("E-m2", "... at 1 standard error and 0.2 levels", "E-w128"),
-    ("E-w512z2", "... at 2 standard errors, 512 deals", "E-z2"),
+    ("E-z0", "Search over the tuned Expert, leaving its pick for any higher mean", "E-w128"),
+    ("E-z2", "Search over the tuned Expert, leaving its pick at 2 standard errors", "E-w128"),
+    ("E-m2", "Search over the tuned Expert, leaving its pick at 1 standard error and 0.2 levels", "E-w128"),
+    ("E-w512z2", "Search over the tuned Expert, leaving its pick at 2 standard errors, 512 deals", "E-z2"),
     ("E-inf", "Deals weighed by the plays, weights as they come, at 1 standard error", "E-w128"),
     ("E-T128", "Deals weighed by the plays, weights evened out, at 2 standard errors", "E-z2"),
     ("E-T128b1", "**Deep search**: the same with the new hand-guessing model", "E-T128"),
     ("net-1", "A small network over the tuned Expert, first training round, no search", "base-wE"),
-    ("net-2", "... second round", "net-1"),
-    ("net-3", "... third round, with more inputs", "net-2"),
-    ("net-4", "... fourth round", "net-3"),
+    ("net-2", "The network after the second training round", "net-1"),
+    ("net-3", "The network after the third round, with more inputs", "net-2"),
+    ("net-4", "The network after the fourth round", "net-3"),
     ("net-5", "**Refined Expert**: fifth round", "net-4"),
     ("net-3-search", "Search over the third round's, with deep search's hand-guessing model", "E-T128b1"),
     ("refined-128", "**Refined search**: over the fifth round's, with a hand-guessing model of its own", "E-T128b1"),
-    ("refined-256", "... 256 deals", "refined-128"),
+    ("refined-256", "Refined search with 256 deals", "refined-128"),
 ]
 
 
@@ -91,7 +91,7 @@ def main() -> None:
         if base:
             both = sorted(set(data[n]) & set(data[base]))
             dm, ds = mean_se([data[n][d] - data[base][d] for d in both])
-            row += f"{names[base].replace('*', '').lstrip('. ')} | {dm:+.2f} ({ds:.2f}) over {len(both)} |"
+            row += f"{names[base].replace('*', '')} | {dm:+.2f} ({ds:.2f}) over {len(both)} |"
         else:
             row += "| |"
         lines.append(row)

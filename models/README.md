@@ -1,9 +1,15 @@
 # Trained Models
 
-Each file is one self-play network, saved as JSON so that the game's own
-JavaScript engine can run it (`agents/neural.mjs`) with no Python. All five
-share one design and differ only in how they were trained and chosen. The full
-account is in [REPORT.md](../REPORT.md), Section 6.
+Every model is saved as JSON, so that the game's own JavaScript engine can run
+it with no Python. This page starts with the five single-hand networks of
+Phases 1 to 6, then the whole-match networks (`match/`, `replicate/`), the
+hand-guessing model of step 5, and last the agents that beat DanZero (`deep/`),
+which are the strongest here by far.
+
+The five files directly in this folder are self-play networks for single
+hands (`agents/neural.mjs`). They share one design and differ only in how they
+were trained and chosen. The full account is in [REPORT.md](../REPORT.md),
+Section 6.
 
 ## The Network
 
@@ -105,7 +111,7 @@ Later networks, all from the same recipe unless noted:
 
 Hard bots: `ai2`, `ai3` and `ai7` pooled on OpenGuanDan, 3,000 matches
 (`results/benchmark/scorecard.md`); `ppo2.json` wins 60.1 % there. Every
-network here plays only moves its proposal network ranks in its best 2
+PPO network (the `ppo` files) plays only moves its proposal network ranks in its best 2
 (`ml/MATCHES.md`, "The two-move limit").
 
 Until December 25, 2026 the strongest agent here without DanZero's network was not a network alone but the endgame search over
@@ -151,12 +157,12 @@ node agents/matcheval.mjs \
 node agents/tournament.mjs neural-pass:models/selfplay-phase6.json hard --deals 100
 ```
 
-Limits: each version was trained with one seed on one laptop's budget, though
-training runs repeated with two other seeds in Phases 5 and 6 scored within
-0.05 levels per hand of the seed-0 runs. Each was scored against the game's own
-AIs, not people. Like the built-in AIs, it sees
-only what a real player knows: its own cards, public card counts and the cards
-already played.
+Limits: each of the five single-hand networks was trained with one seed on one
+laptop's budget, though training runs repeated with two other seeds in Phases 5
+and 6 scored within 0.05 levels per hand of the seed-0 runs, and each was
+scored against the game's own AIs. No model here has been scored against
+people. Like the built-in AIs, all of them see only what a real player knows:
+their own cards, public card counts and the cards already played.
 
 ## The Agents That Beat DanZero
 

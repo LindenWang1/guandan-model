@@ -2,7 +2,7 @@
 
 Deep Monte Carlo (ml/train_match.py) learns what each choice is worth when
 the rest of the match is played by the current agent with a little random
-exploration. PPO then improves the policy directly. As in DanZero+ (Lu et
+exploration. PPO then improves the policy directly. As in DanZero+ (Zhao et
 al., 2023, arXiv 2312.02561), the DMC network stays fixed and proposes its
 top_k options at every choice (k = 2 was their best setting), and the policy
 chooses among them. The policy starts as a copy of the DMC network read as a

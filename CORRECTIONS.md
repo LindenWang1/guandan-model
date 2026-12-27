@@ -57,6 +57,12 @@ held to those two moves and their other limits, wins 12.5% against DanZero
 (46.0% with the other limits alone)
 ([ml/MATCHES.md](ml/MATCHES.md), "The two-move limit").
 
+**6. "Predictions are calibrated" (Phase 4) holds on average, not early in a
+hand.** The slope of 0.95 is over all 209,317 choices. With 21 to 27 cards in
+hand it is 0.79 (the network expects too much of its good positions and too
+little of its bad ones), and it rises to 0.99 with 1 to 6. REPORT.md says so
+in its Phase 4 section; the summaries gave only the 0.95.
+
 ## A weakened opponent
 
 **Expert played every whole match with a handicap.** The web game's online bots

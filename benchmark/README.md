@@ -88,12 +88,12 @@ action lists and events of seeded random matches, made with
 | `run_training_eval.sh` | Runs `training-eval.json` one pairing at a time into `results/benchmark/training/`, carries on after a stop |
 | `step6-preregistration.md`, `step8-preregistration.md` | The analysis round's steps 6 and 8 as fixed before their runs: what is scored, the primary outcome and the decision rule |
 | `step8-eval.json` | Analysis round, step 8: three networks of the step 4 recipe run 10 times as long against DanZero, `ai2`, `ai3` and `ai7`, and the two step 4 replicates against DanZero, on the step 6 seeds |
-| `run_step8_eval.sh` | Copies step 8's three networks from the run, checks and records their sha256, and runs `step8-eval.json` one pairing at a time into `results/benchmark/step8/`, carries on after a stop (needs the training run's `runs/ppo-10x/`) |
+| `run_step8_eval.sh` | Copies step 8's three networks from the run, checks and records their sha256, and runs `step8-eval.json` one pairing at a time into `results/benchmark/step8/`, carries on after a stop. Without the training run, which is not committed, it checks and scores the committed copies |
 | `run_step8_engine.sh` | Step 8 in our own engine: two of its networks against Expert and the final one against `ppo2.json`, on step 4's test deals, into `results/match/step8/` |
 | `replicate.json` | Follow-up to step 4: the networks of two more training runs of the step 4 recipe against each bot, on the step 6 seeds |
 | `search2.json`, `returns.json` | December 25, 2026: endgame search 2, and Expert with the planned tribute return, against `ai2`, `ai3`, `ai7` and DanZero on 250 step 6 deals (`search2-preregistration.md`) |
 | `search10x.json` | Planned but not played: step 5's search on the 10-times network (`search10x-preregistration.md`) |
-| `run_arms.sh` | Plays every pairing of a config that names its pairings (`returns.json`, `search2.json`, `search10x.json`), one file each, carries on after a stop |
+| `run_arms.sh` | Plays every pairing of a config that names its pairings (`returns.json`, `search2.json`, `search10x.json`, `tuned.json`, `deep.json`, `refined.json`, `refined-search.json`), one file each, carries on after a stop |
 | `refined-fresh.json` | A later check of the refined agents against DanZero on new deals |
 | `tuned.json`, `deep.json`, `refined.json`, `refined-search.json` | December 25 and 26, 2026: the four agents of [ml/DEEP.md](../ml/DEEP.md) against DanZero, `ai2`, `ai3` and `ai7` on the step 6 deals (`deep-preregistration.md`, `refined-preregistration.md`) |
 | `seeds-preregistration.md`, `topk-preregistration.md` | Plans for two more seeds of the 10-times run and for five proposed moves instead of two; both stopped before they could be scored |
@@ -264,8 +264,8 @@ DanZero's play decisions:
   same every time;
 - our engine's legal actions hold exactly the platform's card sets at every
   decision, and the network's choice over them is the client's cards;
-- all 37 tribute choices agree, and all 69 returns where the client does
-  not draw at random (14 more drew at random).
+- all 37 tribute choices agree, and so does every return where the client
+  does not draw at random.
 
 `tests/danzero.test.mjs` checks the encoding, the play log, the legal
 actions and the tribute and return rules without a trace: on 500 hands
@@ -823,8 +823,8 @@ pairing, from December 22 to 24, 2026.
 | Network alone (step 4) | 2.2% | 60.1% | 14.5% | 78.1% | 87.6% | 85.4% |
 
 - **The endgame search over Expert was the best of our agents that played
-  all three hard bots, until "Endgame search 2" (below):** 74.5% (73.4 to 75.6), 6.0 points above the step 6
-  search (+4.4 to +7.6) and 9.5 above Expert (+7.9 to +11.1). Against `ai2`
+  all three hard bots, until "Endgame search 2" (below):** 74.5% (73.5 to 75.5), 6.0 points above the step 6
+  search (+4.5 to +7.5) and 9.5 above Expert (+8.0 to +11.1). Against `ai2`
   it wins 33.5%, 12.3 points above the step 6 search (+8.6 to +15.9) and 5.4
   above the budget 2,400 search (+1.5 to +9.2). Against DanZero it wins 7.4%
   (5.9 to 9.2), 3.4 points above the step 6 search (+1.4 to +5.4). The budget
@@ -874,7 +874,8 @@ seat plays DanZero's network (`benchmark/dzsearch.json`,
 
 - **Search on DanZero's network beats DanZero** in 60.0% of matches, and
   beats `ai2` more often than DanZero does (not clear once all comparisons are
-  counted). It was the strongest agent tested here until December 25, on DanZero's network.
+  counted). Until December 25 it was the strongest agent tested here, though
+  only with DanZero's own network under it.
 - **Against DanZero its play-outs copy the opponent's policy exactly**
   (DanZero plays its highest-valued action), though not its cards, which are
   guessed. Against `ai2` they do not, so that is the fairer test of the
@@ -995,14 +996,14 @@ and `ppo13.json`. `python3 ml/step8_analysis.py` computes every comparison
   14,030 (+1.2 to +4.4, a comparison added after the run). Single
   checkpoints of a run can differ by a few points.
 - **With no search, it shows no clear difference from the step 6 search**
-  (search at budget 600 on `ppo2.json`) on the hard bots pooled (+0.3, -1.3 to
+  (search at budget 600 on `ppo2.json`) on the hard bots pooled (+0.3, -1.4 to
   +1.9), scores higher against DanZero (+2.6, +0.7 to +4.6, not clear once
   all comparisons are counted together, in [claims.md](../results/benchmark/claims.md)) and behind on `ai3` (-4.5, -7.0 to
   -2.0); on `ai2` (+3.3, -0.2 to +6.8) and `ai7` (+2.0, -0.3 to +4.3) there is
   no clear difference. The endgame search over Expert was then still clearly the
   best of our agents on the hard bots (its successor, "Endgame search 2", is
   below), 5.7 points above the final network
-  (+4.2 to +7.3), but not clearly ahead of it against DanZero (+0.8, -1.4 to
+  (+4.2 to +7.2), but not clearly ahead of it against DanZero (+0.8, -1.3 to
   +3.0).
 - **In our own engine the gain looks larger.** On step 4's 600 test matches
   against Expert (`sh benchmark/run_step8_engine.sh`), the final network

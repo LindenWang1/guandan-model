@@ -16,8 +16,9 @@ for each agent:
 - each hard bot on its own, and ai1 and ai4 as one opponent;
 - all nine bots, for comparison with earlier tables.
 
-Every run uses the step 6 seeds (500 deals, each played from both sides), so
-every deal pairs across agents. Win rates come with 95% Wilson intervals and
+Every run uses the step 6 seeds (500 deals, each played from both sides, or
+the first 250 or 125 of them where a row's name says so), so every deal pairs
+across agents. Win rates come with 95% Wilson intervals and
 count every finished match; pooled intervals and every difference between two
 agents come from a bootstrap over deals (20,000 resamples, each deal with its
 matches against every opponent; ml/stats.py says why), and a difference uses
@@ -30,7 +31,8 @@ Reads the run files of benchmark/run_step6.sh, run_danzero.sh,
 run_replicate.sh, run_budget.sh, run_budget_gate.sh, run_expert.sh,
 run_dzsearch.sh, run_training_eval.sh, run_step8_eval.sh and run_arms.sh; an agent whose
 files are missing is left out. Search on DanZero's network played 250 deals
-against ai2, so its differences there use those deals only. Writes <out>.md
+against ai2, and the agents since December 25 play 250 or 125, so their
+differences use those deals only. Writes <out>.md
 and <out>-summary.json. ml/claims.py tests the differences the README relies
 on together.
 """
@@ -152,7 +154,8 @@ def main() -> None:
     pct = lambda x: f"{100 * x:.1f}%"
     pts = lambda x: f"{100 * x:+.1f}"
     lines = [
-        "Whole matches on the step 6 deals (500 deals, each played from both sides). Win rate with its",
+        "Whole matches on the step 6 deals (500 deals, each played from both sides; the first 250 or 125 of",
+        "them where a row says so, and search on DanZero's network the first 250 against ai2). Win rate with its",
         "95% interval; the hard bots and ai1 and ai4 are pooled with equal weight per bot.",
         "",
         "| Agent | " + " | ".join(c[1] for c in columns) + " |",

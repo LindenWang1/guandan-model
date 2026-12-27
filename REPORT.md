@@ -49,6 +49,12 @@ committed before the final games:
 - **The deal decides a lot but not most:** the dealt cards alone pick the
   winner 65% of the time (AUC 0.70).
 
+*Note, December 27, 2026:* the numbers above stand, but three of these
+conclusions say more than the numbers show: that the smaller learning rate
+explains the whole gain of Phase 3, that Phase 6's gain has levelled off, and
+that the deal decides "not most". [CORRECTIONS.md](CORRECTIONS.md) has them,
+and [ml/DEEP.md](ml/DEEP.md) the agents built since, which are far stronger.
+
 ---
 
 ## 1. Interests and Background

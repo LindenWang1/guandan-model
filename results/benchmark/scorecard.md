@@ -1,4 +1,5 @@
-Whole matches on the step 6 deals (500 deals, each played from both sides). Win rate with its
+Whole matches on the step 6 deals (500 deals, each played from both sides; the first 250 or 125 of
+them where a row says so, and search on DanZero's network the first 250 against ai2). Win rate with its
 95% interval; the hard bots and ai1 and ai4 are pooled with equal weight per bot.
 
 | Agent | vs DanZero | Hard bots (ai2, ai3, ai7) | ai2 | ai3 | ai7 | ai1 and ai4 | All nine bots |
